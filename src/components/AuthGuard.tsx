@@ -19,6 +19,7 @@ export function AuthGuard({ children }: { children: ReactNode }) {
   const { showToast } = useToast()
   // undefined = 確認中、null = 未ログイン
   const [session, setSession] = useState<Session | null | undefined>(undefined)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -42,13 +43,26 @@ export function AuthGuard({ children }: { children: ReactNode }) {
   }, [session, pathname, router])
 
   const handleLogout = async () => {
-    const { error } = await supabase.auth.signOut()
-    if (error) {
-      showToast('ログアウトに失敗しました', 'error')
-      return
+    if (isLoggingOut) return
+    setIsLoggingOut(true)
+    try {
+      // scope: 'local' でこの端末のセッションだけを破棄する。
+      // 既定の global はサーバー側のセッション失効APIを呼ぶため、
+      // その呼び出しが失敗するとローカルのセッションが残り、
+      // ログアウトできない状態になることがある。
+      const { error } = await supabase.auth.signOut({ scope: 'local' })
+      if (error) {
+        // 失敗しても画面上は未ログイン状態にしてログイン画面へ戻す
+        console.error('signOut failed', error)
+      }
+      // リダイレクト判定との競合でトップへ戻されないよう、
+      // 先にセッション状態を未ログインに確定させる
+      setSession(null)
+      showToast('ログアウトしました')
+      router.replace('/login')
+    } finally {
+      setIsLoggingOut(false)
     }
-    showToast('ログアウトしました')
-    router.replace('/login')
   }
 
   // セッション確認中、またはリダイレクト待ちの間は画面を出さない
@@ -69,9 +83,10 @@ export function AuthGuard({ children }: { children: ReactNode }) {
         <button
           type="button"
           onClick={handleLogout}
-          className="fixed right-4 top-4 z-50 rounded border bg-white px-3 py-1 text-sm text-gray-600 shadow hover:bg-gray-50 transition"
+          disabled={isLoggingOut}
+          className="fixed right-4 top-4 z-50 rounded border bg-white px-3 py-1 text-sm text-gray-600 shadow hover:bg-gray-50 disabled:opacity-50 transition"
         >
-          ログアウト
+          {isLoggingOut ? 'ログアウト中...' : 'ログアウト'}
         </button>
       )}
       {children}
