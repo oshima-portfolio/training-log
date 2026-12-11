@@ -37,7 +37,7 @@ export default function Home() {
     const fetchPartDaysAgo = async () => {
       // 1. Supabaseからデータを取ってくる
       // 種目マスタを取得
-      const { data: exercisesData } = await supabase.from('exercises').select('*')
+      const { data: exercisesData } = await supabase.from('exercises').select('*').eq('is_active', true)
       // トレーニングデータを取得
       const { data: setsData } = await supabase
         .from('sets')

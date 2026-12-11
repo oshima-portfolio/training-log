@@ -44,7 +44,7 @@ export const useHistoryData = () => {
             // 種目マスタを取得
             const { data: exData } = await supabase
                 .from('exercises')
-                .select('exercises_id, name, category')
+                .select('exercises_id, name, category, is_active')
                 .order('exercises_id', { ascending: true })
 
             // ステータスマスタを取得

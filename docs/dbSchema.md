@@ -12,6 +12,7 @@ erDiagram
         int exercises_id PK "種目ID"
         text name UK "種目名 (ユニーク)"
         text category "部位カテゴリ"
+        boolean is_active "表示状態 (false: 非表示)"
     }
 
     statuses {
@@ -70,6 +71,7 @@ erDiagram
 | `exercises_id` | 種目ID | integer | PK | NO | - | マスタ内の一意な数値ID（ソートに使用） |
 | `name` | 種目名 | text | UK | NO | - | 種目の名称（例: `ベンチプレス`, `スクワット`） |
 | `category` | カテゴリ | text | - | NO | - | 対象となる体の部位（例: `胸`, `背中`, `脚`, `肩`, `腕`） |
+| `is_active` | 表示状態 | boolean | - | NO | `true` | `false` の種目は記録フォーム等の選択肢から除外される（論理削除。過去記録との整合性のためレコード自体は残す） |
 
 ### 2.2 statuses (ステータスマスタ)
 トレーニングのセット種別（メイン、ウォームアップ等）を管理するマスタテーブルです。

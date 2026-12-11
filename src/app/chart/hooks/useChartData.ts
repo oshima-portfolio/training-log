@@ -43,7 +43,7 @@ export const useChartData = () => {
             try {
                 const { data, error } = await supabase
                     .from('exercises')
-                    .select('exercises_id, name, category')
+                    .select('exercises_id, name, category, is_active')
                     .order('exercises_id', { ascending: true })
 
                 if (error) throw error

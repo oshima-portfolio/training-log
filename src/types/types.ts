@@ -16,6 +16,8 @@ export type Exercise = {
   name: string
   /** カテゴリ（例: "胸", "脚"） */
   category: string
+  /** 表示状態（false: 非表示。過去記録との整合性のためレコード自体は残す） */
+  is_active: boolean
 }
 
 /**

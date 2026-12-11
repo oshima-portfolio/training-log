@@ -7,6 +7,7 @@ import type { Exercise, Status } from '@/types/types'
 
 export default function MasterPage() {
   const [exercises, setExercises] = useState<Exercise[]>([])
+  const [showInactiveExercises, setShowInactiveExercises] = useState(false)
   const [statuses, setStatuses] = useState<Status[]>([])
   const router = useRouter()
 
@@ -75,18 +76,19 @@ export default function MasterPage() {
     }
   }
 
-  const handleDeleteExercise = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this exercise?')) return
+  // 種目の表示/非表示を切り替える（論理削除。過去記録との整合性のためレコードは残す）
+  const handleToggleExerciseActive = async (ex: Exercise) => {
+    if (ex.is_active && !confirm(`「${ex.name}」を非表示にしますか？過去の記録はそのまま残ります。`)) return
 
     const { error } = await supabase
       .from('exercises')
-      .delete()
-      .eq('exercises_id', id)
+      .update({ is_active: !ex.is_active })
+      .eq('exercises_id', ex.exercises_id)
 
     if (!error) {
       fetchMasters()
     } else {
-      alert('Failed to delete exercise')
+      alert('Failed to update exercise visibility')
     }
   }
 
@@ -164,6 +166,14 @@ export default function MasterPage() {
       <section className="bg-white rounded-lg shadow p-6">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-semibold text-gray-700">🏋️‍♂️ 種目一覧</h2>
+          <label className="flex items-center gap-2 text-sm text-gray-600">
+            <input
+              type="checkbox"
+              checked={showInactiveExercises}
+              onChange={e => setShowInactiveExercises(e.target.checked)}
+            />
+            非表示種目も表示
+          </label>
           <button
             onClick={openAddExerciseModal}
             className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition flex items-center gap-2"
@@ -182,8 +192,8 @@ export default function MasterPage() {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {exercises.map(ex => (
-                <tr key={ex.exercises_id} className="hover:bg-gray-50">
+              {exercises.filter(ex => showInactiveExercises || ex.is_active).map(ex => (
+                <tr key={ex.exercises_id} className={ex.is_active ? 'hover:bg-gray-50' : 'bg-gray-100 opacity-60'}>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{ex.exercises_id}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{ex.name}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{ex.category}</td>
@@ -195,10 +205,10 @@ export default function MasterPage() {
                       編集
                     </button>
                     <button
-                      onClick={() => handleDeleteExercise(ex.exercises_id)}
-                      className="text-red-600 hover:text-red-900"
+                      onClick={() => handleToggleExerciseActive(ex)}
+                      className={ex.is_active ? 'text-red-600 hover:text-red-900' : 'text-green-600 hover:text-green-900'}
                     >
-                      削除
+                      {ex.is_active ? '非表示' : '再表示'}
                     </button>
                   </td>
                 </tr>
