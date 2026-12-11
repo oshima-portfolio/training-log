@@ -25,10 +25,12 @@ export type Exercise = {
  * データベースのstatusesテーブルに対応
  */
 export type Status = {
-  /** ステータスID */
+  /** ステータスID（UUID、主キー） */
   id: string
   /** ステータス名（例: "メイン", "ウォームアップ"） */
   name: string
+  /** 表示順（記録画面・マスタ画面共通の並び替えキー） */
+  statuses_id: number | null
 }
 
 /**
