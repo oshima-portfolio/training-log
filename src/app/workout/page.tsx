@@ -57,6 +57,7 @@ export default function WorkoutForm() {
     startTimer,
     stopTimer,
     resetTimer,
+    restartTimer,
     setPreset
   } = useIntervalTimer()
 
@@ -102,8 +103,7 @@ export default function WorkoutForm() {
     if (status === 'メイン') {
       // 再描画の際に変数が狂わないように仮想DOM(prev)を使った記述にするらしい
       setSetNumber(prev => String(Number(prev) + 1))
-      resetTimer()
-      startTimer()
+      restartTimer()
     }
   }
 
