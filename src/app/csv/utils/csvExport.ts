@@ -83,8 +83,8 @@ export const formatDate = (dateStr: string): string => {
  * @param filename - ダウンロードするファイル名（拡張子なし）
  */
 export const downloadCSV = (csvContent: string, filename: string): void => {
-    // BlobオブジェクトとしてCSVを作成
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+    // Excelで日本語が文字化けしないようBOMを付与してBlobを作成
+    const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
 
     // ダウンロード用のリンクを作成して自動クリック
@@ -95,4 +95,5 @@ export const downloadCSV = (csvContent: string, filename: string): void => {
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
+    URL.revokeObjectURL(url)
 }
