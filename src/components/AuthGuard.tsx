@@ -13,11 +13,39 @@ import { useToast } from '@/components/Toast'
  * localStorage に保持し、自動更新されるため、端末ごとに初回ログイン
  * すれば以降の操作は増えません。
  */
-const GuestContext = createContext(false)
+type AuthContextValue = {
+  isGuest: boolean
+  isLoggingOut: boolean
+  logout: () => Promise<void>
+}
+
+const AuthContext = createContext<AuthContextValue>({
+  isGuest: false,
+  isLoggingOut: false,
+  logout: async () => {},
+})
 
 /** ゲスト（閲覧専用）でログイン中かどうか */
 export function useIsGuest() {
-  return useContext(GuestContext)
+  return useContext(AuthContext).isGuest
+}
+
+/**
+ * ログアウトボタン。右上固定は邪魔なため、トップ画面の
+ * メニュー末尾に置く想定。処理はAuthGuard側で共通化している。
+ */
+export function LogoutButton({ className }: { className?: string }) {
+  const { isLoggingOut, logout } = useContext(AuthContext)
+  return (
+    <button
+      type="button"
+      onClick={logout}
+      disabled={isLoggingOut}
+      className={className}
+    >
+      {isLoggingOut ? 'ログアウト中...' : '🚪 ログアウト'}
+    </button>
+  )
 }
 
 /** ゲストログイン中に表示する閲覧専用の案内 */
@@ -58,7 +86,7 @@ export function AuthGuard({ children }: { children: ReactNode }) {
     }
   }, [session, pathname, router])
 
-  const handleLogout = async () => {
+  const logout = async () => {
     if (isLoggingOut) return
     setIsLoggingOut(true)
     try {
@@ -96,18 +124,8 @@ export function AuthGuard({ children }: { children: ReactNode }) {
   const isGuest = session?.user.app_metadata?.role === 'guest'
 
   return (
-    <GuestContext.Provider value={isGuest}>
-      {session && pathname !== '/login' && (
-        <button
-          type="button"
-          onClick={handleLogout}
-          disabled={isLoggingOut}
-          className="fixed right-4 top-4 z-50 rounded border bg-white px-3 py-1 text-sm text-gray-600 shadow hover:bg-gray-50 disabled:opacity-50 transition"
-        >
-          {isLoggingOut ? 'ログアウト中...' : 'ログアウト'}
-        </button>
-      )}
+    <AuthContext.Provider value={{ isGuest, isLoggingOut, logout }}>
       {children}
-    </GuestContext.Provider>
+    </AuthContext.Provider>
   )
 }

@@ -186,7 +186,7 @@ export default function MasterPage() {
         <h1 className="text-3xl font-bold text-gray-800">🛠️ マスタ管理</h1>
         <button
           onClick={() => router.back()}
-          className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 transition mr-28"
+          className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 transition"
         >
           戻る
         </button>
