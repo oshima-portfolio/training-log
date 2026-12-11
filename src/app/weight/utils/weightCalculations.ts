@@ -1,33 +1,28 @@
 import type { WeightRecord, WeightHistoryEntry, MonthlyAverage } from '@/types/types'
-import { getTodayJST } from '@/utils/date'
+import { getTodayJST, addDaysToDateString, addMonthsToDateString } from '@/utils/date'
 
 /**
  * 体重データの前週比を計算
- * 
- * 指定日の体重と、前週（7日前の週の平均）を比較して差分を計算します。
+ *
+ * 指定日の体重と、直近7日間（7日前〜1日前、当日を除く）の平均体重を比較して差分を計算します。
  * 前週のデータがない場合はnullを返します。
- * 
- * @param currentDate - 現在の日付
+ *
+ * @param currentDate - 現在の日付（YYYY-MM-DD）
  * @param currentWeight - 現在の体重
  * @param allData - すべての体重データ
  * @returns {string | null} 前週比（kg）、データがない場合はnull
  */
 export const calculateWeekDiff = (
-    currentDate: Date,
+    currentDate: string,
     currentWeight: number,
     allData: WeightRecord[]
 ): string | null => {
-    // 前週の期間を算出（7日前の週：8日前〜2日前）
-    const weekAgoStart = new Date(currentDate)
-    weekAgoStart.setDate(currentDate.getDate() - 7)
-    const weekAgoEnd = new Date(currentDate)
-    weekAgoEnd.setDate(currentDate.getDate() - 1)
+    // 前週の期間を算出（直近7日間：7日前〜1日前）
+    const weekAgoStart = addDaysToDateString(currentDate, -7)
+    const weekAgoEnd = addDaysToDateString(currentDate, -1)
 
-    // 前週のデータを抽出
-    const pastWeek = allData.filter(e => {
-        const d = new Date(e.date)
-        return d >= weekAgoStart && d <= weekAgoEnd
-    })
+    // 前週のデータを抽出（日付文字列の辞書式比較で判定）
+    const pastWeek = allData.filter(e => e.date >= weekAgoStart && e.date <= weekAgoEnd)
 
     // 前週のデータがない場合はnull
     if (pastWeek.length === 0) return null
@@ -43,32 +38,25 @@ export const calculateWeekDiff = (
 
 /**
  * 体重データの先月比を計算
- * 
+ *
  * 指定日の体重と、先月の平均体重を比較して差分を計算します。
  * 先月のデータがない場合はnullを返します。
- * 
- * @param currentDate - 現在の日付
+ *
+ * @param currentDate - 現在の日付（YYYY-MM-DD）
  * @param currentWeight - 現在の体重
  * @param allData - すべての体重データ
  * @returns {string | null} 先月比（kg）、データがない場合はnull
  */
 export const calculateMonthDiff = (
-    currentDate: Date,
+    currentDate: string,
     currentWeight: number,
     allData: WeightRecord[]
 ): string | null => {
-    const year = currentDate.getFullYear()
-    const month = currentDate.getMonth()
-
-    // 先月の期間を算出
-    const lastMonthStart = new Date(year, month - 1, 1)
-    const lastMonthEnd = new Date(year, month, 0)
+    // 先月の年月キー（YYYY-MM）を算出
+    const lastMonthKey = addMonthsToDateString(currentDate, -1).slice(0, 7)
 
     // 先月のデータを抽出
-    const lastMonthData = allData.filter(e => {
-        const d = new Date(e.date)
-        return d >= lastMonthStart && d <= lastMonthEnd
-    })
+    const lastMonthData = allData.filter(e => e.date.slice(0, 7) === lastMonthKey)
 
     // 先月のデータがない場合はnull
     if (lastMonthData.length === 0) return null
@@ -84,42 +72,37 @@ export const calculateMonthDiff = (
 
 /**
  * 体重データに前週比・先月比を付与
- * 
+ *
  * 各体重記録に対して、前週比と先月比を計算して追加します。
- * 
+ *
  * @param data - 元の体重データ
  * @returns {WeightHistoryEntry[]} 前週比・先月比を含む体重履歴データ
  */
 export const enrichWeightData = (data: WeightRecord[]): WeightHistoryEntry[] => {
-    return data.map(entry => {
-        const currentDate = new Date(entry.date)
-
-        return {
-            ...entry,
-            diffFromLastWeek: calculateWeekDiff(currentDate, entry.weight, data),
-            diffFromLastMonth: calculateMonthDiff(currentDate, entry.weight, data)
-        }
-    })
+    return data.map(entry => ({
+        ...entry,
+        diffFromLastWeek: calculateWeekDiff(entry.date, entry.weight, data),
+        diffFromLastMonth: calculateMonthDiff(entry.date, entry.weight, data)
+    }))
 }
 
 /**
  * 直近1ヶ月分のデータをフィルタ
- * 
+ *
  * @param data - 体重履歴データ
  * @returns {WeightHistoryEntry[]} 直近1ヶ月分のデータ
  */
 export const filterRecentMonth = (data: WeightHistoryEntry[]): WeightHistoryEntry[] => {
-    const oneMonthAgo = new Date(getTodayJST())
-    oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1)
+    const oneMonthAgo = addMonthsToDateString(getTodayJST(), -1)
 
-    return data.filter(e => new Date(e.date) >= oneMonthAgo)
+    return data.filter(e => e.date >= oneMonthAgo)
 }
 
 /**
  * 月別の平均体重を計算
- * 
+ *
  * すべての体重データを月ごとにグループ化し、各月の平均を算出します。
- * 
+ *
  * @param data - すべての体重データ
  * @returns {MonthlyAverage[]} 月別平均体重データ（新しい月順）
  */
@@ -128,9 +111,8 @@ export const calculateMonthlyAverages = (data: WeightRecord[]): MonthlyAverage[]
     const monthMap = new Map<string, { total: number; count: number }>()
 
     data.forEach(e => {
-        const d = new Date(e.date)
-        // YYYY-MM 形式の年月キーを作成
-        const yearMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+        // YYYY-MM 形式の年月キー（日付文字列から直接取得）
+        const yearMonth = e.date.slice(0, 7)
 
         const current = monthMap.get(yearMonth) || { total: 0, count: 0 }
         monthMap.set(yearMonth, {
