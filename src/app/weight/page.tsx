@@ -27,21 +27,37 @@ export default function WeightForm() {
   const [weight, setWeight] = useState('')
 
   // 体重データ（履歴、月次平均、前回体重）
-  const { history, monthlyAverages, lastWeight } = useWeightData(today)
+  const { history, monthlyAverages, lastWeight, refetch } = useWeightData(today)
+
+  // 入力欄に表示する体重（未入力なら前回体重を初期表示）
+  const displayWeight = weight || (lastWeight?.toFixed(1) ?? '')
 
   /**
-   * 体重選択リスト生成（30kg〜150kg、0.1kg刻み）
+   * ±0.1kgステッパー
+   * 表示中の体重を基準に0.1kg単位で増減します（30.0〜150.0kgの範囲内）
    */
-  const weightOptions = Array.from({ length: 1201 }, (_, i) => (30 + i * 0.1).toFixed(1))
+  const stepWeight = (delta: number) => {
+    const current = Number(displayWeight)
+    if (Number.isNaN(current)) return
+    const next = Math.min(150, Math.max(30, Math.round((current + delta) * 10) / 10))
+    setWeight(next.toFixed(1))
+  }
 
   /**
    * 体重登録ハンドラ
    * 既に今日の記録がある場合は更新、ない場合は新規登録します
    */
   const handleSubmit = async () => {
-    const finalWeight = weight || (lastWeight?.toFixed(1) ?? '')
+    const finalWeight = displayWeight
     if (!finalWeight) {
-      alert('体重を選択してください')
+      alert('体重を入力してください')
+      return
+    }
+
+    // 入力値のバリデーション（30.0〜150.0kg）
+    const weightValue = Number(finalWeight)
+    if (Number.isNaN(weightValue) || weightValue < 30 || weightValue > 150) {
+      alert('体重は30.0〜150.0kgの範囲で入力してください')
       return
     }
 
@@ -59,7 +75,7 @@ export default function WeightForm() {
       // 既存データを更新
       const { error: updateError } = await supabase
         .from('weights')
-        .update({ weight: Number(finalWeight) })
+        .update({ weight: weightValue })
         .eq('id', existing.id)
       // supabase連携が正しくできていればNULLが入る
       error = updateError
@@ -67,7 +83,7 @@ export default function WeightForm() {
       // 新規データを挿入
       const { error: insertError } = await supabase
         .from('weights')
-        .insert([{ date: today, weight: Number(finalWeight) }])
+        .insert([{ date: today, weight: weightValue }])
       // supabase連携が正しくできていればNULLが入る
         error = insertError
     }
@@ -78,7 +94,8 @@ export default function WeightForm() {
     } else {
       alert('✅ 体重を記録しました！')
       setWeight('')
-      location.reload()
+      // 全画面リロードせず、データだけ再取得して画面に反映
+      await refetch()
     }
   }
 
@@ -93,27 +110,39 @@ export default function WeightForm() {
         <label htmlFor="weight" className="font-medium">
           体重 (kg)
         </label>
-        {/* 体重選択プルダウン */}
-        <select
-          id="weight"
-          // ユーザーが選んだ体重であればそれを表示
-          // 選んでいなければ前回の体重を表示
-          // 何もなければ未選択
-          value={weight || (lastWeight?.toFixed(1) ?? '')}
-          // 選択した重量を表示
-          onChange={e => setWeight(e.target.value)}
-          className="border p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          {/* プルダウンの一番上に表示される選択肢（未選択） */}
-          <option value="">選択してください</option>
-          {/* 30.0〜150.0までの選択肢を作成 */}
-          {/* 例：<option key={50.0} value={50.0}> {50.0} </option> */}
-          {weightOptions.map(w => ( 
-            <option key={w} value={w}>
-              {w}
-            </option>
-          ))}
-        </select>
+        {/* 体重入力（数値入力＋±0.1ステッパー） */}
+        <div className="flex items-stretch space-x-2">
+          <button
+            type="button"
+            onClick={() => stepWeight(-0.1)}
+            aria-label="0.1kg減らす"
+            className="border px-4 rounded text-lg hover:bg-gray-100 transition"
+          >
+            −
+          </button>
+          <input
+            id="weight"
+            type="number"
+            inputMode="decimal"
+            step="0.1"
+            min="30"
+            max="150"
+            // ユーザーが入力した体重であればそれを表示
+            // 入力していなければ前回の体重を表示
+            value={displayWeight}
+            onChange={e => setWeight(e.target.value)}
+            placeholder="例: 58.5"
+            className="border p-2 rounded flex-1 text-center focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <button
+            type="button"
+            onClick={() => stepWeight(0.1)}
+            aria-label="0.1kg増やす"
+            className="border px-4 rounded text-lg hover:bg-gray-100 transition"
+          >
+            ＋
+          </button>
+        </div>
 
         <button
           onClick={handleSubmit}
