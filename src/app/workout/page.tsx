@@ -1,4 +1,5 @@
 'use client'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useWorkoutForm } from './hooks/useWorkoutForm'
 import { useIntervalTimer } from './hooks/useIntervalTimer'
@@ -20,6 +21,9 @@ import { validateWorkoutForm, submitWorkoutData } from './utils/workoutHelpers'
 export default function WorkoutForm() {
   // ページ遷移用の部品を定義
   const router = useRouter()
+
+  // 送信中フラグ（二重登録防止）
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   // フォーム状態管理
   const {
@@ -67,12 +71,19 @@ export default function WorkoutForm() {
    * const 処理名 = 非同期か否か(ここに引数) => {処理}
    */
   const handleSubmit = async () => {
+    // 送信中の二重送信を防ぐ
+    if (isSubmitting) {
+      return
+    }
+
     // フォームの必須項目が入り切っていない場合、強制終了
     if (!validateWorkoutForm(exercise, status, weight, reps, exerciseOrder, setNumber)) {
       alert('⚠️ 必須項目が未入力です。すべて入力してください。')
       return
     }
 
+    setIsSubmitting(true)
+    try {
     // データ送信
     const result = await submitWorkoutData(
       today,
@@ -104,6 +115,9 @@ export default function WorkoutForm() {
       // 再描画の際に変数が狂わないように仮想DOM(prev)を使った記述にするらしい
       setSetNumber(prev => String(Number(prev) + 1))
       restartTimer()
+    }
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -146,9 +160,10 @@ export default function WorkoutForm() {
       {/* 送信ボタン */}
       <button
         onClick={handleSubmit}
-        className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition"
+        disabled={isSubmitting}
+        className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:bg-blue-300 transition"
       >
-        記録する
+        {isSubmitting ? '記録中...' : '記録する'}
       </button>
 
       {/* 戻るボタン */}

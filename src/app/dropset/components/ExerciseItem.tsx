@@ -15,6 +15,11 @@ export const ExerciseItem: React.FC<ExerciseItemProps> = ({ routine, onSave }) =
   const isCompletedToday = routine.is_completed === today
 
   const handleSave = async () => {
+    // 保存中の二重送信を防ぐ
+    if (isSaving) {
+      return
+    }
+
     const repsNum = parseInt(reps)
     if (isNaN(repsNum)) {
       alert('有効なレップ数を入力してください')
@@ -22,8 +27,12 @@ export const ExerciseItem: React.FC<ExerciseItemProps> = ({ routine, onSave }) =
     }
 
     setIsSaving(true)
-    const result = await onSave(routine, repsNum, note)
-    setIsSaving(false)
+    let result: { success: boolean; message: string | null; error?: string }
+    try {
+      result = await onSave(routine, repsNum, note)
+    } finally {
+      setIsSaving(false)
+    }
 
     if (result.success) {
       if (result.message) {
