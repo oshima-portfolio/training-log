@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import type { Session } from '@supabase/supabase-js'
@@ -13,6 +13,22 @@ import { useToast } from '@/components/Toast'
  * localStorage に保持し、自動更新されるため、端末ごとに初回ログイン
  * すれば以降の操作は増えません。
  */
+const GuestContext = createContext(false)
+
+/** ゲスト（閲覧専用）でログイン中かどうか */
+export function useIsGuest() {
+  return useContext(GuestContext)
+}
+
+/** ゲストログイン中に表示する閲覧専用の案内 */
+export function GuestNotice() {
+  return (
+    <p className="text-sm text-gray-500 bg-gray-100 rounded px-3 py-2">
+      👀 ゲスト（閲覧専用）のため、記録の追加・編集・削除はできません。
+    </p>
+  )
+}
+
 export function AuthGuard({ children }: { children: ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -77,8 +93,10 @@ export function AuthGuard({ children }: { children: ReactNode }) {
     return null
   }
 
+  const isGuest = session?.user.app_metadata?.role === 'guest'
+
   return (
-    <>
+    <GuestContext.Provider value={isGuest}>
       {session && pathname !== '/login' && (
         <button
           type="button"
@@ -90,6 +108,6 @@ export function AuthGuard({ children }: { children: ReactNode }) {
         </button>
       )}
       {children}
-    </>
+    </GuestContext.Provider>
   )
 }

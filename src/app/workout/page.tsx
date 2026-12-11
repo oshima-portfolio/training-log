@@ -8,6 +8,7 @@ import WorkoutFormInputs from './components/WorkoutFormInputs'
 import ExerciseHistoryTable from './components/ExerciseHistoryTable'
 import { validateWorkoutForm, submitWorkoutData } from './utils/workoutHelpers'
 import { useToast } from '@/components/Toast'
+import { GuestNotice, useIsGuest } from '@/components/AuthGuard'
 
 /**
  * ワークアウト記録ページ
@@ -23,6 +24,7 @@ export default function WorkoutForm() {
   // ページ遷移用の部品を定義
   const router = useRouter()
   const { showToast } = useToast()
+  const isGuest = useIsGuest()
 
   // 送信中フラグ（二重登録防止）
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -134,6 +136,8 @@ export default function WorkoutForm() {
   return (
     <main className="max-w-md mx-auto p-6 space-y-6 bg-white rounded shadow">
       <h1 className="text-2xl font-bold text-gray-800">💪 筋トレ記録</h1>
+      {isGuest && <GuestNotice />}
+      <fieldset disabled={isGuest} className="space-y-6">
       <div className="flex items-center gap-2">
         <label htmlFor="recordDate" className="text-gray-600">📅 日付:</label>
         <input
@@ -185,6 +189,7 @@ export default function WorkoutForm() {
       >
         {isSubmitting ? '記録中...' : '記録する'}
       </button>
+      </fieldset>
 
       {/* 戻るボタン */}
       <button

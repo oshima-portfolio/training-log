@@ -5,11 +5,13 @@ import { useRouter } from 'next/navigation'
 import { useDropsetWorkout } from './hooks/useDropsetWorkout'
 import { RoutineList } from './components/RoutineList'
 import { DropsetRoutine } from '@/types/types'
+import { GuestNotice, useIsGuest } from '@/components/AuthGuard'
 
 export default function DropsetPage() {
   const { routines, loading, error, saveSet } = useDropsetWorkout()
   const [selectedRoutineName, setSelectedRoutineName] = React.useState<string>('')
   const router = useRouter()
+  const isGuest = useIsGuest()
 
   // ユニークなルーチン名を取得
   const routineNames = React.useMemo(() => {
@@ -49,6 +51,8 @@ export default function DropsetPage() {
           戻る
         </button>
       </div>
+
+      {isGuest && <GuestNotice />}
 
       <div className="bg-blue-50 p-4 rounded-lg flex flex-col sm:flex-row sm:items-center gap-4">
         <label htmlFor="routine-select" className="font-bold text-gray-700 whitespace-nowrap">

@@ -7,6 +7,7 @@ import HistoryTable from './components/HistoryTable'
 import type { WorkoutSet } from '@/types/types'
 import { toJSTString } from '@/utils/date'
 import { useToast } from '@/components/Toast'
+import { GuestNotice, useIsGuest } from '@/components/AuthGuard'
 
 /**
  * トレーニング履歴表示ページ
@@ -17,6 +18,7 @@ import { useToast } from '@/components/Toast'
 export default function HistoryPage() {
   const router = useRouter()
   const { showToast } = useToast()
+  const isGuest = useIsGuest()
 
   // 履歴データとフィルター状態を取得
   const {
@@ -78,6 +80,7 @@ export default function HistoryPage() {
   return (
     <main className="max-w-5xl mx-auto p-6 space-y-6 bg-white">
       <h1 className="text-2xl font-bold text-gray-800">📝 履歴表示</h1>
+      {isGuest && <GuestNotice />}
 
       <div>
         {/* フィルター */}
@@ -106,6 +109,7 @@ export default function HistoryPage() {
 
       {/* 履歴テーブル */}
       <HistoryTable
+        readOnly={isGuest}
         sets={filteredSets}
         weights={weights}
         onDelete={handleDeleteSet}

@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase'
 import { Modal } from '@/components/Modal'
 import type { Exercise, Status } from '@/types/types'
 import { useToast } from '@/components/Toast'
+import { GuestNotice, useIsGuest } from '@/components/AuthGuard'
 
 export default function MasterPage() {
   const [exercises, setExercises] = useState<Exercise[]>([])
@@ -12,6 +13,7 @@ export default function MasterPage() {
   const [statuses, setStatuses] = useState<Status[]>([])
   const router = useRouter()
   const { showToast } = useToast()
+  const isGuest = useIsGuest()
 
   // Exercise Modal State
   const [isExerciseModalOpen, setIsExerciseModalOpen] = useState(false)
@@ -184,11 +186,13 @@ export default function MasterPage() {
         <h1 className="text-3xl font-bold text-gray-800">🛠️ マスタ管理</h1>
         <button
           onClick={() => router.back()}
-          className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 transition"
+          className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 transition mr-28"
         >
           戻る
         </button>
       </div>
+
+      {isGuest && <GuestNotice />}
 
       {/* 種目一覧 */}
       <section className="bg-white rounded-lg shadow p-6">
@@ -202,12 +206,14 @@ export default function MasterPage() {
             />
             非表示種目も表示
           </label>
+          {!isGuest && (
           <button
             onClick={openAddExerciseModal}
             className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition flex items-center gap-2"
           >
             <span>+</span> 追加
           </button>
+          )}
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
@@ -216,7 +222,7 @@ export default function MasterPage() {
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">種目名</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">カテゴリ</th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+                {!isGuest && <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>}
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
@@ -225,6 +231,7 @@ export default function MasterPage() {
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{ex.exercises_id}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{ex.name}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{ex.category}</td>
+                  {!isGuest && (
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                     <button
                       onClick={() => openEditExerciseModal(ex)}
@@ -239,6 +246,7 @@ export default function MasterPage() {
                       {ex.is_active ? '非表示' : '再表示'}
                     </button>
                   </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -250,12 +258,14 @@ export default function MasterPage() {
       <section className="bg-white rounded-lg shadow p-6">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-semibold text-gray-700">📌 ステータス一覧</h2>
+          {!isGuest && (
           <button
             onClick={openAddStatusModal}
             className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition flex items-center gap-2"
           >
             <span>+</span> 追加
           </button>
+          )}
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
@@ -263,7 +273,7 @@ export default function MasterPage() {
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ステータス名</th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+                {!isGuest && <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>}
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
@@ -271,6 +281,7 @@ export default function MasterPage() {
                 <tr key={st.id} className="hover:bg-gray-50">
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{st.statuses_id}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{st.name}</td>
+                  {!isGuest && (
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                     <button
                       onClick={() => openEditStatusModal(st)}
@@ -285,6 +296,7 @@ export default function MasterPage() {
                       削除
                     </button>
                   </td>
+                  )}
                 </tr>
               ))}
             </tbody>

@@ -17,9 +17,11 @@ type HistoryTableProps = {
     onDelete: (id: string) => Promise<void>
     /** 編集時のコールバック */
     onEdit: (set: WorkoutSet) => void
+    /** ゲスト閲覧時は操作列を表示しない */
+    readOnly?: boolean
 }
 
-export default function HistoryTable({ sets, weights, onDelete, onEdit }: HistoryTableProps) {
+export default function HistoryTable({ sets, weights, onDelete, onEdit, readOnly = false }: HistoryTableProps) {
     const handleDelete = async (id: string) => {
         if (confirm('本当にこの記録を削除しますか？')) {
             await onDelete(id)
@@ -40,13 +42,13 @@ export default function HistoryTable({ sets, weights, onDelete, onEdit }: Histor
                         <th className="border px-3 py-2 whitespace-nowrap">重量</th>
                         <th className="border px-3 py-2 whitespace-nowrap">回数</th>
                         <th className="border px-3 py-2 whitespace-nowrap">備考</th>
-                        <th className="border px-3 py-2 whitespace-nowrap">操作</th>
+                        {!readOnly && <th className="border px-3 py-2 whitespace-nowrap">操作</th>}
                     </tr>
                 </thead>
                 <tbody>
                     {sets.length === 0 ? (
                         <tr>
-                            <td colSpan={10} className="text-center py-4 text-gray-500">
+                            <td colSpan={readOnly ? 9 : 10} className="text-center py-4 text-gray-500">
                                 条件に一致するデータがありません
                             </td>
                         </tr>
@@ -65,6 +67,7 @@ export default function HistoryTable({ sets, weights, onDelete, onEdit }: Histor
                                     <td className="border px-3 py-2 text-center">{set.weight}</td>
                                     <td className="border px-3 py-2 text-center">{set.reps}</td>
                                     <td className="border px-3 py-2 max-w-xs break-words">{set.note || '-'}</td>
+                                    {!readOnly && (
                                     <td className="border px-3 py-2 text-center whitespace-nowrap">
                                         <button
                                             onClick={() => onEdit(set)}
@@ -79,6 +82,7 @@ export default function HistoryTable({ sets, weights, onDelete, onEdit }: Histor
                                             削除
                                         </button>
                                     </td>
+                                    )}
                                 </tr>
                             )
                         })
