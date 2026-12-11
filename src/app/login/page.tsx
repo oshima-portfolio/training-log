@@ -1,0 +1,102 @@
+'use client'
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { supabase } from '@/lib/supabase'
+import { useToast } from '@/components/Toast'
+
+// ゲストは読み取り専用アカウントのため、認証情報が公開されても
+// 問題ない設計です（RLS有効化後に読み取りのみ許可されます）。
+const guestEmail = process.env.NEXT_PUBLIC_GUEST_EMAIL
+const guestPassword = process.env.NEXT_PUBLIC_GUEST_PASSWORD
+
+export default function LoginPage() {
+  const router = useRouter()
+  const { showToast } = useToast()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const signIn = async (signInEmail: string, signInPassword: string) => {
+    if (isSubmitting) return
+    setIsSubmitting(true)
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: signInEmail,
+        password: signInPassword,
+      })
+      if (error) {
+        showToast('ログインに失敗しました。メールアドレスとパスワードを確認してください', 'error')
+        return
+      }
+      showToast('ログインしました')
+      router.replace('/')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!email || !password) {
+      showToast('メールアドレスとパスワードを入力してください', 'error')
+      return
+    }
+    signIn(email, password)
+  }
+
+  return (
+    <main className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-6 space-y-8">
+      <h1 className="text-2xl font-bold text-gray-800">🏋️ トレーニング記録</h1>
+
+      <form
+        onSubmit={handleSubmit}
+        className="w-full max-w-sm space-y-4 rounded-lg border bg-white p-6 shadow"
+      >
+        <div className="space-y-1">
+          <label htmlFor="email" className="block text-sm text-gray-600">
+            メールアドレス
+          </label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full rounded border px-3 py-2"
+          />
+        </div>
+        <div className="space-y-1">
+          <label htmlFor="password" className="block text-sm text-gray-600">
+            パスワード
+          </label>
+          <input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full rounded border px-3 py-2"
+          />
+        </div>
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="w-full rounded bg-blue-600 px-4 py-2 font-bold text-white shadow hover:bg-blue-700 disabled:bg-blue-300 transition"
+        >
+          {isSubmitting ? 'ログイン中...' : 'ログイン'}
+        </button>
+      </form>
+
+      {guestEmail && guestPassword && (
+        <button
+          type="button"
+          disabled={isSubmitting}
+          onClick={() => signIn(guestEmail, guestPassword)}
+          className="w-full max-w-sm rounded-lg border bg-white p-4 text-center shadow hover:shadow-md hover:bg-blue-50 disabled:opacity-50 transition"
+        >
+          👀 ゲストで見る
+        </button>
+      )}
+    </main>
+  )
+}
