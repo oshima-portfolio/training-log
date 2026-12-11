@@ -53,16 +53,28 @@ export default function MasterPage() {
   const handleExerciseSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const currentExercisesId = Number(exerciseForm.exercises_id);
+    const exerciseName = exerciseForm.name.trim()
+    // 同名の別種目がある場合は変更・追加を止める（RPC側でも最終チェックする）
+    if (exercises.some(ex => ex.name === exerciseName && ex.exercises_id !== editingExercise?.exercises_id)) {
+      showToast('同じ名前の種目が既にあります', 'error')
+      return
+    }
     if (editingExercise) {
-      // Update
-      const { error } = await supabase
-        .from('exercises')
-        .update({ exercises_id: currentExercisesId, name: exerciseForm.name, category: exerciseForm.category })
-        .eq('exercises_id', editingExercise.exercises_id)
+      // Update（名前変更時は過去記録・短時間用ルーチンの種目名もRPCで一括追随させる）
+      const { error } = await supabase.rpc('rename_exercise', {
+        p_exercises_id: editingExercise.exercises_id,
+        p_new_exercises_id: currentExercisesId,
+        p_new_name: exerciseName,
+        p_new_category: exerciseForm.category,
+      })
 
       if (!error) {
         setIsExerciseModalOpen(false)
         fetchMasters()
+      } else if (error.message.includes('duplicate_exercise_name')) {
+        showToast('同じ名前の種目が既にあります', 'error')
+      } else if (error.message.includes('duplicate_exercises_id')) {
+        showToast('同じ種目IDが既にあります', 'error')
       } else {
         showToast('Failed to update exercise', 'error')
       }
@@ -70,7 +82,7 @@ export default function MasterPage() {
       // Add
       const { error } = await supabase
         .from('exercises')
-        .insert([{ exercises_id: currentExercisesId, name: exerciseForm.name, category: exerciseForm.category }])
+        .insert([{ exercises_id: currentExercisesId, name: exerciseName, category: exerciseForm.category }])
 
       if (!error) {
         setIsExerciseModalOpen(false)
@@ -113,16 +125,26 @@ export default function MasterPage() {
   const handleStatusSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const currentStatusesId = Number(statusForm.statuses_id)
+    const statusName = statusForm.name.trim()
+    // 同名の別ステータスがある場合は変更・追加を止める（RPC側でも最終チェックする）
+    if (statuses.some(st => st.name === statusName && st.id !== editingStatus?.id)) {
+      showToast('同じ名前のステータスが既にあります', 'error')
+      return
+    }
     if (editingStatus) {
-      // Update（idはUUID主キーのため変更せず、表示順のstatuses_idを更新する）
-      const { error } = await supabase
-        .from('statuses')
-        .update({ statuses_id: currentStatusesId, name: statusForm.name })
-        .eq('id', editingStatus.id)
+      // Update（idはUUID主キーのため変更せず、表示順のstatuses_idを更新する。
+      // 名前変更時は過去記録のステータス名もRPCで一括追随させる）
+      const { error } = await supabase.rpc('rename_status', {
+        p_id: editingStatus.id,
+        p_new_statuses_id: currentStatusesId,
+        p_new_name: statusName,
+      })
 
       if (!error) {
         setIsStatusModalOpen(false)
         fetchMasters()
+      } else if (error.message.includes('duplicate_status_name')) {
+        showToast('同じ名前のステータスが既にあります', 'error')
       } else {
         showToast('Failed to update status', 'error')
       }
@@ -130,7 +152,7 @@ export default function MasterPage() {
       // Add
       const { error } = await supabase
         .from('statuses')
-        .insert([{ statuses_id: currentStatusesId, name: statusForm.name }])
+        .insert([{ statuses_id: currentStatusesId, name: statusName }])
 
       if (!error) {
         setIsStatusModalOpen(false)
