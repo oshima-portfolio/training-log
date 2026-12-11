@@ -32,16 +32,10 @@ export default function WeightForm() {
   // 入力欄に表示する体重（未入力なら前回体重を初期表示）
   const displayWeight = weight || (lastWeight?.toFixed(1) ?? '')
 
-  /**
-   * ±0.1kgステッパー
-   * 表示中の体重を基準に0.1kg単位で増減します（30.0〜150.0kgの範囲内）
-   */
-  const stepWeight = (delta: number) => {
-    const current = Number(displayWeight)
-    if (Number.isNaN(current)) return
-    const next = Math.min(150, Math.max(30, Math.round((current + delta) * 10) / 10))
-    setWeight(next.toFixed(1))
-  }
+  // 体重の選択肢（30.0〜150.0kg、0.1刻み）
+  const weightOptions = Array.from({ length: 1201 }, (_, i) =>
+    ((300 + i) / 10).toFixed(1)
+  )
 
   /**
    * 体重登録ハンドラ
@@ -110,39 +104,24 @@ export default function WeightForm() {
         <label htmlFor="weight" className="font-medium">
           体重 (kg)
         </label>
-        {/* 体重入力（数値入力＋±0.1ステッパー） */}
-        <div className="flex items-stretch space-x-2">
-          <button
-            type="button"
-            onClick={() => stepWeight(-0.1)}
-            aria-label="0.1kg減らす"
-            className="border px-4 rounded text-lg hover:bg-gray-100 transition"
-          >
-            −
-          </button>
-          <input
-            id="weight"
-            type="number"
-            inputMode="decimal"
-            step="0.1"
-            min="30"
-            max="150"
-            // ユーザーが入力した体重であればそれを表示
-            // 入力していなければ前回の体重を表示
-            value={displayWeight}
-            onChange={e => setWeight(e.target.value)}
-            placeholder="例: 58.5"
-            className="border p-2 rounded flex-1 text-center focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          <button
-            type="button"
-            onClick={() => stepWeight(0.1)}
-            aria-label="0.1kg増やす"
-            className="border px-4 rounded text-lg hover:bg-gray-100 transition"
-          >
-            ＋
-          </button>
-        </div>
+        {/* 体重入力（プルダウン、前回値を初期選択） */}
+        <select
+          id="weight"
+          // ユーザーが選択した体重であればそれを表示
+          // 選択していなければ前回の体重を表示
+          value={displayWeight}
+          onChange={e => setWeight(e.target.value)}
+          className="border p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="" disabled>
+            選択してください
+          </option>
+          {weightOptions.map(option => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </select>
 
         <button
           onClick={handleSubmit}
