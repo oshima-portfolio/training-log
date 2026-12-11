@@ -19,11 +19,14 @@ export default function MasterPage() {
   // Status Modal State
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false)
   const [editingStatus, setEditingStatus] = useState<Status | null>(null)
-  const [statusForm, setStatusForm] = useState({ id: '', name: '' })
+  const [statusForm, setStatusForm] = useState<{ statuses_id: string | number; name: string }>({ statuses_id: '', name: '' })
 
   const fetchMasters = async () => {
-    const { data: ex } = await supabase.from('exercises').select('*').order('exercises_id', { ascending: true })
-    const { data: st } = await supabase.from('statuses').select('*').order('id', { ascending: true }) // assuming 'id' based on types.ts, will verify if error occurs
+    const { data: ex, error: exError } = await supabase.from('exercises').select('*').order('exercises_id', { ascending: true })
+    const { data: st, error: stError } = await supabase.from('statuses').select('*').order('statuses_id', { ascending: true })
+    if (exError) console.error('exercises取得失敗:', exError.message)
+    if (stError) console.error('statuses取得失敗:', stError.message)
+    if (exError || stError) alert('Failed to load master data')
     setExercises(ex ?? [])
     setStatuses(st ?? [])
   }
@@ -95,24 +98,25 @@ export default function MasterPage() {
   // Status Handlers
   const openAddStatusModal = () => {
     setEditingStatus(null)
-    setStatusForm({ id: '', name: '' })
+    setStatusForm({ statuses_id: '', name: '' })
     setIsStatusModalOpen(true)
   }
 
   const openEditStatusModal = (st: Status) => {
     setEditingStatus(st)
-    setStatusForm({ id: st.id, name: st.name })
+    setStatusForm({ statuses_id: st.statuses_id ?? '', name: st.name })
     setIsStatusModalOpen(true)
   }
 
   const handleStatusSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    const currentStatusesId = Number(statusForm.statuses_id)
     if (editingStatus) {
-      // Update
+      // Update（idはUUID主キーのため変更せず、表示順のstatuses_idを更新する）
       const { error } = await supabase
         .from('statuses')
-        .update({ id: statusForm.id, name: statusForm.name })
-        .eq('id', editingStatus.id) // Assuming 'id' is correct for statuses
+        .update({ statuses_id: currentStatusesId, name: statusForm.name })
+        .eq('id', editingStatus.id)
 
       if (!error) {
         setIsStatusModalOpen(false)
@@ -124,7 +128,7 @@ export default function MasterPage() {
       // Add
       const { error } = await supabase
         .from('statuses')
-        .insert([{ id: statusForm.id, name: statusForm.name }])
+        .insert([{ statuses_id: currentStatusesId, name: statusForm.name }])
 
       if (!error) {
         setIsStatusModalOpen(false)
@@ -241,7 +245,7 @@ export default function MasterPage() {
             <tbody className="bg-white divide-y divide-gray-200">
               {statuses.map(st => (
                 <tr key={st.id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{st.id}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{st.statuses_id}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{st.name}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                     <button
@@ -327,13 +331,13 @@ export default function MasterPage() {
       >
         <form onSubmit={handleStatusSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700">ステータスID (id)</label>
+            <label className="block text-sm font-medium text-gray-700">ステータスID (statuses_id)</label>
             <input
-              type="text"
+              type="number"
               required
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2"
-              value={statusForm.id}
-              onChange={e => setStatusForm({ ...statusForm, id: e.target.value })}
+              value={statusForm.statuses_id}
+              onChange={e => setStatusForm({ ...statusForm, statuses_id: e.target.value })}
             />
           </div>
           <div>
