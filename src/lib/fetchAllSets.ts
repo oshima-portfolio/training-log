@@ -11,7 +11,7 @@ type SetsQueryResult<T> = {
 }
 
 /**
- * setsテーブルの全件をページング取得する
+ * テーブルの全件をページング取得する
  *
  * PostgRESTのデフォルト上限（1000行）を超える記録があるため、
  * range()で1000件ずつ繰り返し取得し、取得件数が1000未満になったら終了する。
@@ -24,7 +24,7 @@ type SetsQueryResult<T> = {
  * @returns 全件分のdataとerror（Supabaseの取得結果と同じ形）。
  *          途中でエラーになった場合は部分的なデータを返さずdataをnullにする
  */
-export const fetchAllSets = async <T>(
+export const fetchAllRows = async <T>(
     buildQuery: (from: number, to: number) => PromiseLike<SetsQueryResult<T>>
 ): Promise<SetsQueryResult<T>> => {
     const all: T[] = []
@@ -44,3 +44,8 @@ export const fetchAllSets = async <T>(
         }
     }
 }
+
+/**
+ * setsテーブル用に付けた従来の名前（既存の呼び出し・テスト互換用）
+ */
+export const fetchAllSets = fetchAllRows

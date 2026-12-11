@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
-import { fetchAllSets } from '@/lib/fetchAllSets'
+import { fetchAllSets, fetchAllRows } from '@/lib/fetchAllSets'
 import type { WorkoutSet, Exercise } from '@/types/types'
 import { toJSTString } from '@/utils/date'
 
@@ -45,8 +45,15 @@ export const useHistoryData = () => {
                 console.error('sets取得失敗:', setsError.message)
             }
 
-            // 体重データを取得
-            const { data: weightsData } = await supabase.from('weights').select('*')
+            // 体重データを取得（履歴の日付に紐付けるため全期間分が必要。
+            // 使うのはdateとweightだけなので列を絞り、1000件上限で
+            // 古い記録が切れないようページング取得する）
+            const { data: weightsData } = await fetchAllRows<{ date: string; weight: number }>((from, to) => supabase
+                .from('weights')
+                .select('date, weight')
+                .order('date', { ascending: true })
+                .order('id', { ascending: true })
+                .range(from, to))
 
             // 種目マスタを取得
             const { data: exData } = await supabase

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
-import { fetchAllSets } from '@/lib/fetchAllSets'
+import { fetchAllSets, fetchAllRows } from '@/lib/fetchAllSets'
 import type { WorkoutSet } from '@/types/types'
 import { toJSTString } from '@/utils/date'
 
@@ -29,10 +29,14 @@ export const useCSVData = () => {
                 .order('id', { ascending: true })
                 .range(from, to))
 
-            // 体重データを取得
-            const { data: weightsData, error: weightsError } = await supabase
+            // 体重データを取得（CSV出力は全期間分が前提。1000件上限で
+            // 古い記録が切れないようページング取得する）
+            const { data: weightsData, error: weightsError } = await fetchAllRows<{ date: string; weight: number }>((from, to) => supabase
                 .from('weights')
                 .select('date, weight')
+                .order('date', { ascending: true })
+                .order('id', { ascending: true })
+                .range(from, to))
 
             if (setsError) {
                 console.error('sets取得失敗:', setsError.message)

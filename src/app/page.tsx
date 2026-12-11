@@ -8,15 +8,17 @@ import { calculatePartDaysAgo } from '@/app/topPageUtil'
 
 // 今日のトレーニング実施内容（種目・重量・回数など）のリストを格納するステートの定義
 type Set = {
-  id: string
-  date: string
   exercise: string
   weight: number
   reps: number
   set_number: number | null
-  status: string
-  note: string
   exercise_order: number
+}
+
+// 部位ごとの最終トレーニング日特定に使う最小限の記録
+type LatestSet = {
+  exercise: string
+  date: string
 }
 
 // 画面表示時に一度だけ実行
@@ -38,11 +40,13 @@ export default function Home() {
     const fetchPartDaysAgo = async () => {
       // 1. Supabaseからデータを取ってくる
       // 種目マスタを取得
-      const { data: exercisesData } = await supabase.from('exercises').select('*').eq('is_active', true)
+      const { data: exercisesData } = await supabase.from('exercises').select('name, category').eq('is_active', true)
       // トレーニングデータを取得
-      const { data: setsData, error: setsError } = await fetchAllSets<Set>((from, to) => supabase
+      // 部位ごとの最終日特定には種目と日付しか使わないため列を絞る。
+      // 長期間やっていない部位も表示するため期間では絞らない
+      const { data: setsData, error: setsError } = await fetchAllSets<LatestSet>((from, to) => supabase
         .from('sets')
-        .select('*')
+        .select('exercise, date')
         .order('date', { ascending: false })
         .order('id', { ascending: true })
         .range(from, to))
@@ -79,7 +83,7 @@ export default function Home() {
 
       const { data: setsData } = await supabase
         .from('sets')
-        .select('*')
+        .select('exercise, weight, reps, set_number, exercise_order')
         .eq('date', today)
         .in('status', ['メイン', 'レストポーズ'])
 

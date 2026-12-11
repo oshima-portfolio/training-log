@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '@/lib/supabase'
+import { fetchAllRows } from '@/lib/fetchAllSets'
+import { addMonthsToDateString } from '@/utils/date'
 import type { WeightRecord, WeightHistoryEntry, MonthlyAverage } from '@/types/types'
 import {
     enrichWeightData,
@@ -31,10 +33,14 @@ export const useWeightData = (today: string) => {
      */
     const fetchWeights = useCallback(async () => {
         // すべての体重データを新しい順で取得
-        const { data, error } = await supabase
+        // 月別平均は全期間分を表示するため全件必要。1000件上限で
+        // 古い記録が黙って切れないよう、rangeでページング取得する
+        const { data, error } = await fetchAllRows<WeightRecord>((from, to) => supabase
             .from('weights')
             .select('date, weight')
             .order('date', { ascending: false })
+            .order('id', { ascending: true })
+            .range(from, to))
 
         if (error) {
             console.error('取得失敗:', error.message)
@@ -44,7 +50,10 @@ export const useWeightData = (today: string) => {
         if (!data) return
 
         // 前週比・先月比を計算して付与
-        const enriched = enrichWeightData(data)
+        // 表示するのは直近1ヶ月分だけなので、計算対象も直近4ヶ月分に絞る
+        // （表示分の先月比・前週比に必要な過去データはこの範囲に収まる）
+        const enrichFrom = addMonthsToDateString(today, -4)
+        const enriched = enrichWeightData(data.filter(e => e.date >= enrichFrom))
 
         // 直近1ヶ月分にフィルタして履歴にセット
         const filtered = filterRecentMonth(enriched)
@@ -57,7 +66,7 @@ export const useWeightData = (today: string) => {
         // 月別平均を計算
         const averages = calculateMonthlyAverages(data)
         setMonthlyAverages(averages)
-    }, [])
+    }, [today])
 
     useEffect(() => {
         fetchWeights()
