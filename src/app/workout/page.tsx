@@ -31,6 +31,8 @@ export default function WorkoutForm() {
   const {
     // 表示用データ（基本は書き換えないもの）
     today,
+    recordDate,
+    setRecordDate,
     exercises,
     statuses,
     // ステート(値が変わると画面が自動で再描画される)
@@ -78,6 +80,12 @@ export default function WorkoutForm() {
       return
     }
 
+    // 日付が未入力・未来日の場合は強制終了（max属性でも制限しているが念のため）
+    if (!recordDate || recordDate > today) {
+      showToast('⚠️ 日付は今日以前の日付を選んでください。', 'error')
+      return
+    }
+
     // フォームの必須項目が入り切っていない場合、強制終了
     if (!validateWorkoutForm(exercise, status, weight, reps, exerciseOrder, setNumber)) {
       showToast('⚠️ 必須項目が未入力です。すべて入力してください。', 'error')
@@ -88,7 +96,7 @@ export default function WorkoutForm() {
     try {
     // データ送信
     const result = await submitWorkoutData(
-      today,
+      recordDate,
       exercise,
       status,
       weight,
@@ -126,7 +134,17 @@ export default function WorkoutForm() {
   return (
     <main className="max-w-md mx-auto p-6 space-y-6 bg-white rounded shadow">
       <h1 className="text-2xl font-bold text-gray-800">💪 筋トレ記録</h1>
-      <p className="text-gray-600">📅 日付: {today}</p>
+      <div className="flex items-center gap-2">
+        <label htmlFor="recordDate" className="text-gray-600">📅 日付:</label>
+        <input
+          id="recordDate"
+          type="date"
+          value={recordDate}
+          max={today}
+          onChange={e => setRecordDate(e.target.value)}
+          className="border p-1 rounded text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
 
       {/* インターバルタイマー */}
       <IntervalTimer

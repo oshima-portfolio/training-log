@@ -22,6 +22,9 @@ export const useWorkoutForm = () => {
     const [exercises, setExercises] = useState<Exercise[]>([])
     const [statuses, setStatuses] = useState<Status[]>([])
 
+    // 記録日（デフォルトは今日。付け忘れの後入れ用に変更可能）
+    const [recordDate, setRecordDate] = useState(today)
+
     // === フォーム入力値 ===
     const [exercise, setExercise] = useState('')
     const [status, setStatus] = useState('')
@@ -88,11 +91,11 @@ export const useWorkoutForm = () => {
      */
     useEffect(() => {
         const fetchOrder = async () => {
-            // 今日行ったトレーニングセット数を知りたいためIDだけ取得
+            // 記録日に行ったトレーニングセット数を知りたいためIDだけ取得
             const { data } = await supabase
                 .from('sets')
                 .select('id')
-                .eq('date', today)
+                .eq('date', recordDate)
 
             // 今日行ったトレーニングセット数をカウント、何も行っていなければ0を入れる
             const count = data?.length ?? 0
@@ -102,7 +105,7 @@ export const useWorkoutForm = () => {
 
         fetchOrder()
     // ユーザーが画面で表示している内容が変わっていないか監視する
-    }, [exercise, status, today])
+    }, [exercise, status, recordDate])
 
     /**
      * 画面にて、種目、ステータス、日付が変わった際に実行される処理
@@ -133,11 +136,11 @@ export const useWorkoutForm = () => {
                 setWeight('')
             }
 
-            // 今日の同じ種目・メインセットの数を取得してセット番号を設定
+            // 記録日の同じ種目・メインセットの数を取得してセット番号を設定
             const { data: todayData } = await supabase
                 .from('sets')
                 .select('set_number')
-                .eq('date', today)
+                .eq('date', recordDate)
                 .eq('exercise', exercise)
                 .eq('status', 'メイン')
 
@@ -148,7 +151,7 @@ export const useWorkoutForm = () => {
 
         fetchAutoValues()
     // ユーザーが画面で表示している内容が変わっていないか監視する
-    }, [status, exercise, today])
+    }, [status, exercise, recordDate])
 
     /**
      * 選択種目の履歴を取得
@@ -183,6 +186,8 @@ export const useWorkoutForm = () => {
     return {
         // 日付
         today,
+        recordDate,
+        setRecordDate,
         // マスタデータ
         exercises,
         statuses,

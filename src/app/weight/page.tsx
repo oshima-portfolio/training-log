@@ -25,6 +25,9 @@ export default function WeightForm() {
   // 日付をyyyy-mm-ddに変換する処理
   const today = getTodayJST()
 
+  // 記録日（デフォルトは今日。付け忘れの後入れ用に変更可能）
+  const [recordDate, setRecordDate] = useState(today)
+
   // フォーム体重入力値
   const [weight, setWeight] = useState('')
 
@@ -44,6 +47,12 @@ export default function WeightForm() {
    * 既に今日の記録がある場合は更新、ない場合は新規登録します
    */
   const handleSubmit = async () => {
+    // 日付が未入力・未来日の場合は強制終了（max属性でも制限しているが念のため）
+    if (!recordDate || recordDate > today) {
+      showToast('⚠️ 日付は今日以前の日付を選んでください。', 'error')
+      return
+    }
+
     const finalWeight = displayWeight
     if (!finalWeight) {
       showToast('体重を入力してください', 'error')
@@ -57,11 +66,11 @@ export default function WeightForm() {
       return
     }
 
-    // 今日の記録が既に存在するかチェック
+    // 記録日の記録が既に存在するかチェック
     const { data: existing } = await supabase
       .from('weights')
       .select('id')
-      .eq('date', today)
+      .eq('date', recordDate)
       .limit(1)
       .single()
 
@@ -79,7 +88,7 @@ export default function WeightForm() {
       // 新規データを挿入
       const { error: insertError } = await supabase
         .from('weights')
-        .insert([{ date: today, weight: weightValue }])
+        .insert([{ date: recordDate, weight: weightValue }])
       // supabase連携が正しくできていればNULLが入る
         error = insertError
     }
@@ -98,8 +107,17 @@ export default function WeightForm() {
   return (
     <main className="max-w-md mx-auto p-6 space-y-6 bg-white rounded shadow">
       <h1 className="text-xl font-bold">⚖️ 体重記録</h1>
-      {/* 今日の日付をyyyy-mm-dd形式で表示 */}
-      <p className="text-gray-600">📅 日付: {today}</p>
+      <div className="flex items-center gap-2">
+        <label htmlFor="recordDate" className="text-gray-600">📅 日付:</label>
+        <input
+          id="recordDate"
+          type="date"
+          value={recordDate}
+          max={today}
+          onChange={e => setRecordDate(e.target.value)}
+          className="border p-1 rounded text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
 
       {/* 体重入力フォーム */}
       <div className="flex flex-col space-y-2">
