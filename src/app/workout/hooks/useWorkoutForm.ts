@@ -55,18 +55,25 @@ export const useWorkoutForm = () => {
     useEffect(() => {
         const fetchMasters = async () => {
             // 種目マスタを取得
-            const { data: ex } = await supabase
+            const { data: ex, error: exError } = await supabase
                 .from('exercises')
                 .select('exercises_id, name, category, is_active')
                 .eq('is_active', true)
                 .order('exercises_id', { ascending: true })
 
             // ステータスマスタを取得
-            const { data: st } = await supabase
+            const { data: st, error: stError } = await supabase
                 .from('statuses')
                 .select('*')
                 .order('statuses_id', { ascending: true })
-            
+
+            if (exError) {
+                console.error('exercises取得失敗:', exError.message)
+            }
+            if (stError) {
+                console.error('statuses取得失敗:', stError.message)
+            }
+
             //各ステートに対して、データがあれば入れる、無ければ空を入れる
             setExercises(ex ?? [])
             setStatuses(st ?? [])
