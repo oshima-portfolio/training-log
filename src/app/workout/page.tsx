@@ -7,6 +7,7 @@ import IntervalTimer from './components/IntervalTimer'
 import WorkoutFormInputs from './components/WorkoutFormInputs'
 import ExerciseHistoryTable from './components/ExerciseHistoryTable'
 import { validateWorkoutForm, submitWorkoutData } from './utils/workoutHelpers'
+import { useToast } from '@/components/Toast'
 
 /**
  * ワークアウト記録ページ
@@ -21,6 +22,7 @@ import { validateWorkoutForm, submitWorkoutData } from './utils/workoutHelpers'
 export default function WorkoutForm() {
   // ページ遷移用の部品を定義
   const router = useRouter()
+  const { showToast } = useToast()
 
   // 送信中フラグ（二重登録防止）
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -78,7 +80,7 @@ export default function WorkoutForm() {
 
     // フォームの必須項目が入り切っていない場合、強制終了
     if (!validateWorkoutForm(exercise, status, weight, reps, exerciseOrder, setNumber)) {
-      alert('⚠️ 必須項目が未入力です。すべて入力してください。')
+      showToast('⚠️ 必須項目が未入力です。すべて入力してください。', 'error')
       return
     }
 
@@ -97,12 +99,12 @@ export default function WorkoutForm() {
     )
 
     if (!result.success) {
-      alert('登録失敗: ' + result.error)
+      showToast('登録失敗: ' + result.error, 'error')
       return
     }
 
     // 登録成功
-    alert('✅ 記録しました！')
+    showToast('✅ 記録しました！', 'success')
 
     // 選択種目の履歴テーブルを更新する関数を実行
     refreshHistory()

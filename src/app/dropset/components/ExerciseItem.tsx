@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { DropsetRoutine } from '@/types/types'
 import { getTodayJST } from '@/utils/date'
+import { useToast } from '@/components/Toast'
 
 interface ExerciseItemProps {
   routine: DropsetRoutine
@@ -11,6 +12,7 @@ export const ExerciseItem: React.FC<ExerciseItemProps> = ({ routine, onSave }) =
   const [reps, setReps] = useState<string>('')
   const [note, setNote] = useState<string>('')
   const [isSaving, setIsSaving] = useState(false)
+  const { showToast } = useToast()
   const today = getTodayJST()
   const isCompletedToday = routine.is_completed === today
 
@@ -22,7 +24,7 @@ export const ExerciseItem: React.FC<ExerciseItemProps> = ({ routine, onSave }) =
 
     const repsNum = parseInt(reps)
     if (isNaN(repsNum)) {
-      alert('有効なレップ数を入力してください')
+      showToast('有効なレップ数を入力してください', 'error')
       return
     }
 
@@ -36,12 +38,12 @@ export const ExerciseItem: React.FC<ExerciseItemProps> = ({ routine, onSave }) =
 
     if (result.success) {
       if (result.message) {
-        alert(result.message)
+        showToast(result.message, 'success')
       }
       setReps('')
       setNote('')
     } else {
-      alert('保存に失敗しました: ' + result.error)
+      showToast('保存に失敗しました: ' + result.error, 'error')
     }
   }
 

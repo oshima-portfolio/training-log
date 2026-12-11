@@ -6,6 +6,7 @@ import HistoryFilter from './components/HistoryFilter'
 import HistoryTable from './components/HistoryTable'
 import type { WorkoutSet } from '@/types/types'
 import { toJSTString } from '@/utils/date'
+import { useToast } from '@/components/Toast'
 
 /**
  * トレーニング履歴表示ページ
@@ -15,6 +16,7 @@ import { toJSTString } from '@/utils/date'
  */
 export default function HistoryPage() {
   const router = useRouter()
+  const { showToast } = useToast()
 
   // 履歴データとフィルター状態を取得
   const {
@@ -69,7 +71,7 @@ export default function HistoryPage() {
       setIsEditModalOpen(false)
       setEditingSet(null)
     } catch (error) {
-      alert('Failed to update set')
+      showToast('Failed to update set', 'error')
     }
   }
 

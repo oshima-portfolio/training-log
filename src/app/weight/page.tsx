@@ -6,6 +6,7 @@ import { useWeightData } from './hooks/useWeightData'
 import MonthlyAverageTable from './components/MonthlyAverageTable'
 import WeightHistoryTable from './components/WeightHistoryTable'
 import { getTodayJST } from '@/utils/date'
+import { useToast } from '@/components/Toast'
 
 /**
  * 体重記録ページ
@@ -20,6 +21,7 @@ import { getTodayJST } from '@/utils/date'
 export default function WeightForm() {
   // 画面の移動用の処理
   const router = useRouter()
+  const { showToast } = useToast()
   // 日付をyyyy-mm-ddに変換する処理
   const today = getTodayJST()
 
@@ -44,14 +46,14 @@ export default function WeightForm() {
   const handleSubmit = async () => {
     const finalWeight = displayWeight
     if (!finalWeight) {
-      alert('体重を入力してください')
+      showToast('体重を入力してください', 'error')
       return
     }
 
     // 入力値のバリデーション（30.0〜150.0kg）
     const weightValue = Number(finalWeight)
     if (Number.isNaN(weightValue) || weightValue < 30 || weightValue > 150) {
-      alert('体重は30.0〜150.0kgの範囲で入力してください')
+      showToast('体重は30.0〜150.0kgの範囲で入力してください', 'error')
       return
     }
 
@@ -84,9 +86,9 @@ export default function WeightForm() {
 
     // supabase連携が正しくできていればNULLが入る
     if (error) {
-      alert('登録失敗: ' + error.message)
+      showToast('登録失敗: ' + error.message, 'error')
     } else {
-      alert('✅ 体重を記録しました！')
+      showToast('✅ 体重を記録しました！', 'success')
       setWeight('')
       // 全画面リロードせず、データだけ再取得して画面に反映
       await refetch()

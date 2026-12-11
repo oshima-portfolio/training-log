@@ -4,12 +4,14 @@ import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { Modal } from '@/components/Modal'
 import type { Exercise, Status } from '@/types/types'
+import { useToast } from '@/components/Toast'
 
 export default function MasterPage() {
   const [exercises, setExercises] = useState<Exercise[]>([])
   const [showInactiveExercises, setShowInactiveExercises] = useState(false)
   const [statuses, setStatuses] = useState<Status[]>([])
   const router = useRouter()
+  const { showToast } = useToast()
 
   // Exercise Modal State
   const [isExerciseModalOpen, setIsExerciseModalOpen] = useState(false)
@@ -26,7 +28,7 @@ export default function MasterPage() {
     const { data: st, error: stError } = await supabase.from('statuses').select('*').order('statuses_id', { ascending: true })
     if (exError) console.error('exercises取得失敗:', exError.message)
     if (stError) console.error('statuses取得失敗:', stError.message)
-    if (exError || stError) alert('Failed to load master data')
+    if (exError || stError) showToast('Failed to load master data', 'error')
     setExercises(ex ?? [])
     setStatuses(st ?? [])
   }
@@ -62,7 +64,7 @@ export default function MasterPage() {
         setIsExerciseModalOpen(false)
         fetchMasters()
       } else {
-        alert('Failed to update exercise')
+        showToast('Failed to update exercise', 'error')
       }
     } else {
       // Add
@@ -74,7 +76,7 @@ export default function MasterPage() {
         setIsExerciseModalOpen(false)
         fetchMasters()
       } else {
-        alert('Failed to add exercise')
+        showToast('Failed to add exercise', 'error')
       }
     }
   }
@@ -91,7 +93,7 @@ export default function MasterPage() {
     if (!error) {
       fetchMasters()
     } else {
-      alert('Failed to update exercise visibility')
+      showToast('Failed to update exercise visibility', 'error')
     }
   }
 
@@ -122,7 +124,7 @@ export default function MasterPage() {
         setIsStatusModalOpen(false)
         fetchMasters()
       } else {
-        alert('Failed to update status')
+        showToast('Failed to update status', 'error')
       }
     } else {
       // Add
@@ -134,7 +136,7 @@ export default function MasterPage() {
         setIsStatusModalOpen(false)
         fetchMasters()
       } else {
-        alert('Failed to add status')
+        showToast('Failed to add status', 'error')
       }
     }
   }
@@ -150,7 +152,7 @@ export default function MasterPage() {
     if (!error) {
       fetchMasters()
     } else {
-      alert('Failed to delete status')
+      showToast('Failed to delete status', 'error')
     }
   }
 
