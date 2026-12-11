@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { fetchAllSets } from '@/lib/fetchAllSets'
-import { parseISO, getISOWeek, format, subMonths } from 'date-fns'
+import { parseISO, getISOWeek, getISOWeekYear, format, subMonths } from 'date-fns'
 import type { ChartDataPoint, ChartMode, ChartType, PeriodFilter, Exercise } from '@/types/types'
 
 // 型を再エクスポート
@@ -163,15 +163,16 @@ export const useChartData = () => {
                  * - monthly: YYYY-MM
                  */
                 const getKey = (dateStr: string) => {
-                    const date = parseISO(dateStr)
                     if (mode === 'weekly') {
-                        const year = date.getFullYear()
+                        // ISO週番号には暦年ではなくISO週年を組み合わせる（年末年始の分裂・衝突防止）
+                        const date = parseISO(dateStr)
+                        const year = getISOWeekYear(date)
                         const week = getISOWeek(date)
                         return `${year}-W${week.toString().padStart(2, '0')}`
                     } else if (mode === 'monthly') {
-                        return format(date, 'yyyy-MM')
+                        return dateStr.slice(0, 7)
                     } else {
-                        return format(date, 'yyyy-MM-dd')
+                        return dateStr
                     }
                 }
 
