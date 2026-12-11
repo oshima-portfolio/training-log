@@ -31,67 +31,30 @@ export function useDropsetWorkout() {
     fetchRoutines()
   }, [])
 
-  const saveSet = async (routine: DropsetRoutine, reps: number, note: string = '') => {
+  const saveSet = async (routine: DropsetRoutine, reps: number, note: string = '', clientRequestId?: string) => {
     const today = getTodayJST()
-    
+
     // 1. 重量更新ロジックの適用
     const { updatedRoutine, message } = calculateNextRoutine(routine, reps)
 
-    // 2. set_number と exercise_order の計算 (workout配下のロジック準拠)
-    
-    // 同じ日の同じ種目の記録を確認
-    const { data: sameExerciseSets } = await supabase
-      .from('sets')
-      .select('set_number, exercise_order')
-      .eq('date', today)
-      .eq('exercise', routine.exercise)
-      .order('set_number', { ascending: false })
+    // 2. sets への insert と dropset_routines の更新を RPC で1トランザクションで行う
+    //    set_number / exercise_order の採番も関数側で行う。
+    //    clientRequestId が同じ再送は二重記録にならない（冪等）。
+    const { error } = await supabase.rpc('save_dropset_set', {
+      p_routine_id: Number(routine.id),
+      p_date: today,
+      p_exercise: routine.exercise,
+      p_weight: routine.weight,
+      p_reps: reps,
+      p_note: note,
+      p_next_weight: updatedRoutine.weight,
+      p_next_consecutive_success: updatedRoutine.consecutive_success,
+      p_next_consecutive_failure: updatedRoutine.consecutive_failure,
+      p_client_request_id: clientRequestId ?? null,
+    })
 
-    let nextSetNumber = 1
-    if (sameExerciseSets && sameExerciseSets.length > 0) {
-      // 同じ種目がある場合、その種目のセット番号をインクリメント
-      nextSetNumber = (sameExerciseSets[0].set_number || 0) + 1
-    }
-
-    // その日の全セット数を確認して、通算の順序（exercise_order）を決定
-    const { data: allSetsToday } = await supabase
-      .from('sets')
-      .select('id')
-      .eq('date', today)
-    
-    const finalExerciseOrder = (allSetsToday?.length ?? 0) + 1
-
-    // 3. sets テーブルへの保存
-    const { error: setError } = await supabase.from('sets').insert([
-      {
-        date: today,
-        exercise: routine.exercise,
-        weight: routine.weight, 
-        reps: reps,
-        status: 'メイン', // メインで固定
-        exercise_order: finalExerciseOrder,
-        set_number: nextSetNumber,
-        note: note
-      }
-    ])
-
-    if (setError) {
-      return { success: false, error: setError.message }
-    }
-
-    // 4. dropset_routines テーブルの更新
-    const { error: routineError } = await supabase
-      .from('dropset_routines')
-      .update({
-        weight: updatedRoutine.weight,
-        consecutive_success: updatedRoutine.consecutive_success,
-        consecutive_failure: updatedRoutine.consecutive_failure,
-        is_completed: today
-      })
-      .eq('id', routine.id)
-
-    if (routineError) {
-      return { success: false, error: routineError.message }
+    if (error) {
+      return { success: false, error: error.message }
     }
 
     // ローカルの状態を更新

@@ -1,17 +1,19 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { DropsetRoutine } from '@/types/types'
 import { getTodayJST } from '@/utils/date'
 import { useToast } from '@/components/Toast'
 
 interface ExerciseItemProps {
   routine: DropsetRoutine
-  onSave: (routine: DropsetRoutine, reps: number, note: string) => Promise<{ success: boolean; message: string | null; error?: string }>
+  onSave: (routine: DropsetRoutine, reps: number, note: string, clientRequestId: string) => Promise<{ success: boolean; message: string | null; error?: string }>
 }
 
 export const ExerciseItem: React.FC<ExerciseItemProps> = ({ routine, onSave }) => {
   const [reps, setReps] = useState<string>('')
   const [note, setNote] = useState<string>('')
   const [isSaving, setIsSaving] = useState(false)
+  // 保存リクエストの冪等キー。成功するまで保持し、再送しても二重記録にならないようにする
+  const clientRequestIdRef = useRef<string | null>(null)
   const { showToast } = useToast()
   const today = getTodayJST()
   const isCompletedToday = routine.is_completed === today
@@ -31,12 +33,16 @@ export const ExerciseItem: React.FC<ExerciseItemProps> = ({ routine, onSave }) =
     setIsSaving(true)
     let result: { success: boolean; message: string | null; error?: string }
     try {
-      result = await onSave(routine, repsNum, note)
+      if (!clientRequestIdRef.current) {
+        clientRequestIdRef.current = crypto.randomUUID()
+      }
+      result = await onSave(routine, repsNum, note, clientRequestIdRef.current)
     } finally {
       setIsSaving(false)
     }
 
     if (result.success) {
+      clientRequestIdRef.current = null
       if (result.message) {
         showToast(result.message, 'success')
       }
