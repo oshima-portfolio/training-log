@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
+import { fetchAllSets } from '@/lib/fetchAllSets'
 import { parseISO, getISOWeek, format, subMonths } from 'date-fns'
 import type { ChartDataPoint, ChartMode, ChartType, PeriodFilter, Exercise } from '@/types/types'
 
@@ -110,36 +111,47 @@ export const useChartData = () => {
                         break
                 }
 
-                // クエリ構築
-                let query = supabase
-                    .from('sets')
-                    .select('date, exercise, weight, reps, status')
-                    .order('date', { ascending: true })
-
-                // 対象種目の絞り込み
-                if (targetType === 'exercise') {
-                    query = query.eq('exercise', exercise)
-                } else {
-                    // 部位別の場合、その部位に属する全種目を対象にする
-                    const targetExercises = exercises
+                // 部位別の場合、その部位に属する全種目を対象にする
+                const targetExercises = targetType === 'bodyPart'
+                    ? exercises
                         .filter(ex => ex.category === bodyPart)
                         .map(ex => ex.name)
+                    : []
 
-                    if (targetExercises.length === 0) {
-                        setChartData([])
-                        setLoading(false)
-                        return
+                if (targetType === 'bodyPart' && targetExercises.length === 0) {
+                    setChartData([])
+                    setLoading(false)
+                    return
+                }
+
+                // 1000件上限を超えても欠落しないようページング取得する
+                const { data, error } = await fetchAllSets<{
+                    date: string
+                    exercise: string
+                    weight: string
+                    reps: string
+                    status: string
+                }>((from, to) => {
+                    let query = supabase
+                        .from('sets')
+                        .select('date, exercise, weight, reps, status')
+                        .order('date', { ascending: true })
+                        .order('id', { ascending: true })
+
+                    // 対象種目の絞り込み
+                    if (targetType === 'exercise') {
+                        query = query.eq('exercise', exercise)
+                    } else {
+                        query = query.in('exercise', targetExercises)
                     }
 
-                    query = query.in('exercise', targetExercises)
-                }
+                    // 期間フィルターを適用
+                    if (startDate) {
+                        query = query.gte('date', startDate)
+                    }
 
-                // 期間フィルターを適用
-                if (startDate) {
-                    query = query.gte('date', startDate)
-                }
-
-                const { data, error } = await query
+                    return query.range(from, to)
+                })
 
                 if (error) throw error
                 if (!data) return

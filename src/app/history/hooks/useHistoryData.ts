@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
+import { fetchAllSets } from '@/lib/fetchAllSets'
 import type { WorkoutSet, Exercise } from '@/types/types'
 import { toJSTString } from '@/utils/date'
 
@@ -31,12 +32,18 @@ export const useHistoryData = () => {
     useEffect(() => {
         const fetchData = async () => {
             // トレーニングセットデータを取得（新しい順）
-            const { data: setsData } = await supabase
+            const { data: setsData, error: setsError } = await fetchAllSets<WorkoutSet>((from, to) => supabase
                 .from('sets')
                 .select('*')
                 .order('date', { ascending: false })
                 .order('exercise_order', { ascending: true })
                 .order('set_number', { ascending: true })
+                .order('id', { ascending: true })
+                .range(from, to))
+
+            if (setsError) {
+                console.error('sets取得失敗:', setsError.message)
+            }
 
             // 体重データを取得
             const { data: weightsData } = await supabase.from('weights').select('*')

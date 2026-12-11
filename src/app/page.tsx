@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
+import { fetchAllSets } from '@/lib/fetchAllSets'
 import { getTodayJST } from '@/utils/date'
 import { calculatePartDaysAgo } from '@/app/topPageUtil'
 
@@ -39,10 +40,16 @@ export default function Home() {
       // 種目マスタを取得
       const { data: exercisesData } = await supabase.from('exercises').select('*').eq('is_active', true)
       // トレーニングデータを取得
-      const { data: setsData } = await supabase
+      const { data: setsData, error: setsError } = await fetchAllSets<Set>((from, to) => supabase
         .from('sets')
         .select('*')
         .order('date', { ascending: false })
+        .order('id', { ascending: true })
+        .range(from, to))
+
+      if (setsError) {
+        console.error('sets取得失敗:', setsError.message)
+      }
 
       // 種目マスタかトレーニング記録のどちらか一方が取得できない場合は強制終了
       if (!exercisesData || !setsData) return

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
+import { fetchAllSets } from '@/lib/fetchAllSets'
 import type { Exercise, Status, WorkoutSet } from '@/types/types'
 import { getTodayJST } from '@/utils/date'
 
@@ -113,6 +114,7 @@ export const useWorkoutForm = () => {
                 .eq('exercise', exercise)
                 .eq('status', 'メイン')
                 .order('date', { ascending: false })
+                .limit(1)
 
             // データ取得が行えなかった場合はundefinedになる
             const previous = previousData?.[0]
@@ -152,12 +154,18 @@ export const useWorkoutForm = () => {
                 return
             }
 
-            const { data } = await supabase
+            const { data, error } = await fetchAllSets<WorkoutSet>((from, to) => supabase
                 .from('sets')
                 .select('*')
                 .eq('exercise', selectedExercise)
                 .order('date', { ascending: false })
                 .order('set_number', { ascending: true })
+                .order('id', { ascending: true })
+                .range(from, to))
+
+            if (error) {
+                console.error('sets取得失敗:', error.message)
+            }
 
             setExerciseHistory(data ?? [])
         }
