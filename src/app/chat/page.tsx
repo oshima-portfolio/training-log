@@ -4,12 +4,33 @@ import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { supabase } from '@/lib/supabase';
 
 export default function Chat() {
   const [input, setInput] = useState('');
+  const [isGuest, setIsGuest] = useState(false);
   const { messages, sendMessage, status, error } = useChat({
-    transport: new DefaultChatTransport({ api: '/api/chat' }),
+    transport: new DefaultChatTransport({
+      api: '/api/chat',
+      // セッションのアクセストークンを付けて送信する（サーバー側で検証）
+      prepareSendMessagesRequest: async ({ messages, body, headers }) => {
+        const { data } = await supabase.auth.getSession();
+        return {
+          body: { ...body, messages },
+          headers: {
+            ...headers,
+            Authorization: `Bearer ${data.session?.access_token ?? ''}`,
+          },
+        };
+      },
+    }),
   });
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setIsGuest(data.session?.user.app_metadata?.role === 'guest');
+    });
+  }, []);
 
   const isLoading = status === 'submitted' || status === 'streaming';
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -101,17 +122,22 @@ export default function Chat() {
 
       {/* Input Form */}
       <footer className="bg-white border-t shrink-0 p-4">
+        {isGuest && (
+          <p className="max-w-3xl mx-auto mb-2 text-center text-sm text-gray-500">
+            ゲスト（閲覧専用）のため、AIコーチングは利用できません。
+          </p>
+        )}
         <form onSubmit={handleSubmit} className="max-w-3xl mx-auto flex space-x-2">
           <input
             className="flex-1 border border-gray-300 rounded-full px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50"
             value={input}
-            placeholder="コーチに質問する..."
+            placeholder={isGuest ? 'ゲストは利用できません' : 'コーチに質問する...'}
             onChange={handleInputChange}
-            disabled={isLoading}
+            disabled={isLoading || isGuest}
           />
           <button
             type="submit"
-            disabled={isLoading || !input.trim()}
+            disabled={isLoading || isGuest || !input.trim()}
             className="bg-blue-600 text-white rounded-full px-6 py-2 font-bold hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition shadow-sm"
           >
             送信

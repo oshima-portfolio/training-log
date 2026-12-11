@@ -1,5 +1,6 @@
 import { streamText, convertToModelMessages } from 'ai';
 import { createGroq } from '@ai-sdk/groq'; // GoogleからGroqに変更
+import { createClient } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 
 // Groqの初期化
@@ -11,10 +12,54 @@ export const maxDuration = 30;
 
 export async function POST(req: Request) {
   try {
+    // 認証チェック：未ログインは401、ゲスト（閲覧専用）は403
+    const authHeader = req.headers.get('authorization') ?? '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+    if (!token) {
+      return new Response(JSON.stringify({ error: 'ログインが必要です' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    const { data: userData, error: authError } = await supabase.auth.getUser(token);
+    if (authError || !userData.user) {
+      return new Response(JSON.stringify({ error: 'ログインが必要です' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    if (userData.user.app_metadata?.role === 'guest') {
+      return new Response(JSON.stringify({ error: 'ゲストはAIコーチングを利用できません' }), {
+        status: 403,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
     const { messages } = await req.json();
 
+    // 入力検証：メッセージ数と総量に上限を設ける
+    if (!Array.isArray(messages) || messages.length === 0 || messages.length > 50) {
+      return new Response(JSON.stringify({ error: 'メッセージが不正です' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    if (JSON.stringify(messages).length > 20000) {
+      return new Response(JSON.stringify({ error: 'メッセージが長すぎます' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    // RLS下でも本人の記録を読めるよう、ユーザーのJWT付きクライアントで取得する
+    const userClient = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      { global: { headers: { Authorization: `Bearer ${token}` } } }
+    );
+
     let context = '最近のトレーニング記録はありません。';
-    const { data: setsData, error: dbError } = await supabase
+    const { data: setsData, error: dbError } = await userClient
       .from('sets')
       .select('*')
       .order('date', { ascending: false })
