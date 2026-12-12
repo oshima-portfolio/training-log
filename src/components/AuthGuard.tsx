@@ -31,6 +31,23 @@ export function useIsGuest() {
 }
 
 /**
+ * ゲストの書き込み（作成・更新・削除）を止めるガード。
+ * 戻り値の関数をCUD実行前に呼ぶと、ゲストの場合はトーストを出して
+ * true を返すので、呼び出し側はそのまま return する。
+ * 画面表示・入力は本人と同じにし、実行だけを止めるためのもの。
+ * （DB側でもRLSで弾かれるが、こちらはUX目的のガード）
+ */
+export function useGuestGuard() {
+  const isGuest = useIsGuest()
+  const { showToast } = useToast()
+  return () => {
+    if (!isGuest) return false
+    showToast('👀 ゲストは閲覧専用です', 'error')
+    return true
+  }
+}
+
+/**
  * ログアウトボタン。全画面共通で右上に小さく控えめに固定表示する。
  * 各画面ヘッダーの右上要素（「戻る」等）と重ならないよう、
  * 余白部分に収まる小さなテキスト表示にしている。
@@ -53,7 +70,7 @@ function LogoutButton() {
 export function GuestNotice() {
   return (
     <p className="text-sm text-gray-500 bg-gray-100 rounded px-3 py-2">
-      👀 ゲスト（閲覧専用）のため、記録の追加・編集・削除はできません。
+      👀 ゲスト（閲覧専用）です。画面や記録は確認できますが、追加・編集・削除はできません。
     </p>
   )
 }

@@ -7,7 +7,7 @@ import MonthlyAverageTable from './components/MonthlyAverageTable'
 import WeightHistoryTable from './components/WeightHistoryTable'
 import { getTodayJST } from '@/utils/date'
 import { useToast } from '@/components/Toast'
-import { GuestNotice, useIsGuest } from '@/components/AuthGuard'
+import { GuestNotice, useGuestGuard, useIsGuest } from '@/components/AuthGuard'
 
 /**
  * 体重記録ページ
@@ -24,6 +24,7 @@ export default function WeightForm() {
   const router = useRouter()
   const { showToast } = useToast()
   const isGuest = useIsGuest()
+  const blockGuest = useGuestGuard()
   // 日付をyyyy-mm-ddに変換する処理
   const today = getTodayJST()
 
@@ -49,6 +50,8 @@ export default function WeightForm() {
    * 既に今日の記録がある場合は更新、ない場合は新規登録します
    */
   const handleSubmit = async () => {
+    // ゲストは閲覧専用（入力・表示は本人と同じで、送信だけ止める）
+    if (blockGuest()) return
     // 日付が未入力・未来日の場合は強制終了（max属性でも制限しているが念のため）
     if (!recordDate || recordDate > today) {
       showToast('⚠️ 日付は今日以前の日付を選んでください。', 'error')
@@ -110,7 +113,6 @@ export default function WeightForm() {
     <main className="max-w-md mx-auto p-6 space-y-6 bg-white rounded shadow">
       <h1 className="text-xl font-bold">⚖️ 体重記録</h1>
       {isGuest && <GuestNotice />}
-      {!isGuest && (
       <div className="space-y-6">
       <div className="flex items-center gap-2">
         <label htmlFor="recordDate" className="text-gray-600">📅 日付:</label>
@@ -156,7 +158,6 @@ export default function WeightForm() {
         </button>
       </div>
       </div>
-      )}
 
       {/* 戻るボタン */}
       <button

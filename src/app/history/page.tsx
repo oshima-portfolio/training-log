@@ -7,7 +7,7 @@ import HistoryTable from './components/HistoryTable'
 import type { WorkoutSet } from '@/types/types'
 import { toJSTString } from '@/utils/date'
 import { useToast } from '@/components/Toast'
-import { GuestNotice, useIsGuest } from '@/components/AuthGuard'
+import { GuestNotice, useGuestGuard, useIsGuest } from '@/components/AuthGuard'
 
 /**
  * トレーニング履歴表示ページ
@@ -19,6 +19,7 @@ export default function HistoryPage() {
   const router = useRouter()
   const { showToast } = useToast()
   const isGuest = useIsGuest()
+  const blockGuest = useGuestGuard()
 
   // 履歴データとフィルター状態を取得
   const {
@@ -41,6 +42,7 @@ export default function HistoryPage() {
 
   // Delete Handler
   const handleDeleteSet = async (id: string) => {
+    if (blockGuest()) return
     await deleteSet(id)
   }
 
@@ -66,6 +68,8 @@ export default function HistoryPage() {
 
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault()
+    // ゲストは閲覧専用（編集画面は開けるが、保存だけ止める）
+    if (blockGuest()) return
     if (!editingSet) return
 
     try {
@@ -109,7 +113,6 @@ export default function HistoryPage() {
 
       {/* 履歴テーブル */}
       <HistoryTable
-        readOnly={isGuest}
         sets={filteredSets}
         weights={weights}
         onDelete={handleDeleteSet}

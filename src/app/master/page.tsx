@@ -5,7 +5,7 @@ import { supabase } from '@/lib/supabase'
 import { Modal } from '@/components/Modal'
 import type { Exercise, Status } from '@/types/types'
 import { useToast } from '@/components/Toast'
-import { GuestNotice, useIsGuest } from '@/components/AuthGuard'
+import { GuestNotice, useGuestGuard, useIsGuest } from '@/components/AuthGuard'
 
 export default function MasterPage() {
   const [exercises, setExercises] = useState<Exercise[]>([])
@@ -14,6 +14,7 @@ export default function MasterPage() {
   const router = useRouter()
   const { showToast } = useToast()
   const isGuest = useIsGuest()
+  const blockGuest = useGuestGuard()
 
   // Exercise Modal State
   const [isExerciseModalOpen, setIsExerciseModalOpen] = useState(false)
@@ -54,6 +55,8 @@ export default function MasterPage() {
 
   const handleExerciseSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    // ゲストは閲覧専用（追加・編集画面は開けるが、保存だけ止める）
+    if (blockGuest()) return
     const currentExercisesId = Number(exerciseForm.exercises_id);
     const exerciseName = exerciseForm.name.trim()
     // 同名の別種目がある場合は変更・追加を止める（RPC側でも最終チェックする）
@@ -97,6 +100,8 @@ export default function MasterPage() {
 
   // 種目の表示/非表示を切り替える（論理削除。過去記録との整合性のためレコードは残す）
   const handleToggleExerciseActive = async (ex: Exercise) => {
+    // ゲストは閲覧専用（確認ダイアログの前に止める）
+    if (blockGuest()) return
     if (ex.is_active && !confirm(`「${ex.name}」を非表示にしますか？過去の記録はそのまま残ります。`)) return
 
     const { error } = await supabase
@@ -126,6 +131,8 @@ export default function MasterPage() {
 
   const handleStatusSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    // ゲストは閲覧専用（追加・編集画面は開けるが、保存だけ止める）
+    if (blockGuest()) return
     const currentStatusesId = Number(statusForm.statuses_id)
     const statusName = statusForm.name.trim()
     // 同名の別ステータスがある場合は変更・追加を止める（RPC側でも最終チェックする）
@@ -166,6 +173,8 @@ export default function MasterPage() {
   }
 
   const handleDeleteStatus = async (id: string) => {
+    // ゲストは閲覧専用（確認ダイアログの前に止める）
+    if (blockGuest()) return
     if (!confirm('Are you sure you want to delete this status?')) return
 
     const { error } = await supabase
@@ -206,14 +215,12 @@ export default function MasterPage() {
             />
             非表示種目も表示
           </label>
-          {!isGuest && (
           <button
             onClick={openAddExerciseModal}
             className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition flex items-center gap-2"
           >
             <span>+</span> 追加
           </button>
-          )}
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
@@ -222,7 +229,7 @@ export default function MasterPage() {
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">種目名</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">カテゴリ</th>
-                {!isGuest && <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>}
+                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
@@ -231,7 +238,6 @@ export default function MasterPage() {
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{ex.exercises_id}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{ex.name}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{ex.category}</td>
-                  {!isGuest && (
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                     <button
                       onClick={() => openEditExerciseModal(ex)}
@@ -246,7 +252,6 @@ export default function MasterPage() {
                       {ex.is_active ? '非表示' : '再表示'}
                     </button>
                   </td>
-                  )}
                 </tr>
               ))}
             </tbody>
@@ -258,14 +263,12 @@ export default function MasterPage() {
       <section className="bg-white rounded-lg shadow p-6">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-semibold text-gray-700">📌 ステータス一覧</h2>
-          {!isGuest && (
           <button
             onClick={openAddStatusModal}
             className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition flex items-center gap-2"
           >
             <span>+</span> 追加
           </button>
-          )}
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
@@ -273,7 +276,7 @@ export default function MasterPage() {
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ステータス名</th>
-                {!isGuest && <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>}
+                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
@@ -281,7 +284,6 @@ export default function MasterPage() {
                 <tr key={st.id} className="hover:bg-gray-50">
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{st.statuses_id}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{st.name}</td>
-                  {!isGuest && (
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                     <button
                       onClick={() => openEditStatusModal(st)}
@@ -296,7 +298,6 @@ export default function MasterPage() {
                       削除
                     </button>
                   </td>
-                  )}
                 </tr>
               ))}
             </tbody>

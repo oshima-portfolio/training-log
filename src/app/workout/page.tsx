@@ -8,7 +8,7 @@ import WorkoutFormInputs from './components/WorkoutFormInputs'
 import ExerciseHistoryTable from './components/ExerciseHistoryTable'
 import { validateWorkoutForm, submitWorkoutData } from './utils/workoutHelpers'
 import { useToast } from '@/components/Toast'
-import { GuestNotice, useIsGuest } from '@/components/AuthGuard'
+import { GuestNotice, useGuestGuard, useIsGuest } from '@/components/AuthGuard'
 
 /**
  * ワークアウト記録ページ
@@ -25,6 +25,7 @@ export default function WorkoutForm() {
   const router = useRouter()
   const { showToast } = useToast()
   const isGuest = useIsGuest()
+  const blockGuest = useGuestGuard()
 
   // 送信中フラグ（二重登録防止）
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -77,6 +78,8 @@ export default function WorkoutForm() {
    * const 処理名 = 非同期か否か(ここに引数) => {処理}
    */
   const handleSubmit = async () => {
+    // ゲストは閲覧専用（入力・表示は本人と同じで、送信だけ止める）
+    if (blockGuest()) return
     // 送信中の二重送信を防ぐ
     if (isSubmitting) {
       return
@@ -137,7 +140,7 @@ export default function WorkoutForm() {
     <main className="max-w-md mx-auto p-6 space-y-6 bg-white rounded shadow">
       <h1 className="text-2xl font-bold text-gray-800">💪 筋トレ記録</h1>
       {isGuest && <GuestNotice />}
-      <fieldset disabled={isGuest} className="space-y-6">
+      <div className="space-y-6">
       <div className="flex items-center gap-2">
         <label htmlFor="recordDate" className="text-gray-600">📅 日付:</label>
         <input
@@ -189,7 +192,7 @@ export default function WorkoutForm() {
       >
         {isSubmitting ? '記録中...' : '記録する'}
       </button>
-      </fieldset>
+      </div>
 
       {/* 戻るボタン */}
       <button

@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react'
 import { DropsetRoutine } from '@/types/types'
 import { getTodayJST } from '@/utils/date'
 import { useToast } from '@/components/Toast'
-import { useIsGuest } from '@/components/AuthGuard'
+import { useGuestGuard } from '@/components/AuthGuard'
 
 interface ExerciseItemProps {
   routine: DropsetRoutine
@@ -16,11 +16,13 @@ export const ExerciseItem: React.FC<ExerciseItemProps> = ({ routine, onSave }) =
   // 保存リクエストの冪等キー。成功するまで保持し、再送しても二重記録にならないようにする
   const clientRequestIdRef = useRef<string | null>(null)
   const { showToast } = useToast()
-  const isGuest = useIsGuest()
+  const blockGuest = useGuestGuard()
   const today = getTodayJST()
   const isCompletedToday = routine.is_completed === today
 
   const handleSave = async () => {
+    // ゲストは閲覧専用（入力・表示は本人と同じで、保存だけ止める）
+    if (blockGuest()) return
     // 保存中の二重送信を防ぐ
     if (isSaving) {
       return
@@ -84,7 +86,6 @@ export const ExerciseItem: React.FC<ExerciseItemProps> = ({ routine, onSave }) =
       <div className="space-y-2">
         <div className="flex gap-2">
           <select
-            disabled={isGuest}
             className="flex-1 border rounded px-3 py-2 bg-white focus:ring-2 focus:ring-blue-500 outline-none disabled:opacity-50"
             value={reps}
             onChange={(e) => setReps(e.target.value)}
@@ -96,7 +97,7 @@ export const ExerciseItem: React.FC<ExerciseItemProps> = ({ routine, onSave }) =
           </select>
           <button
             onClick={handleSave}
-            disabled={isSaving || isGuest}
+            disabled={isSaving}
             className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:bg-blue-300 transition-colors"
           >
             {isSaving ? '保存中...' : '記録'}
@@ -104,7 +105,6 @@ export const ExerciseItem: React.FC<ExerciseItemProps> = ({ routine, onSave }) =
         </div>
         <input
           type="text"
-          disabled={isGuest}
           placeholder="備考 (任意)"
           className="w-full border rounded px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white disabled:opacity-50"
           value={note}
