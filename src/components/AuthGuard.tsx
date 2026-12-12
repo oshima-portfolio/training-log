@@ -61,7 +61,7 @@ function LogoutButton() {
       disabled={isLoggingOut}
       className="fixed top-1 right-3 z-50 text-[11px] leading-none text-gray-400 hover:text-gray-600 transition disabled:opacity-50"
     >
-      {isLoggingOut ? 'ログアウト中...' : 'ログアウト'}
+      ログアウト
     </button>
   )
 }
