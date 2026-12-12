@@ -14,9 +14,30 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// 公開URL（OGP・canonicalの基準）。2026-12-12に公開OKとなった
+const siteUrl = "https://training-log-one.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "トレーニング記録",
-  description: "自宅ダンベルトレーニングと体重の記録アプリ",
+  description: "自宅ダンベル＋ベンチのみ、1回20分の筋トレと体重の記録アプリ。ゲスト閲覧で実際の記録も見られます。",
+  openGraph: {
+    title: "トレーニング記録",
+    description: "自宅ダンベル＋ベンチのみ、1回20分の筋トレと体重の記録アプリ。ゲスト閲覧で実際の記録も見られます。",
+    url: siteUrl,
+    siteName: "トレーニング記録",
+    locale: "ja_JP",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "トレーニング記録",
+    description: "自宅ダンベル＋ベンチのみ、1回20分の筋トレと体重の記録アプリ。ゲスト閲覧で実際の記録も見られます。",
+  },
+  icons: {
+    icon: "/icon.svg",
+    apple: "/icon.svg",
+  },
 };
 
 export default function RootLayout({
