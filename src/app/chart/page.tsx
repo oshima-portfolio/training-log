@@ -3,6 +3,7 @@ import VolumeChart from '@/components/VolumeChart'
 import { useRouter } from 'next/navigation'
 import { useChartData } from './hooks/useChartData'
 import ChartFilter from './components/ChartFilter'
+import { PageSkeleton } from '@/components/Skeleton'
 
 /**
  * グラフタイプに応じた日本語名を取得
@@ -61,7 +62,7 @@ export default function ChartPage() {
   } = useChartData()
 
   if (loading && chartData.length === 0) {
-    return <div className="p-6">読み込み中...</div>
+    return <PageSkeleton />
   }
 
   if (error) {

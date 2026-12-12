@@ -6,6 +6,7 @@ import { useDropsetWorkout } from './hooks/useDropsetWorkout'
 import { RoutineList } from './components/RoutineList'
 import { DropsetRoutine } from '@/types/types'
 import { GuestNotice, useIsGuest } from '@/components/AuthGuard'
+import { PageSkeleton } from '@/components/Skeleton'
 
 export default function DropsetPage() {
   const { routines, loading, error, saveSet } = useDropsetWorkout()
@@ -35,7 +36,7 @@ export default function DropsetPage() {
     }
   }
 
-  if (loading) return <div className="text-center p-10">読み込み中...</div>
+  if (loading) return <PageSkeleton />
   if (error) return <div className="text-center text-red-500 p-10">エラー: {error}</div>
 
   const filteredRoutines = routines.filter(r => r.routine_name === selectedRoutineName)

@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
 import { useToast } from '@/components/Toast'
+import { PageSkeleton } from '@/components/Skeleton'
 
 /**
  * セッションガード
@@ -129,11 +130,7 @@ export function AuthGuard({ children }: { children: ReactNode }) {
 
   // セッション確認中、またはリダイレクト待ちの間は画面を出さない
   if (session === undefined) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50">
-        <p className="text-gray-500">読み込み中...</p>
-      </div>
-    )
+    return <PageSkeleton />
   }
   if (!session && pathname !== '/login') {
     return null
