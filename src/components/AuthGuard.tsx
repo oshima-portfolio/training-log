@@ -31,19 +31,20 @@ export function useIsGuest() {
 }
 
 /**
- * ログアウトボタン。右上固定は邪魔なため、トップ画面の
- * メニュー末尾に置く想定。処理はAuthGuard側で共通化している。
+ * ログアウトボタン。全画面共通で右上に小さく控えめに固定表示する。
+ * 各画面ヘッダーの右上要素（「戻る」等）と重ならないよう、
+ * 余白部分に収まる小さなテキスト表示にしている。
  */
-export function LogoutButton({ className }: { className?: string }) {
+function LogoutButton() {
   const { isLoggingOut, logout } = useContext(AuthContext)
   return (
     <button
       type="button"
       onClick={logout}
       disabled={isLoggingOut}
-      className={className}
+      className="fixed top-1 right-3 z-50 text-[11px] leading-none text-gray-400 hover:text-gray-600 transition disabled:opacity-50"
     >
-      {isLoggingOut ? 'ログアウト中...' : '🚪 ログアウト'}
+      {isLoggingOut ? 'ログアウト中...' : 'ログアウト'}
     </button>
   )
 }
@@ -125,6 +126,7 @@ export function AuthGuard({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider value={{ isGuest, isLoggingOut, logout }}>
+      {session && pathname !== '/login' && <LogoutButton />}
       {children}
     </AuthContext.Provider>
   )

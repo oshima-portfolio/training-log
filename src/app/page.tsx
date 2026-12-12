@@ -5,7 +5,6 @@ import { supabase } from '@/lib/supabase'
 import { fetchAllSets } from '@/lib/fetchAllSets'
 import { getTodayJST } from '@/utils/date'
 import { calculatePartDaysAgo } from '@/app/topPageUtil'
-import { LogoutButton } from '@/components/AuthGuard'
 
 // 今日のトレーニング実施内容（種目・重量・回数など）のリストを格納するステートの定義
 type Set = {
@@ -136,8 +135,6 @@ export default function Home() {
         <Link href="/develop" className="bg-white border rounded-lg shadow hover:shadow-md p-4 text-center hover:bg-red-100 transition">
           🧪 実験用ページ
         </Link>
-        {/* ログアウトは普段押さないためメニュー末尾に置く */}
-        <LogoutButton className="bg-white border rounded-lg shadow hover:shadow-md p-4 text-center text-gray-600 hover:bg-gray-100 transition disabled:opacity-50" />
       </div>
 
       {/* 部位ごとの経過日数 */}
