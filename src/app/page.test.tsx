@@ -41,6 +41,8 @@ describe('トップページ（Home）の結合テスト', () => {
         order: vi.fn().mockImplementation(() => mockQuery),
         eq: vi.fn().mockImplementation(() => mockQuery),
         in: vi.fn().mockImplementation(() => mockQuery),
+        // fetchAllSets（ページング取得）が最後に呼ぶ range() のモック
+        range: vi.fn().mockImplementation(() => mockQuery),
         // 最終的にデータを返す部分
         then: (onfulfilled: any) => {
           if (table === 'exercises') {
@@ -104,6 +106,8 @@ describe('トップページ（Home）の結合テスト', () => {
         order: vi.fn().mockImplementation(() => mockQuery),
         eq: vi.fn().mockImplementation(() => mockQuery),
         in: vi.fn().mockImplementation(() => mockQuery),
+        // fetchAllSets（ページング取得）が最後に呼ぶ range() のモック
+        range: vi.fn().mockImplementation(() => mockQuery),
         then: (onfulfilled: any) => {
           return onfulfilled({
             data: [],
