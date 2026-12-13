@@ -91,8 +91,8 @@ export default function Chat() {
                 }`}>
                   <div className="whitespace-pre-wrap leading-relaxed">
                     {m.parts
-                      .filter(part => part.type === 'text')
-                      .map((part: any) => part.text)
+                      .filter((part): part is Extract<typeof part, { type: 'text' }> => part.type === 'text')
+                      .map(part => part.text)
                       .join('')}
                   </div>
                 </div>

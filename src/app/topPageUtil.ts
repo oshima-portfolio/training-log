@@ -7,10 +7,11 @@ export type ExerciseMaster = {
 
 // トレーニング記録 
 export type RawSet = {
-    exercise: string
-    date: string
+    // 欠損した記録も受け取り、関数側で無視する
+    exercise?: string
+    date?: string
     // 種目と日付以外のデータは何であっても許容する
-    [key: string]: any
+    [key: string]: unknown
 }
 
 /**

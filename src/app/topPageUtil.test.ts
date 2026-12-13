@@ -1,4 +1,4 @@
-import { calculatePartDaysAgo } from './topPageUtil'
+import { calculatePartDaysAgo, type ExerciseMaster, type RawSet } from './topPageUtil'
 import { describe, it, expect } from 'vitest'
 
 /*
@@ -63,8 +63,8 @@ describe('calculatePartDaysAgo', () => {
  
   // === 準正常系：有効だが境界に近い、あるいは例外的な入力に対して正しく動作するか ===
   it('種目やセットのデータが空の場合は、空の配列を返すこと', () => {
-    const exercisesData: any[] = []
-    const setsData: any[] = []
+    const exercisesData: ExerciseMaster[] = []
+    const setsData: RawSet[] = []
     const todayStr = '2024-01-10'
 
     const sortedParts = calculatePartDaysAgo(exercisesData, setsData, todayStr)
@@ -74,7 +74,7 @@ describe('calculatePartDaysAgo', () => {
 
   it('マスタデータに種目がなくても、BIG3（ベンチ・スクワット・デッド）は正しい部位に自動マッピングされること', () => {
     // マスタには何も登録していない状態にする
-    const exercisesData: any[] = []
+    const exercisesData: ExerciseMaster[] = []
     
     const setsData = [
       { exercise: 'ベンチプレス', date: '2024-01-07' }, // 胸: 3日前
@@ -125,7 +125,7 @@ describe('calculatePartDaysAgo', () => {
     ]
     const todayStr = '2024-01-10'
 
-    const sortedParts = calculatePartDaysAgo(exercisesData, setsData as any, todayStr)
+    const sortedParts = calculatePartDaysAgo(exercisesData, setsData, todayStr)
 
     // 無効な日付レコードがスキップされ、正常なレコードのみから経過日数が計算されていること
     expect(sortedParts).toEqual([
@@ -144,7 +144,7 @@ describe('calculatePartDaysAgo', () => {
     ]
     const todayStr = '2024-01-10'
 
-    const sortedParts = calculatePartDaysAgo(exercisesData, setsData as any, todayStr)
+    const sortedParts = calculatePartDaysAgo(exercisesData, setsData, todayStr)
 
     // 種目名がないレコードが安全に無視されること
     expect(sortedParts).toEqual([

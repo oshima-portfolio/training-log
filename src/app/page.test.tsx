@@ -1,6 +1,3 @@
-// 細かい型チェックを飛ばす、環境内で競合してしまっている為仕方なく記載
-// @ts-nocheck
-
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
@@ -25,6 +22,17 @@ vi.mock('@/utils/date', () => ({
   getTodayJST: () => '2026-05-21' // 「今日」を2026年5月21日に固定
 }))
 
+// Supabaseクエリのメソッドチェーンを模倣するモックの型
+type MockQueryResult = { data: unknown; error: null }
+type MockQuery = {
+  select: () => MockQuery
+  order: () => MockQuery
+  eq: () => MockQuery
+  in: () => MockQuery
+  range: () => MockQuery
+  then: (onfulfilled: (result: MockQueryResult) => unknown) => unknown
+}
+
 describe('トップページ（Home）の結合テスト', () => {
 
   beforeEach(() => {
@@ -34,9 +42,9 @@ describe('トップページ（Home）の結合テスト', () => {
   it('Supabaseからトレーニング記録を正しくフェッチし、経過日数と今日の記録が画面に統合されて表示されること', async () => {
     
     // 1. Supabaseの `.from()` が呼ばれたときの「偽の戻り値」を細かく設定
-    vi.mocked(supabase.from).mockImplementation((table: string) => {
+    vi.mocked(supabase.from).mockImplementation(((table: string) => {
       // 辞書形式で、メソッドチェーン（.select().order().in() など）のガワを模倣する
-      const mockQuery: any = {
+      const mockQuery: MockQuery = {
         select: vi.fn().mockImplementation(() => mockQuery),
         order: vi.fn().mockImplementation(() => mockQuery),
         eq: vi.fn().mockImplementation(() => mockQuery),
@@ -44,7 +52,7 @@ describe('トップページ（Home）の結合テスト', () => {
         // fetchAllSets（ページング取得）が最後に呼ぶ range() のモック
         range: vi.fn().mockImplementation(() => mockQuery),
         // 最終的にデータを返す部分
-        then: (onfulfilled: any) => {
+        then: (onfulfilled) => {
           if (table === 'exercises') {
             // 種目マスタの偽データ
             return onfulfilled({
@@ -72,7 +80,7 @@ describe('トップページ（Home）の結合テスト', () => {
         }
       }
       return mockQuery
-    })
+    }) as never)
 
     // 2. コンポ―ネントを実際に仮想ブラウザ上にレンダリング（描画）する
     render(<Home />)
@@ -100,15 +108,15 @@ describe('トップページ（Home）の結合テスト', () => {
   })
 
   it('Supabaseからのデータが空の場合に、「データがありません」と表示されること', async () => {
-    vi.mocked(supabase.from).mockImplementation((table: string) => {
-      const mockQuery: any = {
+    vi.mocked(supabase.from).mockImplementation(((_table: string) => {
+      const mockQuery: MockQuery = {
         select: vi.fn().mockImplementation(() => mockQuery),
         order: vi.fn().mockImplementation(() => mockQuery),
         eq: vi.fn().mockImplementation(() => mockQuery),
         in: vi.fn().mockImplementation(() => mockQuery),
         // fetchAllSets（ページング取得）が最後に呼ぶ range() のモック
         range: vi.fn().mockImplementation(() => mockQuery),
-        then: (onfulfilled: any) => {
+        then: (onfulfilled) => {
           return onfulfilled({
             data: [],
             error: null
@@ -116,7 +124,7 @@ describe('トップページ（Home）の結合テスト', () => {
         }
       }
       return mockQuery
-    })
+    }) as never)
 
     render(<Home />)
 
