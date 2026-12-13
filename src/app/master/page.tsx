@@ -31,7 +31,7 @@ export default function MasterPage() {
     const { data: st, error: stError } = await supabase.from('statuses').select('*').order('statuses_id', { ascending: true })
     if (exError) console.error('exercises取得失敗:', exError.message)
     if (stError) console.error('statuses取得失敗:', stError.message)
-    if (exError || stError) showToast('Failed to load master data', 'error')
+    if (exError || stError) showToast('マスタデータの取得に失敗しました', 'error')
     setExercises(ex ?? [])
     setStatuses(st ?? [])
   }
@@ -81,7 +81,7 @@ export default function MasterPage() {
       } else if (error.message.includes('duplicate_exercises_id')) {
         showToast('同じ種目IDが既にあります', 'error')
       } else {
-        showToast('Failed to update exercise', 'error')
+        showToast('種目の更新に失敗しました', 'error')
       }
     } else {
       // Add
@@ -93,7 +93,7 @@ export default function MasterPage() {
         setIsExerciseModalOpen(false)
         fetchMasters()
       } else {
-        showToast('Failed to add exercise', 'error')
+        showToast('種目の追加に失敗しました', 'error')
       }
     }
   }
@@ -112,7 +112,7 @@ export default function MasterPage() {
     if (!error) {
       fetchMasters()
     } else {
-      showToast('Failed to update exercise visibility', 'error')
+      showToast('種目の表示切替に失敗しました', 'error')
     }
   }
 
@@ -155,7 +155,7 @@ export default function MasterPage() {
       } else if (error.message.includes('duplicate_status_name')) {
         showToast('同じ名前のステータスが既にあります', 'error')
       } else {
-        showToast('Failed to update status', 'error')
+        showToast('ステータスの更新に失敗しました', 'error')
       }
     } else {
       // Add
@@ -167,7 +167,7 @@ export default function MasterPage() {
         setIsStatusModalOpen(false)
         fetchMasters()
       } else {
-        showToast('Failed to add status', 'error')
+        showToast('ステータスの追加に失敗しました', 'error')
       }
     }
   }
@@ -185,7 +185,7 @@ export default function MasterPage() {
     if (!error) {
       fetchMasters()
     } else {
-      showToast('Failed to delete status', 'error')
+      showToast('ステータスの削除に失敗しました', 'error')
     }
   }
 

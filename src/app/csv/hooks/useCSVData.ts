@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase'
 import { fetchAllSets, fetchAllRows } from '@/lib/fetchAllSets'
 import type { WorkoutSet } from '@/types/types'
 import { toJSTString } from '@/utils/date'
+import { useToast } from '@/components/Toast'
 
 /**
  * CSV出力用データ取得フック
@@ -12,6 +13,7 @@ import { toJSTString } from '@/utils/date'
  * @returns {Object} CSVデータと体重マップ
  */
 export const useCSVData = () => {
+    const { showToast } = useToast()
     const [sets, setSets] = useState<WorkoutSet[]>([])
     const [weightsMap, setWeightsMap] = useState<Record<string, number>>({})
 
@@ -38,14 +40,19 @@ export const useCSVData = () => {
                 .order('id', { ascending: true })
                 .range(from, to))
 
+            if (setsError || weightsError) {
+                console.error('データ取得失敗:', setsError?.message ?? weightsError?.message)
+                showToast('データの取得に失敗しました', 'error')
+            }
+
             if (setsError) {
-                console.error('sets取得失敗:', setsError.message)
+                // トースト表示済み。setsは空のままにする
             } else {
                 setSets(setsData ?? [])
             }
 
             if (weightsError) {
-                console.error('weights取得失敗:', weightsError.message)
+                // トースト表示済み。weightsMapは空のままにする
             } else {
                 // 体重データを日付キーのマップに変換
                 const map: Record<string, number> = {}
@@ -58,7 +65,7 @@ export const useCSVData = () => {
         }
 
         fetchData()
-    }, [])
+    }, [showToast])
 
     return {
         sets,

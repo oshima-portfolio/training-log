@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import Home from './page' // テスト対象のトップページコンポーネント
+import { ToastProvider } from '@/components/Toast' // HomeがuseToastを使うため
 import { supabase } from '@/lib/supabase'
 import * as matchers from '@testing-library/jest-dom/matchers' //
 expect.extend(matchers)
@@ -83,7 +84,7 @@ describe('トップページ（Home）の結合テスト', () => {
     }) as never)
 
     // 2. コンポ―ネントを実際に仮想ブラウザ上にレンダリング（描画）する
-    render(<Home />)
+    render(<ToastProvider><Home /></ToastProvider>)
 
     // 3. 非同期処理（useEffect）が完了して、画面が更新されるのを待つ
     // 「トレーニング頻度」テーブルに、計算結果が正しくマッピングされて描画されているか検証
@@ -126,7 +127,7 @@ describe('トップページ（Home）の結合テスト', () => {
       return mockQuery
     }) as never)
 
-    render(<Home />)
+    render(<ToastProvider><Home /></ToastProvider>)
 
     await waitFor(() => {
       expect(screen.getByText('データがありません')).toBeInTheDocument()
@@ -137,7 +138,7 @@ describe('トップページ（Home）の結合テスト', () => {
   })
 
   it('各機能へのナビゲーションリンクが正しく表示され、正しいhrefを持っていること', async () => {
-    render(<Home />)
+    render(<ToastProvider><Home /></ToastProvider>)
 
     await waitFor(() => {
       const workoutLink = screen.getByText('💪 筋トレ記録')

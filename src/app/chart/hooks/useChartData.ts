@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase'
 import { fetchAllSets } from '@/lib/fetchAllSets'
 import { parseISO, getISOWeek, getISOWeekYear, format, subMonths } from 'date-fns'
 import type { ChartDataPoint, ChartMode, ChartType, PeriodFilter, Exercise } from '@/types/types'
+import { useToast } from '@/components/Toast'
 
 // 型を再エクスポート
 export type { ChartDataPoint, ChartMode, ChartType, PeriodFilter }
@@ -19,6 +20,7 @@ export type TargetType = 'exercise' | 'bodyPart'
  * @returns {Object} チャート関連の状態とデータ
  */
 export const useChartData = () => {
+    const { showToast } = useToast()
     // === マスタデータ ===
     const [exercises, setExercises] = useState<Exercise[]>([])
     const [categories, setCategories] = useState<string[]>([])
@@ -72,11 +74,12 @@ export const useChartData = () => {
                 }
             } catch (err: unknown) {
                 console.error('種目マスタの取得に失敗:', err)
+                showToast('種目マスタの取得に失敗しました', 'error')
             }
         }
 
         fetchExercises()
-    }, [])
+    }, [showToast])
 
     /**
      * 推定1RM計算（Epley式）

@@ -43,7 +43,11 @@ export default function HistoryPage() {
   // Delete Handler
   const handleDeleteSet = async (id: string) => {
     if (blockGuest()) return
-    await deleteSet(id)
+    try {
+      await deleteSet(id)
+    } catch {
+      showToast('記録の削除に失敗しました', 'error')
+    }
   }
 
   // Edit Modal State
@@ -76,8 +80,8 @@ export default function HistoryPage() {
       await updateSet(editingSet.id, editForm)
       setIsEditModalOpen(false)
       setEditingSet(null)
-    } catch (error) {
-      showToast('Failed to update set', 'error')
+    } catch {
+      showToast('記録の更新に失敗しました', 'error')
     }
   }
 

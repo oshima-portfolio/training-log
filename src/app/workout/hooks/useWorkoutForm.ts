@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase'
 import { fetchAllSets } from '@/lib/fetchAllSets'
 import type { Exercise, Status, WorkoutSet } from '@/types/types'
 import { getTodayJST } from '@/utils/date'
+import { useToast } from '@/components/Toast'
 
 /**
  * ワークアウトフォームの状態管理フック
@@ -14,6 +15,7 @@ import { getTodayJST } from '@/utils/date'
  * @returns {Object} フォーム関連の状態とデータ
  */
 export const useWorkoutForm = () => {
+    const { showToast } = useToast()
     // 今日の日付（YYYY-MM-DD形式）
     const today = getTodayJST()
 
@@ -70,11 +72,9 @@ export const useWorkoutForm = () => {
                 .select('*')
                 .order('statuses_id', { ascending: true })
 
-            if (exError) {
-                console.error('exercises取得失敗:', exError.message)
-            }
-            if (stError) {
-                console.error('statuses取得失敗:', stError.message)
+            if (exError || stError) {
+                console.error('マスタデータ取得失敗:', exError?.message ?? stError?.message)
+                showToast('マスタデータの取得に失敗しました', 'error')
             }
 
             //各ステートに対して、データがあれば入れる、無ければ空を入れる
@@ -82,7 +82,7 @@ export const useWorkoutForm = () => {
             setStatuses(st ?? [])
         }
         fetchMasters()
-    }, [])
+    }, [showToast])
 
     /**
      * 画面にて、種目、ステータス、重量、レップ、日付が変わった際に実行される処理
@@ -175,13 +175,14 @@ export const useWorkoutForm = () => {
 
             if (error) {
                 console.error('sets取得失敗:', error.message)
+                showToast('履歴の取得に失敗しました', 'error')
             }
 
             setExerciseHistory(data ?? [])
         }
 
         fetchExerciseHistory()
-    }, [selectedExercise, historyTrigger])
+    }, [selectedExercise, historyTrigger, showToast])
 
     return {
         // 日付

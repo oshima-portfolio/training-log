@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { fetchAllSets } from '@/lib/fetchAllSets'
 import { getTodayJST } from '@/utils/date'
+import { useToast } from '@/components/Toast'
 
 type Set = {
   id: string
@@ -14,6 +15,7 @@ type Set = {
 }
 
 export default function DevelopPage() {
+  const { showToast } = useToast()
   const [sets, setSets] = useState<Set[]>([])
 
   useEffect(() => {
@@ -30,13 +32,14 @@ export default function DevelopPage() {
 
       if (error) {
         console.error('sets取得失敗:', error.message)
+        showToast('データの取得に失敗しました', 'error')
       }
 
       if (data) setSets(data)
     }
 
     fetchTodaySets()
-  }, [])
+  }, [showToast])
 
   const handleVibrateAndPlay = () => {
     if (typeof window !== 'undefined') {

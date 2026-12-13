@@ -8,6 +8,7 @@ import {
     filterRecentMonth,
     calculateMonthlyAverages
 } from '../utils/weightCalculations'
+import { useToast } from '@/components/Toast'
 
 /**
  * 体重データ管理フック
@@ -21,6 +22,7 @@ import {
  * @returns {Object} 体重データ関連の状態
  */
 export const useWeightData = (today: string) => {
+    const { showToast } = useToast()
     // 直近1ヶ月の体重履歴（前週比・先月比付き）
     const [history, setHistory] = useState<WeightHistoryEntry[]>([])
     // 月別平均体重
@@ -44,6 +46,7 @@ export const useWeightData = (today: string) => {
 
         if (error) {
             console.error('取得失敗:', error.message)
+            showToast('体重データの取得に失敗しました', 'error')
             return
         }
 
@@ -66,7 +69,7 @@ export const useWeightData = (today: string) => {
         // 月別平均を計算
         const averages = calculateMonthlyAverages(data)
         setMonthlyAverages(averages)
-    }, [today])
+    }, [today, showToast])
 
     useEffect(() => {
         fetchWeights()

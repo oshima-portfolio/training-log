@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase'
 import { fetchAllSets } from '@/lib/fetchAllSets'
 import { getTodayJST } from '@/utils/date'
 import { calculatePartDaysAgo } from '@/app/topPageUtil'
+import { useToast } from '@/components/Toast'
 
 // 今日のトレーニング実施内容（種目・重量・回数など）のリストを格納するステートの定義
 type Set = {
@@ -23,6 +24,7 @@ type LatestSet = {
 
 // 画面表示時に一度だけ実行
 export default function Home() {
+  const { showToast } = useToast()
   // 部位ごとの放置期間（「胸：3日前」など）を格納するステート
   const [partDaysAgo, setPartDaysAgo] = useState<
     { part: string; daysAgo: number }[]
@@ -40,7 +42,7 @@ export default function Home() {
     const fetchPartDaysAgo = async () => {
       // 1. Supabaseからデータを取ってくる
       // 種目マスタを取得
-      const { data: exercisesData } = await supabase.from('exercises').select('name, category').eq('is_active', true)
+      const { data: exercisesData, error: exercisesError } = await supabase.from('exercises').select('name, category').eq('is_active', true)
       // トレーニングデータを取得
       // 部位ごとの最終日特定には種目と日付しか使わないため列を絞る。
       // 長期間やっていない部位も表示するため期間では絞らない
@@ -51,8 +53,9 @@ export default function Home() {
         .order('id', { ascending: true })
         .range(from, to))
 
-      if (setsError) {
-        console.error('sets取得失敗:', setsError.message)
+      if (exercisesError || setsError) {
+        console.error('データ取得失敗:', exercisesError?.message ?? setsError?.message)
+        showToast('データの取得に失敗しました', 'error')
       }
 
       // 種目マスタかトレーニング記録のどちらか一方が取得できない場合は強制終了
@@ -69,7 +72,7 @@ export default function Home() {
     }
 
     fetchPartDaysAgo()
-  }, [])
+  }, [showToast])
 
   // 今日のトレーニングステータスがメイン・レストポーズである全種目の記録を取得
   useEffect(() => {
@@ -81,11 +84,16 @@ export default function Home() {
       // 今日の日付を取得
       const today = getTodayJST()
 
-      const { data: setsData } = await supabase
+      const { data: setsData, error: setsError } = await supabase
         .from('sets')
         .select('exercise, weight, reps, set_number, exercise_order')
         .eq('date', today)
         .in('status', ['メイン', 'レストポーズ'])
+
+      if (setsError) {
+        console.error('sets取得失敗:', setsError.message)
+        showToast('今日の記録の取得に失敗しました', 'error')
+      }
 
       // 今日の記録が存在する場合、トレーニング実施内容（種目・重量・回数など）のリストを格納するステートを更新
       if (setsData){
@@ -98,7 +106,7 @@ export default function Home() {
     }
 
     fetchTodaySets()
-  }, [])
+  }, [showToast])
 
   return (
     <main className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-6 space-y-8">

@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase'
 import { fetchAllSets, fetchAllRows } from '@/lib/fetchAllSets'
 import type { WorkoutSet, Exercise } from '@/types/types'
 import { toJSTString } from '@/utils/date'
+import { useToast } from '@/components/Toast'
 
 /**
  * 履歴データとフィルタリング状態を管理するフック
@@ -13,6 +14,7 @@ import { toJSTString } from '@/utils/date'
  * @returns {Object} 履歴データとフィルタリング関連の状態・関数
  */
 export const useHistoryData = () => {
+    const { showToast } = useToast()
     // データ状態
     const [sets, setSets] = useState<WorkoutSet[]>([])
     const [filteredSets, setFilteredSets] = useState<WorkoutSet[]>([])
@@ -41,14 +43,11 @@ export const useHistoryData = () => {
                 .order('id', { ascending: true })
                 .range(from, to))
 
-            if (setsError) {
-                console.error('sets取得失敗:', setsError.message)
-            }
 
             // 体重データを取得（履歴の日付に紐付けるため全期間分が必要。
             // 使うのはdateとweightだけなので列を絞り、1000件上限で
             // 古い記録が切れないようページング取得する）
-            const { data: weightsData } = await fetchAllRows<{ date: string; weight: number }>((from, to) => supabase
+            const { data: weightsData, error: weightsError } = await fetchAllRows<{ date: string; weight: number }>((from, to) => supabase
                 .from('weights')
                 .select('date, weight')
                 .order('date', { ascending: true })
@@ -56,13 +55,18 @@ export const useHistoryData = () => {
                 .range(from, to))
 
             // 種目マスタを取得
-            const { data: exData } = await supabase
+            const { data: exData, error: exError } = await supabase
                 .from('exercises')
                 .select('exercises_id, name, category, is_active')
                 .order('exercises_id', { ascending: true })
 
             // ステータスマスタを取得
-            const { data: stData } = await supabase.from('statuses').select('name')
+            const { data: stData, error: stError } = await supabase.from('statuses').select('name')
+
+            if (setsError || weightsError || exError || stError) {
+                console.error('データ取得失敗:', setsError?.message ?? weightsError?.message ?? exError?.message ?? stError?.message)
+                showToast('データの取得に失敗しました', 'error')
+            }
 
             // 体重データを日付キーのマップに変換
             const weightMap: Record<string, number> = {}
@@ -79,7 +83,7 @@ export const useHistoryData = () => {
         }
 
         fetchData()
-    }, [])
+    }, [showToast])
 
     /**
      * フィルター条件に基づいてデータを絞り込む
