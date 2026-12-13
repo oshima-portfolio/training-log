@@ -121,17 +121,6 @@ export type ChartDataPoint = {
 }
 
 /**
- * @deprecated VolumePointの代わりにChartDataPointを使用してください
- * チャートデータポイント（後方互換性のため残す）
- */
-export type VolumePoint = {
-  /** ラベル（日付、週、月など） */
-  label: string
-  /** 総負荷量（kg） */
-  volume: number
-}
-
-/**
  * ドロップセットルーチン情報
  * データベースのdropset_routinesテーブルに対応
  */
