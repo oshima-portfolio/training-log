@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
+import { isGuestUser } from '@/lib/passwordReset'
 import { useToast } from '@/components/Toast'
 import { PageSkeleton } from '@/components/Skeleton'
 
@@ -76,6 +77,13 @@ export function GuestNotice() {
   )
 }
 
+/**
+ * 未ログインでも表示してよい画面。
+ * /reset-password はリセットメールのリンク先で、セッションが
+ * 作られる前（または期限切れ）でも画面自体は表示する必要がある。
+ */
+const PUBLIC_PATHS = ['/login', '/reset-password']
+
 export function AuthGuard({ children }: { children: ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -98,7 +106,7 @@ export function AuthGuard({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (session === undefined) return
-    if (!session && pathname !== '/login') {
+    if (!session && !PUBLIC_PATHS.includes(pathname)) {
       router.replace('/login')
     } else if (session && pathname === '/login') {
       router.replace('/')
@@ -132,15 +140,15 @@ export function AuthGuard({ children }: { children: ReactNode }) {
   if (session === undefined) {
     return <PageSkeleton />
   }
-  if (!session && pathname !== '/login') {
+  if (!session && !PUBLIC_PATHS.includes(pathname)) {
     return null
   }
 
-  const isGuest = session?.user.app_metadata?.role === 'guest'
+  const isGuest = isGuestUser(session?.user.app_metadata)
 
   return (
     <AuthContext.Provider value={{ isGuest, isLoggingOut, logout }}>
-      {session && pathname !== '/login' && <LogoutButton />}
+      {session && !PUBLIC_PATHS.includes(pathname) && <LogoutButton />}
       {children}
     </AuthContext.Provider>
   )
