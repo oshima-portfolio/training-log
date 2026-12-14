@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { fetchAllSets } from '@/lib/fetchAllSets'
+import { fetchActiveExercises, fetchStatuses } from '@/lib/queries'
 import type { Exercise, Status, WorkoutSet } from '@/types/types'
 import { getTodayJST } from '@/utils/date'
 import { useToast } from '@/components/Toast'
@@ -60,17 +61,10 @@ export const useWorkoutForm = () => {
     useEffect(() => {
         const fetchMasters = async () => {
             // 種目マスタを取得
-            const { data: ex, error: exError } = await supabase
-                .from('exercises')
-                .select('exercises_id, name, category, is_active')
-                .eq('is_active', true)
-                .order('exercises_id', { ascending: true })
+            const { data: ex, error: exError } = await fetchActiveExercises()
 
             // ステータスマスタを取得
-            const { data: st, error: stError } = await supabase
-                .from('statuses')
-                .select('*')
-                .order('statuses_id', { ascending: true })
+            const { data: st, error: stError } = await fetchStatuses()
 
             if (exError || stError) {
                 console.error('マスタデータ取得失敗:', exError?.message ?? stError?.message)

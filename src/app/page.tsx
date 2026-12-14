@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { fetchAllSets } from '@/lib/fetchAllSets'
+import { fetchActiveExerciseCategories } from '@/lib/queries'
 import { getTodayJST } from '@/utils/date'
 import { calculatePartDaysAgo } from '@/app/topPageUtil'
 import { useToast } from '@/components/Toast'
@@ -42,7 +43,7 @@ export default function Home() {
     const fetchPartDaysAgo = async () => {
       // 1. Supabaseからデータを取ってくる
       // 種目マスタを取得
-      const { data: exercisesData, error: exercisesError } = await supabase.from('exercises').select('name, category').eq('is_active', true)
+      const { data: exercisesData, error: exercisesError } = await fetchActiveExerciseCategories()
       // トレーニングデータを取得
       // 部位ごとの最終日特定には種目と日付しか使わないため列を絞る。
       // 長期間やっていない部位も表示するため期間では絞らない

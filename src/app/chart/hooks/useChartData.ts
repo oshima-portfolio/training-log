@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { supabase } from '@/lib/supabase'
 import { fetchAllSets } from '@/lib/fetchAllSets'
+import { fetchExercises } from '@/lib/queries'
 import { parseISO, getISOWeek, getISOWeekYear, format, subMonths } from 'date-fns'
 import type { ChartDataPoint, ChartMode, ChartType, PeriodFilter, Exercise } from '@/types/types'
 import { useToast } from '@/components/Toast'
@@ -49,12 +50,9 @@ export const useChartData = () => {
      * 種目マスタを取得
      */
     useEffect(() => {
-        const fetchExercises = async () => {
+        const loadExercises = async () => {
             try {
-                const { data, error } = await supabase
-                    .from('exercises')
-                    .select('exercises_id, name, category, is_active')
-                    .order('exercises_id', { ascending: true })
+                const { data, error } = await fetchExercises()
 
                 if (error) throw error
 
@@ -78,7 +76,7 @@ export const useChartData = () => {
             }
         }
 
-        fetchExercises()
+        loadExercises()
     }, [showToast])
 
     /**

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { fetchAllSets, fetchAllRows } from '@/lib/fetchAllSets'
+import { fetchExercises, fetchStatuses } from '@/lib/queries'
 import type { WorkoutSet, Exercise } from '@/types/types'
 import { toJSTString } from '@/utils/date'
 import { useToast } from '@/components/Toast'
@@ -55,13 +56,10 @@ export const useHistoryData = () => {
                 .range(from, to))
 
             // 種目マスタを取得
-            const { data: exData, error: exError } = await supabase
-                .from('exercises')
-                .select('exercises_id, name, category, is_active')
-                .order('exercises_id', { ascending: true })
+            const { data: exData, error: exError } = await fetchExercises()
 
-            // ステータスマスタを取得
-            const { data: stData, error: stError } = await supabase.from('statuses').select('name')
+            // ステータスマスタを取得（名前だけ使うが、並び順は他画面と揃える）
+            const { data: stData, error: stError } = await fetchStatuses()
 
             if (setsError || weightsError || exError || stError) {
                 console.error('データ取得失敗:', setsError?.message ?? weightsError?.message ?? exError?.message ?? stError?.message)

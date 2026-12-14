@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
+import { fetchExercises, fetchStatuses } from '@/lib/queries'
 import { Modal } from '@/components/Modal'
 import type { Exercise, Status } from '@/types/types'
 import { useToast } from '@/components/Toast'
@@ -27,8 +28,8 @@ export default function MasterPage() {
   const [statusForm, setStatusForm] = useState<{ statuses_id: string | number; name: string }>({ statuses_id: '', name: '' })
 
   const fetchMasters = async () => {
-    const { data: ex, error: exError } = await supabase.from('exercises').select('*').order('exercises_id', { ascending: true })
-    const { data: st, error: stError } = await supabase.from('statuses').select('*').order('statuses_id', { ascending: true })
+    const { data: ex, error: exError } = await fetchExercises()
+    const { data: st, error: stError } = await fetchStatuses()
     if (exError) console.error('exercises取得失敗:', exError.message)
     if (stError) console.error('statuses取得失敗:', stError.message)
     if (exError || stError) showToast('マスタデータの取得に失敗しました', 'error')
