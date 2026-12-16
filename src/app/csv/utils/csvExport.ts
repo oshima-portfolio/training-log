@@ -56,7 +56,7 @@ export const generateTrainingCSV = (
             set.reps,
             set.status,
             set.note ?? '',
-            set.exercise_order
+            set.exercise_order ?? ''
         ]
     })
 

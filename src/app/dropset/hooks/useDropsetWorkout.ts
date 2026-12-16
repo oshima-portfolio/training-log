@@ -22,7 +22,19 @@ export function useDropsetWorkout() {
     if (error) {
       setError(error.message)
     } else {
-      setRoutines(data || [])
+      // DB上はnull許容の列があるため、アプリ側の形に寄せてから入れる
+      setRoutines((data ?? []).map(row => ({
+        id: row.id,
+        routine_name: row.routine_name ?? '',
+        exercise: row.exercise ?? '',
+        weight: row.weight ?? 0,
+        threshold_reps: row.threshold_reps ?? 0,
+        demotion_threshold: row.demotion_threshold ?? 0,
+        consecutive_success: row.consecutive_success ?? 0,
+        consecutive_failure: row.consecutive_failure ?? 0,
+        sequence_number: row.sequence_number ?? 0,
+        is_completed: row.is_completed,
+      })))
     }
     setLoading(false)
   }
@@ -41,7 +53,7 @@ export function useDropsetWorkout() {
     //    set_number / exercise_order の採番も関数側で行う。
     //    clientRequestId が同じ再送は二重記録にならない（冪等）。
     const { error } = await supabase.rpc('save_dropset_set', {
-      p_routine_id: Number(routine.id),
+      p_routine_id: routine.id,
       p_date: today,
       p_exercise: routine.exercise,
       p_weight: routine.weight,

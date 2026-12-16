@@ -14,7 +14,7 @@ type Set = {
   weight: number
   reps: number
   set_number: number | null
-  exercise_order: number
+  exercise_order: number | null
 }
 
 // 部位ごとの最終トレーニング日特定に使う最小限の記録
@@ -100,7 +100,7 @@ export default function Home() {
       if (setsData){
         // [...setsData]はスプレッド構文と言うらしい元のデータを汚さずに編集をする為のコピーデータ
         // .sort((a, b) => a.exercise_order - b.exercise_order)で種目順を比較し、降順にしている
-        const sortedSets = [...setsData].sort((a, b) => a.exercise_order - b.exercise_order)
+        const sortedSets = [...setsData].sort((a, b) => (a.exercise_order ?? 0) - (b.exercise_order ?? 0))
         //ステート(setTodaySets)に今日のトレーニング種目をいれるため、画面に反映させる 
         setTodaySets(sortedSets)
       }

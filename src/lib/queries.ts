@@ -20,7 +20,8 @@ type QueryResult<T> = {
 /** 種目名とカテゴリだけの最小形（トップ画面の部位判定用） */
 export type ExerciseCategory = {
     name: string
-    category: string
+    /** DB上はnull許容 */
+    category: string | null
 }
 
 /**

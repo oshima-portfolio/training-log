@@ -50,7 +50,7 @@ export default function MasterPage() {
 
   const openEditExerciseModal = (ex: Exercise) => {
     setEditingExercise(ex)
-    setExerciseForm({ exercises_id: ex.exercises_id, name: ex.name, category: ex.category })
+    setExerciseForm({ exercises_id: ex.exercises_id ?? '', name: ex.name, category: ex.category ?? '' })
     setIsExerciseModalOpen(true)
   }
 
@@ -66,6 +66,11 @@ export default function MasterPage() {
       return
     }
     if (editingExercise) {
+      // exercises_idが無い行はRPCで特定できないため止める（実データでは起きない想定）
+      if (editingExercise.exercises_id === null) {
+        showToast('種目IDが未設定のため更新できません', 'error')
+        return
+      }
       // Update（名前変更時は過去記録・短時間用ルーチンの種目名もRPCで一括追随させる）
       const { error } = await supabase.rpc('rename_exercise', {
         p_exercises_id: editingExercise.exercises_id,
@@ -104,6 +109,11 @@ export default function MasterPage() {
     // ゲストは閲覧専用（確認ダイアログの前に止める）
     if (blockGuest()) return
     if (ex.is_active && !confirm(`「${ex.name}」を非表示にしますか？過去の記録はそのまま残ります。`)) return
+    // exercises_idが無い行は特定できないため止める（実データでは起きない想定）
+    if (ex.exercises_id === null) {
+      showToast('種目IDが未設定のため切り替えできません', 'error')
+      return
+    }
 
     const { error } = await supabase
       .from('exercises')

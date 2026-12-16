@@ -2,6 +2,7 @@ import { streamText, convertToModelMessages } from 'ai';
 import { createGroq } from '@ai-sdk/groq'; // GoogleからGroqに変更
 import { createClient } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
+import type { Database } from '@/lib/database.types';
 
 // Groqの初期化
 const groq = createGroq({
@@ -52,7 +53,7 @@ export async function POST(req: Request) {
     }
 
     // RLS下でも本人の記録を読めるよう、ユーザーのJWT付きクライアントで取得する
-    const userClient = createClient(
+    const userClient = createClient<Database>(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
       { global: { headers: { Authorization: `Bearer ${token}` } } }

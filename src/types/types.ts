@@ -11,11 +11,13 @@
  */
 export type Exercise = {
   /** 種目ID */
-  exercises_id: number
+  /** DB上はnull許容（実データは全件入っている） */
+  exercises_id: number | null
   /** 種目名（例: "ベンチプレス", "スクワット"） */
   name: string
   /** カテゴリ（例: "胸", "脚"） */
-  category: string
+  /** DB上はnull許容（実データは全件入っている） */
+  category: string | null
   /** 表示状態（false: 非表示。過去記録との整合性のためレコード自体は残す） */
   is_active: boolean
 }
@@ -53,9 +55,11 @@ export type WorkoutSet = {
   /** ステータス */
   status: string
   /** 備考 */
-  note: string
+  /** DB上はnull許容（備考なしの記録はnull） */
+  note: string | null
   /** 種目順序（その日の何番目の種目か） */
-  exercise_order: number
+  /** DB上はnull許容（実データは全件入っている） */
+  exercise_order: number | null
 }
 
 /**
@@ -125,8 +129,8 @@ export type ChartDataPoint = {
  * データベースのdropset_routinesテーブルに対応
  */
 export type DropsetRoutine = {
-  /** ルーチンID */
-  id: string
+  /** ルーチンID（DBはbigint） */
+  id: number
   /** ルーチン名（例: "DAY1", "DAY2"） */
   routine_name: string
   /** 種目名 */

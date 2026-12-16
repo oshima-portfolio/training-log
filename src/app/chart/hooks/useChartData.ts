@@ -40,8 +40,8 @@ export const useChartData = () => {
     const [rawData, setRawData] = useState<{
         date: string
         exercise: string
-        weight: string
-        reps: string
+        weight: number
+        reps: number
     }[]>([])
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
@@ -60,7 +60,7 @@ export const useChartData = () => {
 
                 // 部位リストを作成（重複排除）
                 if (data) {
-                    const uniqueCategories = Array.from(new Set(data.map(ex => ex.category))).sort()
+                    const uniqueCategories = Array.from(new Set(data.map(ex => ex.category).filter((c): c is string => c !== null))).sort()
                     setCategories(uniqueCategories)
 
                     // 初期値設定
@@ -136,8 +136,8 @@ export const useChartData = () => {
                 const { data, error } = await fetchAllSets<{
                     date: string
                     exercise: string
-                    weight: string
-                    reps: string
+                    weight: number
+                    reps: number
                 }>((from, to) => {
                     let query = supabase
                         .from('sets')
@@ -212,8 +212,9 @@ export const useChartData = () => {
             const key = getKey(set.date)
             if (!grouped.has(key)) grouped.set(key, [])
             grouped.get(key)?.push({
-                weight: parseFloat(set.weight),
-                reps: parseInt(set.reps),
+                // weight/repsはDBからnumberで返る
+                weight: set.weight,
+                reps: set.reps,
             })
         })
 

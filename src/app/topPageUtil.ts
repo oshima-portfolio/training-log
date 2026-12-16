@@ -2,7 +2,8 @@
 // 種目マスタ
 export type ExerciseMaster = {
     name: string
-    category: string
+    // DB上はnull許容。nullの種目は部位判定の対象外にする
+    category: string | null
 }
 
 // トレーニング記録 
@@ -26,7 +27,7 @@ export function calculatePartDaysAgo(
     // 種目マスタから種目名(key):部位(value)の辞書を作成
     const exerciseToCategory: Record<string, string> = {}
     exercisesData.forEach(ex => {
-        exerciseToCategory[ex.name] = ex.category
+        if (ex.category) exerciseToCategory[ex.name] = ex.category
     })
 
     // BIG3ルール
