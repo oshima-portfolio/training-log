@@ -1,4 +1,5 @@
 import type { Exercise, Status } from '@/types/types'
+import { REPS_OPTIONS, WEIGHT_OPTIONS_KG } from '@/utils/options'
 
 /**
  * ワークアウトフォーム入力コンポーネント
@@ -134,7 +135,7 @@ export default function WorkoutFormInputs({
                         className="w-full border p-2 rounded"
                     >
                         <option value="">選択してください</option>
-                        {Array.from({ length: 121 }, (_, i) => i * 2.5).map(n => (
+                        {WEIGHT_OPTIONS_KG.map(n => (
                             <option key={n} value={n}>
                                 {n}
                             </option>
@@ -155,7 +156,7 @@ export default function WorkoutFormInputs({
                     className="w-full border p-2 rounded"
                 >
                     <option value="">選択してください</option>
-                    {Array.from({ length: 30 }, (_, i) => i + 1).map(n => (
+                    {REPS_OPTIONS.map(n => (
                         <option key={n} value={n}>
                             {n}
                         </option>

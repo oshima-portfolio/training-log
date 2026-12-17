@@ -6,6 +6,7 @@ import HistoryFilter from './components/HistoryFilter'
 import HistoryTable from './components/HistoryTable'
 import type { WorkoutSet } from '@/types/types'
 import { toJSTString } from '@/utils/date'
+import { WEIGHT_OPTIONS_KG } from '@/utils/options'
 import { useToast } from '@/components/Toast'
 import { GuestNotice, useGuestGuard, useIsGuest } from '@/components/AuthGuard'
 
@@ -177,7 +178,7 @@ export default function HistoryPage() {
                       onChange={e => setEditForm({ ...editForm, weight: parseFloat(e.target.value) })}
                     >
                       <option value="">選択してください</option>
-                      {Array.from({ length: 121 }, (_, i) => i * 2.5).map(n => (
+                      {WEIGHT_OPTIONS_KG.map(n => (
                         <option key={n} value={n}>
                           {n}
                         </option>

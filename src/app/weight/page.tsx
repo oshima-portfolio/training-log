@@ -6,6 +6,7 @@ import { useWeightData } from './hooks/useWeightData'
 import MonthlyAverageTable from './components/MonthlyAverageTable'
 import WeightHistoryTable from './components/WeightHistoryTable'
 import { getTodayJST } from '@/utils/date'
+import { BODY_WEIGHT_OPTIONS } from '@/utils/options'
 import { useToast } from '@/components/Toast'
 import { GuestNotice, useGuestGuard, useIsGuest } from '@/components/AuthGuard'
 
@@ -39,11 +40,6 @@ export default function WeightForm() {
 
   // 入力欄に表示する体重（未入力なら前回体重を初期表示）
   const displayWeight = weight || (lastWeight?.toFixed(1) ?? '')
-
-  // 体重の選択肢（30.0〜150.0kg、0.1刻み）
-  const weightOptions = Array.from({ length: 1201 }, (_, i) =>
-    ((300 + i) / 10).toFixed(1)
-  )
 
   /**
    * 体重登録ハンドラ
@@ -143,7 +139,7 @@ export default function WeightForm() {
           <option value="" disabled>
             選択してください
           </option>
-          {weightOptions.map(option => (
+          {BODY_WEIGHT_OPTIONS.map(option => (
             <option key={option} value={option}>
               {option}
             </option>

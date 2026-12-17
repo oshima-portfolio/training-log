@@ -23,6 +23,20 @@ type LatestSet = {
   date: string
 }
 
+// トップ画面のメニュー項目（表示順）。hoverClassNameはホバー時の背景色で、
+// 短時間用だけ青、管理系（マスタ・実験用）は濃い赤、それ以外は薄い赤。
+const MENU_ITEMS: { href: string; label: string; hoverClassName: string }[] = [
+  { href: '/workout', label: '💪 筋トレ記録', hoverClassName: 'hover:bg-red-50' },
+  { href: '/dropset', label: '🔥 短時間用筋トレ記録', hoverClassName: 'hover:bg-blue-50' },
+  { href: '/weight', label: '⚖️ 体重記録', hoverClassName: 'hover:bg-red-50' },
+  { href: '/chart', label: '📊 グラフ表示', hoverClassName: 'hover:bg-red-50' },
+  { href: '/history', label: '📝 履歴表示', hoverClassName: 'hover:bg-red-50' },
+  { href: '/chat', label: '🤖 AIコーチング', hoverClassName: 'hover:bg-red-50' },
+  { href: '/csv', label: '🗂️ CSV出力', hoverClassName: 'hover:bg-red-50' },
+  { href: '/master', label: '🛠️ マスタ管理', hoverClassName: 'hover:bg-red-100' },
+  { href: '/develop', label: '🧪 実験用ページ', hoverClassName: 'hover:bg-red-100' },
+]
+
 // 画面表示時に一度だけ実行
 export default function Home() {
   const { showToast } = useToast()
@@ -116,34 +130,16 @@ export default function Home() {
 
       {/* ｛ メインナビゲーショングリッドレイアウト ｝ */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 w-full max-w-3xl">
-        {/* { 各リンクボタン } */}
-        <Link href="/workout" className="bg-white border rounded-lg shadow hover:shadow-md p-4 text-center hover:bg-red-50 transition">
-          💪 筋トレ記録
-        </Link>
-        <Link href="/dropset" className="bg-white border rounded-lg shadow hover:shadow-md p-4 text-center hover:bg-blue-50 transition">
-          🔥 短時間用筋トレ記録
-        </Link>
-        <Link href="/weight" className="bg-white border rounded-lg shadow hover:shadow-md p-4 text-center hover:bg-red-50 transition">
-          ⚖️ 体重記録
-        </Link>
-        <Link href="/chart" className="bg-white border rounded-lg shadow hover:shadow-md p-4 text-center hover:bg-red-50 transition">
-          📊 グラフ表示
-        </Link>
-        <Link href="/history" className="bg-white border rounded-lg shadow hover:shadow-md p-4 text-center hover:bg-red-50 transition">
-          📝 履歴表示
-        </Link>
-        <Link href="/chat" className="bg-white border rounded-lg shadow hover:shadow-md p-4 text-center hover:bg-red-50 transition">
-          🤖 AIコーチング
-        </Link>
-        <Link href="/csv" className="bg-white border rounded-lg shadow hover:shadow-md p-4 text-center hover:bg-red-50 transition">
-          🗂️ CSV出力
-        </Link>
-        <Link href="/master" className="bg-white border rounded-lg shadow hover:shadow-md p-4 text-center hover:bg-red-100 transition">
-          🛠️ マスタ管理
-        </Link>
-        <Link href="/develop" className="bg-white border rounded-lg shadow hover:shadow-md p-4 text-center hover:bg-red-100 transition">
-          🧪 実験用ページ
-        </Link>
+        {/* 各リンクボタン（MENU_ITEMSの並び順どおりに表示する） */}
+        {MENU_ITEMS.map(item => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={`bg-white border rounded-lg shadow hover:shadow-md p-4 text-center ${item.hoverClassName} transition`}
+          >
+            {item.label}
+          </Link>
+        ))}
       </div>
 
       {/* 部位ごとの経過日数 */}
