@@ -6,20 +6,24 @@ import {
   LinearScale,
   PointElement,
   LineElement,
-  Title,
+  Filler,
   Tooltip,
-  Legend,
+  type ScriptableContext,
 } from 'chart.js'
 import type { ChartDataPoint, ChartType } from '@/types/types'
 
-// Chart.jsに必要なコンポーネントを登録
-ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend)
+// Chart.jsに必要なコンポーネントを登録（Fillerは線の下のグラデーション塗りに使う）
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip)
 
 /**
- * 汎用グラフコンポーネント
- * 
- * Chart.jsのLineチャートを使用して、トレーニングデータを可視化します。
- * グラフタイプに応じて総負荷量、最大重量、推定1RM、セット数を表示できます。
+ * グラフ表示コンポーネント（UI刷新 案A「夜のジム」＋グラフ改善案1）
+ *
+ * 何をしているか:
+ * - オレンジレッドの太い線＋下へのグラデーション塗りで、伸びを一目で見せる
+ * - 凡例は出さず、最新値は画面側（chart/page.tsx）で大きく表示する
+ * - 軸は最小限（Y軸は目盛り5個まで・X軸はグリッドなし・軸タイトルなし）
+ *
+ * 集計ロジック（chartAggregation）には触らず、表示だけを担う。
  */
 
 type Props = {
@@ -29,112 +33,111 @@ type Props = {
   chartType: ChartType
 }
 
+/** グラフタイプごとの表示名・単位・線の色（案Aのアクセント系に統一） */
+export const CHART_TYPE_CONFIG: Record<ChartType, { label: string; unit: string; color: string }> = {
+  volume: { label: '総負荷量', unit: 'kg', color: '#ff4d2e' },
+  maxWeight: { label: '最大重量', unit: 'kg', color: '#ffb02e' },
+  estimatedMax: { label: '推定1RM', unit: 'kg', color: '#ff6a4d' },
+  setCount: { label: 'セット数', unit: 'セット', color: '#ffb02e' },
+}
+
+/** 数値の表示形式（総負荷量は整数＋桁区切り、重量系は小数1桁、セット数は整数） */
+export const formatChartValue = (value: number, chartType: ChartType): string => {
+  if (chartType === 'volume') return Math.round(value).toLocaleString('ja-JP')
+  if (chartType === 'setCount') return String(Math.round(value))
+  return value.toFixed(1)
+}
+
 /**
- * グラフタイプに応じたラベルと単位を取得
+ * 線の下を塗るグラデーションを作る。
+ * 描画領域（chartArea）が決まる前は半透明の単色を返し、決まったら
+ * 上（線の近く）が濃く下へ透明になるグラデーションに切り替わる。
  */
-const getChartConfig = (chartType: ChartType): { label: string; unit: string; color: string } => {
-  switch (chartType) {
-    case 'volume':
-      return { label: '総負荷量', unit: 'kg', color: '#3b82f6' }
-    case 'maxWeight':
-      return { label: '最大重量', unit: 'kg', color: '#ef4444' }
-    case 'estimatedMax':
-      return { label: '推定1RM', unit: 'kg', color: '#10b981' }
-    case 'setCount':
-      return { label: 'セット数', unit: 'セット', color: '#f59e0b' }
-  }
+const createFillGradient = (context: ScriptableContext<'line'>, color: string) => {
+  const { ctx, chartArea } = context.chart
+  if (!chartArea) return `${color}40`
+  const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom)
+  gradient.addColorStop(0, `${color}59`)
+  gradient.addColorStop(1, `${color}00`)
+  return gradient
 }
 
 export default function VolumeChart({ data, chartType }: Props) {
-  const config = getChartConfig(chartType)
+  const config = CHART_TYPE_CONFIG[chartType]
+  const lastIndex = data.length - 1
 
-  // Chart.jsのデータ構造を作成
   const chartData = {
-    // X軸のラベル（日付、週、月など）
     labels: data.map(d => d.label),
     datasets: [
       {
         label: `${config.label} (${config.unit})`,
-        // Y軸のデータ
         data: data.map(d => d.value),
-        // 線の色
         borderColor: config.color,
-        // 線の下の塗りつぶし色（半透明）
-        backgroundColor: `${config.color}33`,
-        // 線の太さ (モバイル視認性向上)
-        borderWidth: 3,
-        // ポイントのサイズ (モバイルタッチ操作向上)
-        pointRadius: 5,
-        pointHoverRadius: 8,
-        // 線の滑らかさ
-        tension: 0.3,
+        // 線の下のグラデーション塗り（案1の見た目の核）
+        backgroundColor: (context: ScriptableContext<'line'>) =>
+          createFillGradient(context, config.color),
+        fill: true,
+        borderWidth: 3.5,
+        // 点は最新値だけ大きく出し、他はホバー・タップ時だけ見せる
+        pointRadius: (context: ScriptableContext<'line'>) =>
+          context.dataIndex === lastIndex ? 6 : 0,
+        pointHoverRadius: 7,
+        pointBackgroundColor: config.color,
+        pointBorderColor: '#0b0f1a',
+        pointBorderWidth: 2,
+        tension: 0.35,
       },
     ],
   }
 
-  // Chart.jsのオプション設定（モバイル最適化）
   const options = {
-    // レスポンシブ表示を有効化
     responsive: true,
-    // アスペクト比を維持しない（コンテナに合わせる）
     maintainAspectRatio: false,
     plugins: {
-      legend: {
-        display: true,
-        labels: {
-          color: '#f3f4f6',
-          // モバイル向けフォントサイズ拡大
-          font: { size: 14 },
-          padding: 15,
-        },
-      },
+      // 凡例は出さない（タイトルと最新値表示で何のグラフか分かるため）
+      legend: { display: false },
       tooltip: {
-        // モバイル向けツールチップ設定
         enabled: true,
-        bodyFont: { size: 14 },
-        titleFont: { size: 14 },
+        backgroundColor: '#1c2740',
+        titleColor: '#f3f4f6',
+        bodyColor: '#f3f4f6',
+        borderColor: '#2a3654',
+        borderWidth: 1,
+        bodyFont: { size: 14, weight: 'bold' as const },
+        titleFont: { size: 13 },
         padding: 12,
-        displayColors: true,
+        displayColors: false,
+        callbacks: {
+          label: (item: { parsed: { y: number | null } }) =>
+            `${formatChartValue(item.parsed.y ?? 0, chartType)} ${config.unit}`,
+        },
       },
     },
     scales: {
-      // Y軸の設定
       y: {
-        // 0から始める
         beginAtZero: true,
+        // 軸は最小限：目盛りは最大5個、軸線とタイトルは出さない
         ticks: {
           color: '#9aa7c2',
-          // モバイル向けフォントサイズ拡大
-          font: { size: 13 },
+          font: { size: 12 },
+          maxTicksLimit: 5,
+          callback: (value: string | number) => formatChartValue(Number(value), chartType),
         },
-        grid: { color: '#2a3654' },
-        title: {
-          display: true,
-          color: '#9aa7c2',
-          text: config.unit,
-          font: { size: 14, weight: 'bold' as const },
-        },
+        grid: { color: 'rgba(42, 54, 84, 0.55)' },
+        border: { display: false },
       },
-      // X軸の設定
       x: {
         ticks: {
           color: '#9aa7c2',
-          // モバイル向けフォントサイズ拡大
-          font: { size: 13 },
-          // ラベルが多い場合は自動で間引く
-          maxRotation: 45,
-          minRotation: 0,
+          font: { size: 12 },
+          maxTicksLimit: 6,
+          maxRotation: 0,
+          autoSkip: true,
         },
-        grid: { color: '#2a3654' },
-        title: {
-          display: true,
-          color: '#9aa7c2',
-          text: '期間',
-          font: { size: 14, weight: 'bold' as const },
-        },
+        grid: { display: false },
+        border: { display: false },
       },
     },
-    // タッチイベント対応
     interaction: {
       mode: 'index' as const,
       intersect: false,
@@ -142,7 +145,7 @@ export default function VolumeChart({ data, chartType }: Props) {
   }
 
   return (
-    <div className="w-full" style={{ height: '400px' }}>
+    <div className="w-full" style={{ height: '360px' }}>
       <Line data={chartData} options={options} />
     </div>
   )

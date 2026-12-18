@@ -18,6 +18,57 @@ type Props = {
     setMode: (value: ChartMode) => void
 }
 
+/**
+ * グラフ画面の絞り込み（UI刷新 案A＋グラフ改善案1）
+ *
+ * 何をしているか:
+ * - 分析対象・指標・期間・集計単位の切り替えを、すべて同じピル型ボタンに統一する
+ * - 選択中はアクセント色（オレンジレッド）、未選択は浮いた面＋補助文字色
+ * - 項目・順序・押す回数は従来どおり（表示だけの変更）
+ */
+
+/** ピル型ボタンの見た目（選択中／未選択） */
+const pillClass = (selected: boolean): string =>
+    `px-4 py-2.5 rounded-full font-medium transition border ${selected
+        ? 'bg-accent text-white border-accent'
+        : 'bg-night-raised text-night-muted border-night-border hover:text-foreground hover:border-accent'
+    }`
+
+/** 選択肢グループ（ラベル＋ピル型ボタン列） */
+function PillGroup<T extends string>({
+    label,
+    options,
+    value,
+    onChange,
+}: {
+    label: string
+    options: { value: T; label: string }[]
+    value: T
+    onChange: (value: T) => void
+}) {
+    return (
+        <div>
+            <p className="block text-base font-semibold mb-2">{label}</p>
+            <div className="flex flex-wrap gap-2">
+                {options.map(option => (
+                    <button
+                        key={option.value}
+                        type="button"
+                        aria-pressed={value === option.value}
+                        onClick={() => onChange(option.value)}
+                        className={pillClass(value === option.value)}
+                    >
+                        {option.label}
+                    </button>
+                ))}
+            </div>
+        </div>
+    )
+}
+
+const selectClass =
+    'border border-night-border bg-night-raised text-foreground p-3 rounded-xl w-full text-base focus:ring-2 focus:ring-accent focus:border-accent'
+
 export default function ChartFilter({
     exercises,
     categories,
@@ -35,38 +86,24 @@ export default function ChartFilter({
     setMode
 }: Props) {
     return (
-        <div className="bg-white border rounded-lg shadow p-4 space-y-4">
+        <div className="bg-night-surface border border-night-border rounded-2xl shadow p-4 space-y-5">
             {/* 分析対象選択 */}
-            <div>
-                <label className="block text-base font-semibold mb-2 text-gray-700">
-                    🎯 分析対象
-                </label>
-                <div className="flex rounded-lg overflow-hidden border border-blue-600 mb-3">
-                    <button
-                        onClick={() => setTargetType('exercise')}
-                        className={`flex-1 py-2 font-medium transition ${targetType === 'exercise'
-                            ? 'bg-blue-600 text-white'
-                            : 'bg-white text-blue-600 hover:bg-blue-50'
-                            }`}
-                    >
-                        種目別
-                    </button>
-                    <button
-                        onClick={() => setTargetType('bodyPart')}
-                        className={`flex-1 py-2 font-medium transition ${targetType === 'bodyPart'
-                            ? 'bg-blue-600 text-white'
-                            : 'bg-white text-blue-600 hover:bg-blue-50'
-                            }`}
-                    >
-                        部位別
-                    </button>
-                </div>
-
+            <div className="space-y-3">
+                <PillGroup
+                    label="🎯 分析対象"
+                    options={[
+                        { value: 'exercise', label: '種目別' },
+                        { value: 'bodyPart', label: '部位別' },
+                    ]}
+                    value={targetType}
+                    onChange={setTargetType}
+                />
                 {targetType === 'exercise' ? (
                     <select
                         value={exercise}
                         onChange={e => setExercise(e.target.value)}
-                        className="border border-gray-300 p-3 rounded-lg w-full text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className={selectClass}
+                        aria-label="種目"
                     >
                         {exercises.map(ex => (
                             <option key={ex.exercises_id} value={ex.name}>
@@ -78,7 +115,8 @@ export default function ChartFilter({
                     <select
                         value={bodyPart}
                         onChange={e => setBodyPart(e.target.value)}
-                        className="border border-gray-300 p-3 rounded-lg w-full text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className={selectClass}
+                        aria-label="部位"
                     >
                         {categories.map(cat => (
                             <option key={cat} value={cat}>
@@ -89,131 +127,40 @@ export default function ChartFilter({
                 )}
             </div>
 
-            {/* グラフタイプ選択 */}
-            <div>
-                <label className="block text-base font-semibold mb-2 text-gray-700">
-                    📊 グラフタイプ
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                    <button
-                        onClick={() => setChartType('volume')}
-                        className={`p-3 rounded-lg font-medium transition ${chartType === 'volume'
-                            ? 'bg-blue-600 text-white'
-                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                            }`}
-                    >
-                        総負荷量
-                    </button>
-                    <button
-                        onClick={() => setChartType('maxWeight')}
-                        className={`p-3 rounded-lg font-medium transition ${chartType === 'maxWeight'
-                            ? 'bg-blue-600 text-white'
-                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                            }`}
-                    >
-                        最大重量
-                    </button>
-                    <button
-                        onClick={() => setChartType('estimatedMax')}
-                        className={`p-3 rounded-lg font-medium transition ${chartType === 'estimatedMax'
-                            ? 'bg-blue-600 text-white'
-                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                            }`}
-                    >
-                        推定1RM
-                    </button>
-                    <button
-                        onClick={() => setChartType('setCount')}
-                        className={`p-3 rounded-lg font-medium transition ${chartType === 'setCount'
-                            ? 'bg-blue-600 text-white'
-                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                            }`}
-                    >
-                        セット数
-                    </button>
-                </div>
-            </div>
+            <PillGroup
+                label="📊 グラフタイプ"
+                options={[
+                    { value: 'volume', label: '総負荷量' },
+                    { value: 'maxWeight', label: '最大重量' },
+                    { value: 'estimatedMax', label: '推定1RM' },
+                    { value: 'setCount', label: 'セット数' },
+                ]}
+                value={chartType}
+                onChange={setChartType}
+            />
 
-            {/* 期間フィルター選択 */}
-            <div>
-                <label className="block text-base font-semibold mb-2 text-gray-700">
-                    📅 表示期間
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                    <button
-                        onClick={() => setPeriod('all')}
-                        className={`p-3 rounded-lg font-medium transition ${period === 'all'
-                            ? 'bg-green-600 text-white'
-                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                            }`}
-                    >
-                        全期間
-                    </button>
-                    <button
-                        onClick={() => setPeriod('3months')}
-                        className={`p-3 rounded-lg font-medium transition ${period === '3months'
-                            ? 'bg-green-600 text-white'
-                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                            }`}
-                    >
-                        直近3ヶ月
-                    </button>
-                    <button
-                        onClick={() => setPeriod('6months')}
-                        className={`p-3 rounded-lg font-medium transition ${period === '6months'
-                            ? 'bg-green-600 text-white'
-                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                            }`}
-                    >
-                        直近6ヶ月
-                    </button>
-                    <button
-                        onClick={() => setPeriod('1year')}
-                        className={`p-3 rounded-lg font-medium transition ${period === '1year'
-                            ? 'bg-green-600 text-white'
-                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                            }`}
-                    >
-                        直近1年
-                    </button>
-                </div>
-            </div>
+            <PillGroup
+                label="📅 表示期間"
+                options={[
+                    { value: 'all', label: '全期間' },
+                    { value: '3months', label: '直近3ヶ月' },
+                    { value: '6months', label: '直近6ヶ月' },
+                    { value: '1year', label: '直近1年' },
+                ]}
+                value={period}
+                onChange={setPeriod}
+            />
 
-            {/* 表示モード選択 */}
-            <div>
-                <label className="block text-base font-semibold mb-2 text-gray-700">
-                    🔄 集計単位
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                    <button
-                        onClick={() => setMode('daily')}
-                        className={`p-3 rounded-lg font-medium transition ${mode === 'daily'
-                            ? 'bg-purple-600 text-white'
-                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                            }`}
-                    >
-                        日別
-                    </button>
-                    <button
-                        onClick={() => setMode('weekly')}
-                        className={`p-3 rounded-lg font-medium transition ${mode === 'weekly'
-                            ? 'bg-purple-600 text-white'
-                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                            }`}
-                    >
-                        週別
-                    </button>
-                    <button
-                        onClick={() => setMode('monthly')}
-                        className={`p-3 rounded-lg font-medium transition ${mode === 'monthly'
-                            ? 'bg-purple-600 text-white'
-                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                            }`}
-                    >
-                        月別
-                    </button>
-                </div>
-            </div>
+            <PillGroup
+                label="🔄 集計単位"
+                options={[
+                    { value: 'daily', label: '日別' },
+                    { value: 'weekly', label: '週別' },
+                    { value: 'monthly', label: '月別' },
+                ]}
+                value={mode}
+                onChange={setMode}
+            />
         </div>
     )
 }
