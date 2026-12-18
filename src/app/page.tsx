@@ -3,6 +3,7 @@ import { useTopPageData } from './hooks/useTopPageData'
 import { TopMenu } from './components/TopMenu'
 import { PartDaysAgoTable } from './components/PartDaysAgoTable'
 import { TodaySetsTable } from './components/TodaySetsTable'
+import { WeightGoalProgress } from './components/WeightGoalProgress'
 
 /**
  * トップページ（メニュー、トレーニング頻度、今日の記録）。
@@ -14,11 +15,13 @@ import { TodaySetsTable } from './components/TodaySetsTable'
  * 変えるときは対象のコンポーネントを読むこと。
  */
 export default function Home() {
-  const { partDaysAgo, todaySets } = useTopPageData()
+  const { partDaysAgo, todaySets, latestWeight } = useTopPageData()
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-6 space-y-8">
-      <h1 className="text-2xl font-bold text-gray-800">🏋️ トレーニング記録</h1>
+    <main className="min-h-screen flex flex-col items-center justify-center bg-night p-6 space-y-8">
+      <h1 className="text-2xl font-bold text-foreground">🏋️ トレーニング記録</h1>
+
+      <WeightGoalProgress latestWeight={latestWeight} />
 
       <TopMenu />
 

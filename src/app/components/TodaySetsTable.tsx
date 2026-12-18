@@ -16,10 +16,10 @@ type TodaySetsTableProps = {
 
 export function TodaySetsTable({ todaySets }: TodaySetsTableProps) {
   return (
-    <div className="bg-white border rounded-lg shadow p-4 w-full max-w-3xl">
+    <div className="bg-night-surface border border-night-border rounded-lg shadow p-4 w-full max-w-3xl">
       <h2 className="text-lg font-semibold mb-4">今日の記録</h2>
-      <table className="min-w-full table-auto border border-gray-300 text-sm">
-        <thead className="bg-gray-100">
+      <table className="min-w-full table-auto border border-night-border text-sm">
+        <thead className="bg-night-raised">
           <tr>
             <th className="border px-3 py-2 text-left">種目</th>
             <th className="border px-3 py-2 text-right">重量 (kg)</th>
@@ -29,7 +29,7 @@ export function TodaySetsTable({ todaySets }: TodaySetsTableProps) {
         </thead>
         <tbody>
           {todaySets.map((set, idx) => (
-            <tr key={idx} className="hover:bg-gray-50">
+            <tr key={idx} className="hover:bg-night-raised">
               <td className="border px-3 py-2">{set.exercise}</td>
               <td className="border px-3 py-2 text-right">{set.weight}</td>
               <td className="border px-3 py-2 text-right">{set.set_number ?? '—'}</td>

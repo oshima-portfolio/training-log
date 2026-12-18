@@ -8,7 +8,7 @@
  *   CSS変数として定義し、Tailwindのカラートークン（bg-night 等）として使えるようにする
  * - 夜の家トレで眩しくないよう、背景は純黒ではなく濃紺寄りの黒にする
  *
- * 各画面のダーク化は段階導入する（トップ・記録・残り画面の順）。
+ * 第2・第4段階を前倒しし、全画面をダーク化した（2026-12-19）。
  * 新しい画面・部品はここのトークンを使い、色を直接書かないこと。
  */
 :root {
@@ -43,3 +43,48 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/*
+ * 既存画面の明色ユーティリティをダークテーマへ読み替える互換レイヤー
+ * （UI刷新 案A 第2・第4段階の前倒し、2026-12-19）。
+ *
+ * なぜ必要か: 第1段階で body の文字色だけ明るくしたため、白カード
+ * （bg-white 等）が残る画面で「白地に白文字」になり読めなくなった。
+ * 記録・履歴・グラフ・体重・マスタ等の各画面は明色クラス
+ * （bg-white / bg-gray-* / text-gray-* 等）を多用しているため、
+ * ここで一括して夜テーマの面・文字・境界色へ読み替え、全画面で
+ * コントラストを確保する。新しい部品は night トークンを直接使うこと。
+ * text-white（色付きボタン上の白文字）は読み替え対象にしない。
+ */
+.bg-white { background-color: var(--night-surface); }
+.bg-gray-50 { background-color: var(--background); }
+.bg-gray-100 { background-color: var(--night-surface-raised); }
+.bg-gray-200 { background-color: var(--night-surface-raised); }
+.bg-gray-300 { background-color: var(--night-border); }
+.bg-blue-50 { background-color: #16283f; }
+.bg-red-50 { background-color: #3a1d1a; }
+.bg-green-50 { background-color: #14301f; }
+.text-gray-900, .text-gray-800, .text-gray-700 { color: var(--foreground); }
+.text-gray-600, .text-gray-500, .text-gray-400 { color: var(--night-muted); }
+.text-blue-600 { color: #7db4ff; }
+.text-indigo-600 { color: #a5b4fc; }
+.text-indigo-900 { color: #c7d2fe; }
+.text-red-900 { color: #fecaca; }
+.text-green-900 { color: #bbf7d0; }
+.border-gray-100, .border-gray-200, .border-gray-300 { border-color: var(--night-border); }
+.divide-gray-200 > :not([hidden]) ~ :not([hidden]) { border-color: var(--night-border); }
+.hover\:bg-gray-50:hover { background-color: var(--night-surface-raised); }
+.hover\:bg-gray-200:hover { background-color: var(--night-surface-raised); }
+.hover\:bg-blue-50:hover { background-color: #1d3554; }
+.hover\:bg-red-50:hover { background-color: #4a2420; }
+.hover\:bg-red-100:hover { background-color: #572a24; }
+.hover\:bg-indigo-50:hover { background-color: #262b4d; }
+
+/* 入力欄は背景未指定だと白地に明色文字になるため、面と文字色を固定する */
+input, select, textarea {
+  background-color: var(--night-surface-raised);
+  color: var(--foreground);
+  border-color: var(--night-border);
+  color-scheme: dark;
+}
+input::placeholder, textarea::placeholder { color: var(--night-muted); }

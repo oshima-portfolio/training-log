@@ -82,6 +82,7 @@ export default function VolumeChart({ data, chartType }: Props) {
       legend: {
         display: true,
         labels: {
+          color: '#f3f4f6',
           // モバイル向けフォントサイズ拡大
           font: { size: 14 },
           padding: 15,
@@ -102,11 +103,14 @@ export default function VolumeChart({ data, chartType }: Props) {
         // 0から始める
         beginAtZero: true,
         ticks: {
+          color: '#9aa7c2',
           // モバイル向けフォントサイズ拡大
           font: { size: 13 },
         },
+        grid: { color: '#2a3654' },
         title: {
           display: true,
+          color: '#9aa7c2',
           text: config.unit,
           font: { size: 14, weight: 'bold' as const },
         },
@@ -114,14 +118,17 @@ export default function VolumeChart({ data, chartType }: Props) {
       // X軸の設定
       x: {
         ticks: {
+          color: '#9aa7c2',
           // モバイル向けフォントサイズ拡大
           font: { size: 13 },
           // ラベルが多い場合は自動で間引く
           maxRotation: 45,
           minRotation: 0,
         },
+        grid: { color: '#2a3654' },
         title: {
           display: true,
+          color: '#9aa7c2',
           text: '期間',
           font: { size: 14, weight: 'bold' as const },
         },

@@ -43,6 +43,8 @@ export function useTopPageData() {
   const [partDaysAgo, setPartDaysAgo] = useState<PartDaysAgo[]>([])
   // 今日のトレーニング実施内容（種目・重量・回数など）のリストを格納するステート
   const [todaySets, setTodaySets] = useState<TodaySet[]>([])
+  // 最新の体重記録（kg）。進捗バー用。未取得・記録なしは null
+  const [latestWeight, setLatestWeight] = useState<number | null>(null)
 
   // 部位ごとの最終トレーニング日からの経過日数を取得
   useEffect(() => {
@@ -121,5 +123,23 @@ export function useTopPageData() {
     fetchTodaySets()
   }, [showToast])
 
-  return { partDaysAgo, todaySets }
+  // 最新の体重記録を取得（進捗バー用。失敗してもトップ表示は止めない）
+  useEffect(() => {
+    const fetchLatestWeight = async () => {
+      const { data, error } = await supabase
+        .from('weights')
+        .select('weight, date')
+        .order('date', { ascending: false })
+        .range(0, 0)
+      if (error) {
+        console.error('weights取得失敗:', error.message)
+        return
+      }
+      const weight = data?.[0]?.weight
+      setLatestWeight(typeof weight === 'number' ? weight : null)
+    }
+    fetchLatestWeight()
+  }, [])
+
+  return { partDaysAgo, todaySets, latestWeight }
 }
