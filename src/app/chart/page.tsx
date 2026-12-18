@@ -4,6 +4,9 @@ import { useRouter } from 'next/navigation'
 import { useChartData } from './hooks/useChartData'
 import ChartFilter from './components/ChartFilter'
 import { PageSkeleton } from '@/components/Skeleton'
+import { useGraphSummary } from './hooks/useGraphSummary'
+import ActivityCard from './components/ActivityCard'
+import WeightCard from './components/WeightCard'
 
 /**
  * 表示モードに応じた日本語名を取得
@@ -42,6 +45,7 @@ export default function ChartPage() {
     loading,
     error
   } = useChartData()
+  const summary = useGraphSummary()
 
   if (loading && chartData.length === 0) {
     return <PageSkeleton />
@@ -60,7 +64,22 @@ export default function ChartPage() {
 
   return (
     <main className="min-h-screen bg-night text-foreground p-4 md:p-6 space-y-4 md:space-y-6">
-      <h1 className="text-2xl md:text-3xl font-bold">📈 トレーニングデータ分析</h1>
+      <h1 className="text-2xl md:text-3xl font-bold">📈 グラフ</h1>
+
+      {summary.error ? (
+        <div className="bg-night-surface border border-night-border rounded-2xl shadow p-6">
+          <p className="text-red-400">{summary.error}</p>
+        </div>
+      ) : summary.loading || !summary.activity || !summary.weight ? (
+        <div className="bg-night-surface border border-night-border rounded-2xl shadow p-6">
+          <p className="text-night-muted">読み込み中…</p>
+        </div>
+      ) : (
+        <>
+          <ActivityCard summary={summary.activity} />
+          <WeightCard summary={summary.weight} />
+        </>
+      )}
 
       <ChartFilter
         exercises={exercises}
