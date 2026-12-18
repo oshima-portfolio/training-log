@@ -2,12 +2,12 @@ import { useState, useEffect, useMemo } from 'react'
 import { supabase } from '@/lib/supabase'
 import { fetchAllSets } from '@/lib/fetchAllSets'
 import { fetchExercises } from '@/lib/queries'
-import { parseISO, getISOWeek, getISOWeekYear, format, subMonths } from 'date-fns'
-import type { ChartDataPoint, ChartMode, ChartType, PeriodFilter, Exercise } from '@/types/types'
+import type { ChartMode, ChartType, PeriodFilter, Exercise } from '@/types/types'
+import { aggregateChartData, getPeriodStartDate, type RawChartSet } from './chartAggregation'
 import { useToast } from '@/components/Toast'
 
 // 型を再エクスポート
-export type { ChartDataPoint, ChartMode, ChartType, PeriodFilter }
+export type { ChartDataPoint, ChartMode, ChartType, PeriodFilter } from '@/types/types'
 
 export type TargetType = 'exercise' | 'bodyPart'
 
@@ -37,12 +37,7 @@ export const useChartData = () => {
     // === チャートデータ ===
     // 取得した生データ。集計（モード・グラフ種類）はこのデータから
     // クライアント側で計算し、表示切替のたびに再取得しない
-    const [rawData, setRawData] = useState<{
-        date: string
-        exercise: string
-        weight: number
-        reps: number
-    }[]>([])
+    const [rawData, setRawData] = useState<RawChartSet[]>([])
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
@@ -80,15 +75,6 @@ export const useChartData = () => {
     }, [showToast])
 
     /**
-     * 推定1RM計算（Epley式）
-     * 1RM = weight × (1 + reps / 30)
-     */
-    const calculateEstimated1RM = (weight: number, reps: number): number => {
-        if (reps === 1) return weight
-        return weight * (1 + reps / 30)
-    }
-
-    /**
      * チャートデータを取得・計算
      */
     useEffect(() => {
@@ -100,24 +86,7 @@ export const useChartData = () => {
             setError(null)
             try {
                 // 期間フィルターに基づいた開始日の計算
-                let startDate: string | null = null
-                const now = new Date()
-
-                switch (period) {
-                    case '3months':
-                        startDate = format(subMonths(now, 3), 'yyyy-MM-dd')
-                        break
-                    case '6months':
-                        startDate = format(subMonths(now, 6), 'yyyy-MM-dd')
-                        break
-                    case '1year':
-                        startDate = format(subMonths(now, 12), 'yyyy-MM-dd')
-                        break
-                    case 'all':
-                    default:
-                        startDate = null
-                        break
-                }
+                const startDate = getPeriodStartDate(period, new Date())
 
                 // 部位別の場合、その部位に属する全種目を対象にする
                 const targetExercises = targetType === 'bodyPart'
@@ -133,12 +102,7 @@ export const useChartData = () => {
                 }
 
                 // 1000件上限を超えても欠落しないようページング取得する
-                const { data, error } = await fetchAllSets<{
-                    date: string
-                    exercise: string
-                    weight: number
-                    reps: number
-                }>((from, to) => {
+                const { data, error } = await fetchAllSets<RawChartSet>((from, to) => {
                     let query = supabase
                         .from('sets')
                         .select('date, exercise, weight, reps')
@@ -184,73 +148,10 @@ export const useChartData = () => {
      * 取得済みの生データをモード・グラフ種類に応じて集計する
      * 表示切替だけでは再取得せず、この計算だけが走る
      */
-    const chartData = useMemo<ChartDataPoint[]>(() => {
-        /**
-         * 日付文字列をモードに応じたキーに変換
-         * - daily: YYYY-MM-DD
-         * - weekly: YYYY-W##（ISO週番号）
-         * - monthly: YYYY-MM
-         */
-        const getKey = (dateStr: string) => {
-            if (mode === 'weekly') {
-                // ISO週番号には暦年ではなくISO週年を組み合わせる（年末年始の分裂・衝突防止）
-                const date = parseISO(dateStr)
-                const year = getISOWeekYear(date)
-                const week = getISOWeek(date)
-                return `${year}-W${week.toString().padStart(2, '0')}`
-            } else if (mode === 'monthly') {
-                return dateStr.slice(0, 7)
-            } else {
-                return dateStr
-            }
-        }
-
-        // 日付ごと/週ごと/月ごとにデータをグループ化
-        const grouped = new Map<string, { weight: number; reps: number }[]>()
-
-        rawData.forEach(set => {
-            const key = getKey(set.date)
-            if (!grouped.has(key)) grouped.set(key, [])
-            grouped.get(key)?.push({
-                // weight/repsはDBからnumberで返る
-                weight: set.weight,
-                reps: set.reps,
-            })
-        })
-
-        const result: ChartDataPoint[] = []
-
-        // グラフタイプに応じて値を計算
-        grouped.forEach((sets, label) => {
-            let value = 0
-
-            switch (chartType) {
-                case 'volume':
-                    // 総負荷量: 重量 × 回数の合計
-                    value = sets.reduce((sum, s) => sum + s.weight * s.reps, 0)
-                    break
-
-                case 'maxWeight':
-                    // 最大重量: 期間内の最大重量
-                    value = Math.max(...sets.map(s => s.weight))
-                    break
-
-                case 'estimatedMax':
-                    // 推定1RM: 期間内の最大推定1RM
-                    value = Math.max(...sets.map(s => calculateEstimated1RM(s.weight, s.reps)))
-                    break
-
-                case 'setCount':
-                    // セット数: 期間内のセット数
-                    value = sets.length
-                    break
-            }
-
-            result.push({ label, value })
-        })
-
-        return result
-    }, [rawData, mode, chartType])
+    const chartData = useMemo(
+        () => aggregateChartData(rawData, mode, chartType),
+        [rawData, mode, chartType]
+    )
 
     return {
         // マスタデータ
