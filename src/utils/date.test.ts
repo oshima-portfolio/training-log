@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { getTodayJST, toJSTString } from './date';
+import { getTodayJST, toJSTString, addDaysToDateString, addMonthsToDateString } from './date';
 
 describe('date utils', () => {
   describe('getTodayJST', () => {
@@ -41,6 +41,46 @@ describe('date utils', () => {
     it('タイムスタンプ数値（ミリ秒）をJSTの日付文字列に正しく変換すべき', () => {
       const timestamp = new Date('2026-05-22T10:00:00Z').getTime();
       expect(toJSTString(timestamp)).toBe('2026-05-22');
+    });
+  });
+
+  describe('addDaysToDateString', () => {
+    it('日数を加算・減算できる（0日はそのまま）', () => {
+      expect(addDaysToDateString('2026-12-18', 0)).toBe('2026-12-18');
+      expect(addDaysToDateString('2026-12-18', -7)).toBe('2026-12-11');
+      expect(addDaysToDateString('2026-12-18', 7)).toBe('2026-12-25');
+    });
+
+    it('月末・年末を跨いでも正しく繰り上がる／繰り下がる', () => {
+      expect(addDaysToDateString('2026-12-31', 1)).toBe('2027-01-01');
+      expect(addDaysToDateString('2026-01-01', -1)).toBe('2025-12-31');
+      expect(addDaysToDateString('2026-04-30', 1)).toBe('2026-05-01');
+    });
+
+    it('うるう年の2月29日を正しく扱う', () => {
+      expect(addDaysToDateString('2024-02-28', 1)).toBe('2024-02-29');
+      expect(addDaysToDateString('2024-02-29', 1)).toBe('2024-03-01');
+      expect(addDaysToDateString('2026-02-28', 1)).toBe('2026-03-01');
+    });
+  });
+
+  describe('addMonthsToDateString', () => {
+    it('月数を加算・減算できる（0ヶ月はそのまま、年も跨げる）', () => {
+      expect(addMonthsToDateString('2026-12-18', 0)).toBe('2026-12-18');
+      expect(addMonthsToDateString('2026-12-15', 1)).toBe('2027-01-15');
+      expect(addMonthsToDateString('2026-01-15', -1)).toBe('2025-12-15');
+      expect(addMonthsToDateString('2026-12-18', 12)).toBe('2027-12-18');
+    });
+
+    it('加算先に同じ日がなければその月の末日に丸める', () => {
+      expect(addMonthsToDateString('2026-01-31', 1)).toBe('2026-02-28');
+      expect(addMonthsToDateString('2026-03-31', -1)).toBe('2026-02-28');
+      expect(addMonthsToDateString('2026-10-31', 1)).toBe('2026-11-30');
+    });
+
+    it('うるう年は2月29日に丸める', () => {
+      expect(addMonthsToDateString('2024-01-31', 1)).toBe('2024-02-29');
+      expect(addMonthsToDateString('2024-02-29', 12)).toBe('2025-02-28');
     });
   });
 });
