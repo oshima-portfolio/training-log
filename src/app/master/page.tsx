@@ -1,204 +1,43 @@
 'use client'
-import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { supabase } from '@/lib/supabase'
-import { fetchExercises, fetchStatuses } from '@/lib/queries'
 import { Modal } from '@/components/Modal'
-import type { Exercise, Status } from '@/types/types'
-import { useToast } from '@/components/Toast'
-import { GuestNotice, useGuestGuard, useIsGuest } from '@/components/AuthGuard'
+import { GuestNotice, useIsGuest } from '@/components/AuthGuard'
+import { useMasterData } from './hooks/useMasterData'
 
+/**
+ * マスタ管理ページ（種目・ステータスの一覧と追加・編集・削除）。
+ *
+ * このファイルは表示だけを持つ。データ取得・CRUD・モーダルの状態は
+ * useMasterData（./hooks/useMasterData.ts）に分離してあるので、
+ * 保存や削除の挙動を変えるときはそちらを読むこと。
+ */
 export default function MasterPage() {
-  const [exercises, setExercises] = useState<Exercise[]>([])
-  const [showInactiveExercises, setShowInactiveExercises] = useState(false)
-  const [statuses, setStatuses] = useState<Status[]>([])
   const router = useRouter()
-  const { showToast } = useToast()
   const isGuest = useIsGuest()
-  const blockGuest = useGuestGuard()
-
-  // Exercise Modal State
-  const [isExerciseModalOpen, setIsExerciseModalOpen] = useState(false)
-  const [editingExercise, setEditingExercise] = useState<Exercise | null>(null)
-  const [exerciseForm, setExerciseForm] = useState<{ exercises_id: string | number; name: string; category: string }>({ exercises_id: '', name: '', category: '' })
-
-  // Status Modal State
-  const [isStatusModalOpen, setIsStatusModalOpen] = useState(false)
-  const [editingStatus, setEditingStatus] = useState<Status | null>(null)
-  const [statusForm, setStatusForm] = useState<{ statuses_id: string | number; name: string }>({ statuses_id: '', name: '' })
-
-  const fetchMasters = async () => {
-    const { data: ex, error: exError } = await fetchExercises()
-    const { data: st, error: stError } = await fetchStatuses()
-    if (exError) console.error('exercises取得失敗:', exError.message)
-    if (stError) console.error('statuses取得失敗:', stError.message)
-    if (exError || stError) showToast('マスタデータの取得に失敗しました', 'error')
-    setExercises(ex ?? [])
-    setStatuses(st ?? [])
-  }
-
-  useEffect(() => {
-    fetchMasters()
-  }, [])
-
-  // Exercise Handlers
-  const openAddExerciseModal = () => {
-    setEditingExercise(null)
-    setExerciseForm({ exercises_id: '', name: '', category: '' })
-    setIsExerciseModalOpen(true)
-  }
-
-  const openEditExerciseModal = (ex: Exercise) => {
-    setEditingExercise(ex)
-    setExerciseForm({ exercises_id: ex.exercises_id ?? '', name: ex.name, category: ex.category ?? '' })
-    setIsExerciseModalOpen(true)
-  }
-
-  const handleExerciseSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    // ゲストは閲覧専用（追加・編集画面は開けるが、保存だけ止める）
-    if (blockGuest()) return
-    const currentExercisesId = Number(exerciseForm.exercises_id);
-    const exerciseName = exerciseForm.name.trim()
-    // 同名の別種目がある場合は変更・追加を止める（RPC側でも最終チェックする）
-    if (exercises.some(ex => ex.name === exerciseName && ex.exercises_id !== editingExercise?.exercises_id)) {
-      showToast('同じ名前の種目が既にあります', 'error')
-      return
-    }
-    if (editingExercise) {
-      // exercises_idが無い行はRPCで特定できないため止める（実データでは起きない想定）
-      if (editingExercise.exercises_id === null) {
-        showToast('種目IDが未設定のため更新できません', 'error')
-        return
-      }
-      // Update（名前変更時は過去記録・短時間用ルーチンの種目名もRPCで一括追随させる）
-      const { error } = await supabase.rpc('rename_exercise', {
-        p_exercises_id: editingExercise.exercises_id,
-        p_new_exercises_id: currentExercisesId,
-        p_new_name: exerciseName,
-        p_new_category: exerciseForm.category,
-      })
-
-      if (!error) {
-        setIsExerciseModalOpen(false)
-        fetchMasters()
-      } else if (error.message.includes('duplicate_exercise_name')) {
-        showToast('同じ名前の種目が既にあります', 'error')
-      } else if (error.message.includes('duplicate_exercises_id')) {
-        showToast('同じ種目IDが既にあります', 'error')
-      } else {
-        showToast('種目の更新に失敗しました', 'error')
-      }
-    } else {
-      // Add
-      const { error } = await supabase
-        .from('exercises')
-        .insert([{ exercises_id: currentExercisesId, name: exerciseName, category: exerciseForm.category }])
-
-      if (!error) {
-        setIsExerciseModalOpen(false)
-        fetchMasters()
-      } else {
-        showToast('種目の追加に失敗しました', 'error')
-      }
-    }
-  }
-
-  // 種目の表示/非表示を切り替える（論理削除。過去記録との整合性のためレコードは残す）
-  const handleToggleExerciseActive = async (ex: Exercise) => {
-    // ゲストは閲覧専用（確認ダイアログの前に止める）
-    if (blockGuest()) return
-    if (ex.is_active && !confirm(`「${ex.name}」を非表示にしますか？過去の記録はそのまま残ります。`)) return
-    // exercises_idが無い行は特定できないため止める（実データでは起きない想定）
-    if (ex.exercises_id === null) {
-      showToast('種目IDが未設定のため切り替えできません', 'error')
-      return
-    }
-
-    const { error } = await supabase
-      .from('exercises')
-      .update({ is_active: !ex.is_active })
-      .eq('exercises_id', ex.exercises_id)
-
-    if (!error) {
-      fetchMasters()
-    } else {
-      showToast('種目の表示切替に失敗しました', 'error')
-    }
-  }
-
-  // Status Handlers
-  const openAddStatusModal = () => {
-    setEditingStatus(null)
-    setStatusForm({ statuses_id: '', name: '' })
-    setIsStatusModalOpen(true)
-  }
-
-  const openEditStatusModal = (st: Status) => {
-    setEditingStatus(st)
-    setStatusForm({ statuses_id: st.statuses_id ?? '', name: st.name })
-    setIsStatusModalOpen(true)
-  }
-
-  const handleStatusSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    // ゲストは閲覧専用（追加・編集画面は開けるが、保存だけ止める）
-    if (blockGuest()) return
-    const currentStatusesId = Number(statusForm.statuses_id)
-    const statusName = statusForm.name.trim()
-    // 同名の別ステータスがある場合は変更・追加を止める（RPC側でも最終チェックする）
-    if (statuses.some(st => st.name === statusName && st.id !== editingStatus?.id)) {
-      showToast('同じ名前のステータスが既にあります', 'error')
-      return
-    }
-    if (editingStatus) {
-      // Update（idはUUID主キーのため変更せず、表示順のstatuses_idを更新する。
-      // 名前変更時は過去記録のステータス名もRPCで一括追随させる）
-      const { error } = await supabase.rpc('rename_status', {
-        p_id: editingStatus.id,
-        p_new_statuses_id: currentStatusesId,
-        p_new_name: statusName,
-      })
-
-      if (!error) {
-        setIsStatusModalOpen(false)
-        fetchMasters()
-      } else if (error.message.includes('duplicate_status_name')) {
-        showToast('同じ名前のステータスが既にあります', 'error')
-      } else {
-        showToast('ステータスの更新に失敗しました', 'error')
-      }
-    } else {
-      // Add
-      const { error } = await supabase
-        .from('statuses')
-        .insert([{ statuses_id: currentStatusesId, name: statusName }])
-
-      if (!error) {
-        setIsStatusModalOpen(false)
-        fetchMasters()
-      } else {
-        showToast('ステータスの追加に失敗しました', 'error')
-      }
-    }
-  }
-
-  const handleDeleteStatus = async (id: string) => {
-    // ゲストは閲覧専用（確認ダイアログの前に止める）
-    if (blockGuest()) return
-    if (!confirm('Are you sure you want to delete this status?')) return
-
-    const { error } = await supabase
-      .from('statuses')
-      .delete()
-      .eq('id', id)
-
-    if (!error) {
-      fetchMasters()
-    } else {
-      showToast('ステータスの削除に失敗しました', 'error')
-    }
-  }
+  const {
+    exercises,
+    statuses,
+    showInactiveExercises,
+    setShowInactiveExercises,
+    isExerciseModalOpen,
+    setIsExerciseModalOpen,
+    editingExercise,
+    exerciseForm,
+    setExerciseForm,
+    openAddExerciseModal,
+    openEditExerciseModal,
+    handleExerciseSubmit,
+    handleToggleExerciseActive,
+    isStatusModalOpen,
+    setIsStatusModalOpen,
+    editingStatus,
+    statusForm,
+    setStatusForm,
+    openAddStatusModal,
+    openEditStatusModal,
+    handleStatusSubmit,
+    handleDeleteStatus,
+  } = useMasterData()
 
   return (
     <main className="max-w-4xl mx-auto p-6 space-y-8 bg-white min-h-screen">
