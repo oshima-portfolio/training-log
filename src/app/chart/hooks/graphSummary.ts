@@ -119,3 +119,117 @@ export const summarizeWeight = (
     weeklyAverages,
   }
 }
+
+/** 種目カード集計の元になる1セット分（メインセット判定に set_number を使う） */
+export type ExerciseSetRecord = {
+  date: string
+  exercise: string
+  weight: number
+  reps: number
+  set_number: number | null
+}
+
+/** 1日分の記録（同じ種目・同じ日のメインセット群） */
+export type ExerciseSession = {
+  date: string
+  sets: { weight: number; reps: number; setNumber: number }[]
+}
+
+export type ExerciseCardData = {
+  name: string
+  /** 最新の記録日とその日のセット */
+  latest: ExerciseSession
+  /** 最新記録の4週前以前で最も新しい記録。なければ null */
+  fourWeeksAgo: ExerciseSession | null
+  /** 直近12週の推移（日ごとの最大重量、古い順） */
+  trend: { label: string; value: number }[]
+}
+
+export type PastExercise = {
+  name: string
+  /** 取得範囲内での最新記録日 */
+  lastDate: string
+}
+
+export type ExerciseSummary = {
+  /** いまの種目（表示中かつ直近8週に記録あり、直近記録順） */
+  current: ExerciseCardData[]
+  /** 過去の種目（非表示、または8週以上記録なし） */
+  past: PastExercise[]
+}
+
+/**
+ * 種目マスタとセット記録から種目カードを集計する（第2段階）。
+ * 種目名は固定せずマスタから出すため、種目の追加・入れ替えに追従する。
+ * 集計対象はメインセット（set_number が付いた行）だけ。
+ */
+export const summarizeExercises = (
+  exercises: { name: string; is_active: boolean }[],
+  sets: ExerciseSetRecord[],
+  today: string
+): ExerciseSummary => {
+  const mainSets = sets.filter(
+    (s): s is ExerciseSetRecord & { set_number: number } => s.set_number !== null
+  )
+
+  // 種目 → 日付 → セット群
+  const byExercise = new Map<string, Map<string, ExerciseSession['sets']>>()
+  for (const set of mainSets) {
+    const byDate = byExercise.get(set.exercise) ?? new Map()
+    const list = byDate.get(set.date) ?? []
+    list.push({ weight: set.weight, reps: set.reps, setNumber: set.set_number })
+    byDate.set(set.date, list)
+    byExercise.set(set.exercise, byDate)
+  }
+
+  const sessionsOf = (name: string): ExerciseSession[] =>
+    [...(byExercise.get(name)?.entries() ?? [])]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([date, sessionSets]) => ({
+        date,
+        sets: [...sessionSets].sort((a, b) => a.setNumber - b.setNumber),
+      }))
+
+  const recentThreshold = addDaysToDateString(today, -7 * 8)
+  const trendStart = addDaysToDateString(weekStartOf(today), -7 * 11)
+
+  const current: ExerciseCardData[] = []
+  const past: PastExercise[] = []
+
+  for (const exercise of exercises) {
+    const sessions = sessionsOf(exercise.name)
+    if (sessions.length === 0) continue
+    const latest = sessions[sessions.length - 1]
+
+    if (exercise.is_active && latest.date >= recentThreshold) {
+      const fourWeeksBeforeLatest = addDaysToDateString(latest.date, -28)
+      const older = sessions.filter(s => s.date <= fourWeeksBeforeLatest)
+      current.push({
+        name: exercise.name,
+        latest,
+        fourWeeksAgo: older.length > 0 ? older[older.length - 1] : null,
+        trend: sessions
+          .filter(s => s.date >= trendStart)
+          .map(s => ({
+            label: s.date.slice(5).replace('-', '/'),
+            value: Math.max(...s.sets.map(set => set.weight)),
+          })),
+      })
+    } else {
+      past.push({ name: exercise.name, lastDate: latest.date })
+    }
+  }
+
+  current.sort((a, b) => b.latest.date.localeCompare(a.latest.date))
+  past.sort((a, b) => b.lastDate.localeCompare(a.lastDate))
+  return { current, past }
+}
+
+/** セッションの表示文字列（例: 17.5kg × 10・9・9） */
+export const formatSession = (session: ExerciseSession): string => {
+  const weights = new Set(session.sets.map(s => s.weight))
+  if (weights.size === 1) {
+    return `${session.sets[0].weight}kg × ${session.sets.map(s => s.reps).join('・')}`
+  }
+  return session.sets.map(s => `${s.weight}kg×${s.reps}`).join(' / ')
+}

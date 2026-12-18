@@ -63,3 +63,45 @@ describe('summarizeWeight', () => {
     expect(summarizeWeight([{ date: '2026-12-19', weight: 60.4 }], 60).remainingToGoal).toBe(0)
   })
 })
+
+import { summarizeExercises, formatSession } from './graphSummary'
+
+describe('summarizeExercises', () => {
+  const exercises = [
+    { name: 'ダンベルプレス', is_active: true },
+    { name: 'ベンチプレス', is_active: false },
+    { name: 'サイドレイズ', is_active: true },
+  ]
+  const sets = [
+    { date: '2026-11-20', exercise: 'ダンベルプレス', weight: 15, reps: 10, set_number: 1 },
+    { date: '2026-11-20', exercise: 'ダンベルプレス', weight: 15, reps: 9, set_number: 2 },
+    { date: '2026-12-18', exercise: 'ダンベルプレス', weight: 17.5, reps: 10, set_number: 1 },
+    { date: '2026-12-18', exercise: 'ダンベルプレス', weight: 17.5, reps: 9, set_number: 2 },
+    { date: '2026-12-18', exercise: 'ダンベルプレス', weight: 10, reps: 15, set_number: null },
+    { date: '2026-10-01', exercise: 'ベンチプレス', weight: 40, reps: 8, set_number: 1 },
+  ]
+
+  it('表示中かつ直近8週に記録がある種目だけを現在のカードにする', () => {
+    const summary = summarizeExercises(exercises, sets, '2026-12-19')
+    expect(summary.current.map(c => c.name)).toEqual(['ダンベルプレス'])
+    const card = summary.current[0]
+    expect(card.latest.date).toBe('2026-12-18')
+    // set_numberなし（メイン以外）は含めない
+    expect(card.latest.sets).toHaveLength(2)
+    expect(card.fourWeeksAgo?.date).toBe('2026-11-20')
+    expect(card.trend).toEqual([
+      { label: '11/20', value: 15 },
+      { label: '12/18', value: 17.5 },
+    ])
+  })
+
+  it('非表示の種目は過去の種目に入る', () => {
+    const summary = summarizeExercises(exercises, sets, '2026-12-19')
+    expect(summary.past).toEqual([{ name: 'ベンチプレス', lastDate: '2026-10-01' }])
+  })
+
+  it('formatSession は同じ重量ならまとめて表示する', () => {
+    const summary = summarizeExercises(exercises, sets, '2026-12-19')
+    expect(formatSession(summary.current[0].latest)).toBe('17.5kg × 10・9')
+  })
+})

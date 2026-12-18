@@ -7,6 +7,7 @@ import { PageSkeleton } from '@/components/Skeleton'
 import { useGraphSummary } from './hooks/useGraphSummary'
 import ActivityCard from './components/ActivityCard'
 import WeightCard from './components/WeightCard'
+import ExerciseCards from './components/ExerciseCards'
 
 /**
  * 表示モードに応じた日本語名を取得
@@ -70,7 +71,7 @@ export default function ChartPage() {
         <div className="bg-night-surface border border-night-border rounded-2xl shadow p-6">
           <p className="text-red-400">{summary.error}</p>
         </div>
-      ) : summary.loading || !summary.activity || !summary.weight ? (
+      ) : summary.loading || !summary.activity || !summary.weight || !summary.exercises ? (
         <div className="bg-night-surface border border-night-border rounded-2xl shadow p-6">
           <p className="text-night-muted">読み込み中…</p>
         </div>
@@ -78,6 +79,7 @@ export default function ChartPage() {
         <>
           <ActivityCard summary={summary.activity} />
           <WeightCard summary={summary.weight} />
+          <ExerciseCards summary={summary.exercises} />
         </>
       )}
 
