@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { fetchAllSets } from '@/lib/fetchAllSets'
-import { getTodayJST } from '@/utils/date'
 import { useToast } from '@/components/Toast'
 
 type Set = {
@@ -20,8 +19,6 @@ export default function DevelopPage() {
 
   useEffect(() => {
     const fetchTodaySets = async () => {
-      const today = getTodayJST()
-
       const { data, error } = await fetchAllSets<Set>((from, to) => supabase
         .from('sets')
         .select('id, date, exercise, weight, reps, set_number')

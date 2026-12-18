@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { fetchExercises, fetchStatuses } from '@/lib/queries'
 import type { Exercise, Status } from '@/types/types'
@@ -56,7 +56,9 @@ export function useMasterData() {
 
   // 種目・ステータスの両マスタを取得して一覧へ反映する。
   // 追加・更新・削除の成功後もこれを呼んで再取得する（楽観更新はしない）。
-  const fetchMasters = async () => {
+  // showToastは安定した参照（ToastProviderでuseCallback済み）なので、
+  // useCallbackで固定しても初回取得はマウント時の1回だけになる。
+  const fetchMasters = useCallback(async () => {
     const { data: ex, error: exError } = await fetchExercises()
     const { data: st, error: stError } = await fetchStatuses()
     if (exError) console.error('exercises取得失敗:', exError.message)
@@ -64,11 +66,11 @@ export function useMasterData() {
     if (exError || stError) showToast('マスタデータの取得に失敗しました', 'error')
     setExercises(ex ?? [])
     setStatuses(st ?? [])
-  }
+  }, [showToast])
 
   useEffect(() => {
     fetchMasters()
-  }, [])
+  }, [fetchMasters])
 
   // === 種目（exercises）の操作 ===
   const openAddExerciseModal = () => {

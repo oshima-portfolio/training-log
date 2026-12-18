@@ -200,7 +200,6 @@ export const useWorkoutForm = () => {
         setNumber,
         setSetNumber,
         exerciseOrder,
-        setExerciseOrder,
         // 履歴表示用
         selectedExercise,
         setSelectedExercise,

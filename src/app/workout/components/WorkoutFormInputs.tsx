@@ -39,8 +39,6 @@ type WorkoutFormInputsProps = {
     onNoteChange: (value: string) => void
     /** 種目順序 */
     exerciseOrder: string
-    /** 種目順序変更ハンドラ */
-    onExerciseOrderChange: (value: string) => void
     /** 選択種目変更ハンドラ（履歴表示用） */
     onSelectedExerciseChange: (value: string) => void
 }
@@ -61,7 +59,6 @@ export default function WorkoutFormInputs({
     note,
     onNoteChange,
     exerciseOrder,
-    onExerciseOrderChange,
     onSelectedExerciseChange
 }: WorkoutFormInputsProps) {
     return (

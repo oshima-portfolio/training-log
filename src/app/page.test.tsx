@@ -109,7 +109,7 @@ describe('トップページ（Home）の結合テスト', () => {
   })
 
   it('Supabaseからのデータが空の場合に、「データがありません」と表示されること', async () => {
-    vi.mocked(supabase.from).mockImplementation(((_table: string) => {
+    vi.mocked(supabase.from).mockImplementation((() => {
       const mockQuery: MockQuery = {
         select: vi.fn().mockImplementation(() => mockQuery),
         order: vi.fn().mockImplementation(() => mockQuery),

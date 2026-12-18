@@ -52,7 +52,6 @@ export default function WorkoutForm() {
     setNumber,
     setSetNumber,
     exerciseOrder,
-    setExerciseOrder,
     selectedExercise,
     setSelectedExercise,
     exerciseHistory,
@@ -63,7 +62,6 @@ export default function WorkoutForm() {
   const {
     // 現在のタイマーの状態
     remaining,
-    isRunning,
     // タイマーを動かすためのスイッチ
     startTimer,
     stopTimer,
@@ -156,7 +154,6 @@ export default function WorkoutForm() {
       {/* インターバルタイマー */}
       <IntervalTimer
         remaining={remaining}
-        isRunning={isRunning}
         onStart={startTimer}
         onStop={stopTimer}
         onReset={resetTimer}
@@ -180,7 +177,6 @@ export default function WorkoutForm() {
         note={note}
         onNoteChange={setNote}
         exerciseOrder={exerciseOrder}
-        onExerciseOrderChange={setExerciseOrder}
         onSelectedExerciseChange={setSelectedExercise}
       />
 

@@ -9,8 +9,6 @@
 type IntervalTimerProps = {
     /** 残り時間（秒） */
     remaining: number
-    /** タイマーが動作中かどうか */
-    isRunning: boolean
     /** タイマーを開始する関数 */
     onStart: () => void
     /** タイマーを停止する関数 */
@@ -23,7 +21,6 @@ type IntervalTimerProps = {
 
 export default function IntervalTimer({
     remaining,
-    isRunning,
     onStart,
     onStop,
     onReset,
