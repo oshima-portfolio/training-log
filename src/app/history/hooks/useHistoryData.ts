@@ -5,17 +5,32 @@ import { fetchExercises, fetchStatuses } from '@/lib/queries'
 import type { WorkoutSet, Exercise } from '@/types/types'
 import { toJSTString } from '@/utils/date'
 import { useToast } from '@/components/Toast'
+import { useGuestGuard } from '@/components/AuthGuard'
 
 /**
- * 履歴データとフィルタリング状態を管理するフック
- * 
- * トレーニングセットの全履歴、体重データ、マスタデータを取得し、
- * フィルタリング機能を提供します。
- * 
- * @returns {Object} 履歴データとフィルタリング関連の状態・関数
+ * 履歴編集モーダルの入力フォーム。
+ * 編集中の記録の値をそのまま持つため WorkoutSet の部分型で、
+ * 保存時にそのまま update の引数として渡す。
+ */
+export type HistoryEditForm = Partial<WorkoutSet>
+
+/**
+ * 履歴画面のデータ取得・フィルタリング・編集／削除ロジック。
+ *
+ * なぜ分離するか: page.tsx は画面全体の組み立てだけにし、状態と操作を
+ * ここへ寄せることで、見た目の変更と保存・削除の挙動の変更を
+ * 別々に読めるようにする。
+ * 何をしているか: トレーニングセットの全履歴・体重データ・マスタデータの
+ * 取得、フィルター状態、編集モーダルの開閉とフォーム状態、
+ * 更新・削除の実行と失敗時のトースト表示までを持つ。
+ *
+ * ゲスト（閲覧専用）の遮断は useGuestGuard を更新・削除の実行前に呼ぶ
+ * 既存仕組みのまま。編集モーダルを開く・入力するのはゲストでも可能で、
+ * 保存と削除だけを止める。
  */
 export const useHistoryData = () => {
     const { showToast } = useToast()
+    const blockGuest = useGuestGuard()
     // データ状態
     const [sets, setSets] = useState<WorkoutSet[]>([])
     const [filteredSets, setFilteredSets] = useState<WorkoutSet[]>([])
@@ -28,6 +43,11 @@ export const useHistoryData = () => {
     const [filterStatus, setFilterStatus] = useState('')
     const [filterStartDate, setFilterStartDate] = useState('')
     const [filterEndDate, setFilterEndDate] = useState('')
+
+    // 編集モーダルの状態（開閉・編集中の記録・入力フォーム）
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false)
+    const [editingSet, setEditingSet] = useState<WorkoutSet | null>(null)
+    const [editForm, setEditForm] = useState<HistoryEditForm>({})
 
     /**
      * 履歴データとマスタデータを取得
@@ -148,6 +168,54 @@ export const useHistoryData = () => {
         setFilteredSets(prev => prev.filter(s => s.id !== id))
     }
 
+    /**
+     * 履歴テーブルの「削除」ボタン。確認ダイアログはテーブル側で済ませ、
+     * ここではゲスト遮断と削除の実行・失敗時のトーストだけを持つ。
+     */
+    const handleDeleteSet = async (id: string) => {
+        if (blockGuest()) return
+        try {
+            await deleteSet(id)
+        } catch {
+            showToast('記録の削除に失敗しました', 'error')
+        }
+    }
+
+    /**
+     * 履歴テーブルの「編集」ボタン。対象の記録をフォームへ写して
+     * 編集モーダルを開く（ゲストでも開ける。保存だけ止める）。
+     */
+    const openEditModal = (set: WorkoutSet) => {
+        setEditingSet(set)
+        setEditForm({
+            date: set.date,
+            exercise: set.exercise,
+            weight: set.weight,
+            reps: set.reps,
+            set_number: set.set_number,
+            status: set.status,
+            note: set.note || '',
+            exercise_order: set.exercise_order
+        })
+        setIsEditModalOpen(true)
+    }
+
+    /** 編集モーダルの送信。ゲスト遮断のうえで更新し、成功したら閉じる。 */
+    const handleEditSubmit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        // ゲストは閲覧専用（編集画面は開けるが、保存だけ止める）
+        if (blockGuest()) return
+        if (!editingSet) return
+
+        try {
+            await updateSet(editingSet.id, editForm)
+            setIsEditModalOpen(false)
+            setEditingSet(null)
+        } catch {
+            showToast('記録の更新に失敗しました', 'error')
+        }
+    }
+
     return {
         // データ
         filteredSets,
@@ -163,9 +231,15 @@ export const useHistoryData = () => {
         setFilterStartDate,
         filterEndDate,
         setFilterEndDate,
+        // 編集モーダル
+        isEditModalOpen,
+        setIsEditModalOpen,
+        editForm,
+        setEditForm,
+        openEditModal,
+        handleEditSubmit,
         // 操作
         handleFilter,
-        updateSet,
-        deleteSet
+        handleDeleteSet
     }
 }

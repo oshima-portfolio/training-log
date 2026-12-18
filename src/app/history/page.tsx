@@ -1,28 +1,27 @@
 'use client'
-import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useHistoryData } from './hooks/useHistoryData'
 import HistoryFilter from './components/HistoryFilter'
 import HistoryTable from './components/HistoryTable'
-import type { WorkoutSet } from '@/types/types'
-import { toJSTString } from '@/utils/date'
-import { WEIGHT_OPTIONS_KG } from '@/utils/options'
-import { useToast } from '@/components/Toast'
-import { GuestNotice, useGuestGuard, useIsGuest } from '@/components/AuthGuard'
+import HistoryEditModal from './components/HistoryEditModal'
+import { GuestNotice, useIsGuest } from '@/components/AuthGuard'
 
 /**
- * トレーニング履歴表示ページ
- * 
- * 過去のトレーニング記録を一覧表示し、フィルター機能を提供します。
- * 種目、ステータス、期間で絞り込むことができます。
+ * トレーニング履歴表示ページ。
+ *
+ * 過去のトレーニング記録を一覧表示し、種目・ステータス・期間で
+ * 絞り込むことができる。このファイルは画面全体の組み立てだけを持つ。
+ * データ取得・フィルター・編集モーダルの状態と更新／削除の実行は
+ * useHistoryData（./hooks/useHistoryData.ts）、フィルター・テーブル・
+ * 編集モーダルの表示は ./components/ 配下の各コンポーネントに
+ * 分離してある。保存や削除の挙動を変えるときはフックを、見た目を
+ * 変えるときは対象のコンポーネントを読むこと。
  */
 export default function HistoryPage() {
   const router = useRouter()
-  const { showToast } = useToast()
   const isGuest = useIsGuest()
-  const blockGuest = useGuestGuard()
 
-  // 履歴データとフィルター状態を取得
+  // 履歴データとフィルター・編集モーダルの状態を取得
   const {
     filteredSets,
     weights,
@@ -37,54 +36,14 @@ export default function HistoryPage() {
     filterEndDate,
     setFilterEndDate,
     handleFilter,
-    deleteSet,
-    updateSet
+    handleDeleteSet,
+    isEditModalOpen,
+    setIsEditModalOpen,
+    editForm,
+    setEditForm,
+    openEditModal,
+    handleEditSubmit
   } = useHistoryData()
-
-  // Delete Handler
-  const handleDeleteSet = async (id: string) => {
-    if (blockGuest()) return
-    try {
-      await deleteSet(id)
-    } catch {
-      showToast('記録の削除に失敗しました', 'error')
-    }
-  }
-
-  // Edit Modal State
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false)
-  const [editingSet, setEditingSet] = useState<WorkoutSet | null>(null)
-  const [editForm, setEditForm] = useState<Partial<WorkoutSet>>({})
-
-  const handleEditClick = (set: WorkoutSet) => {
-    setEditingSet(set)
-    setEditForm({
-      date: set.date,
-      exercise: set.exercise,
-      weight: set.weight,
-      reps: set.reps,
-      set_number: set.set_number,
-      status: set.status,
-      note: set.note || '',
-      exercise_order: set.exercise_order
-    })
-    setIsEditModalOpen(true)
-  }
-
-  const handleUpdate = async (e: React.FormEvent) => {
-    e.preventDefault()
-    // ゲストは閲覧専用（編集画面は開けるが、保存だけ止める）
-    if (blockGuest()) return
-    if (!editingSet) return
-
-    try {
-      await updateSet(editingSet.id, editForm)
-      setIsEditModalOpen(false)
-      setEditingSet(null)
-    } catch {
-      showToast('記録の更新に失敗しました', 'error')
-    }
-  }
 
   return (
     <main className="max-w-5xl mx-auto p-6 space-y-6 bg-white">
@@ -121,134 +80,19 @@ export default function HistoryPage() {
         sets={filteredSets}
         weights={weights}
         onDelete={handleDeleteSet}
-        onEdit={handleEditClick}
+        onEdit={openEditModal}
       />
 
-      {/* Edit Modal */}
-      {isEditModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md mx-4 overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-              <h3 className="text-lg font-semibold text-gray-900">記録を編集</h3>
-              <button
-                onClick={() => setIsEditModalOpen(false)}
-                className="text-gray-400 hover:text-gray-500 focus:outline-none"
-              >
-                <span className="sr-only">Close</span>
-                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-            <div className="px-6 py-4">
-              <form onSubmit={handleUpdate} className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">日付</label>
-                  <input
-                    type="date"
-                    required
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2"
-                    value={editForm.date ? toJSTString(editForm.date) : ''}
-                    onChange={e => setEditForm({ ...editForm, date: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">種目</label>
-                  <select
-                    required
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2"
-                    value={editForm.exercise || ''}
-                    onChange={e => setEditForm({ ...editForm, exercise: e.target.value })}
-                  >
-                    <option value="">選択してください</option>
-                    {exercises.map(ex => (
-                      <option key={ex.exercises_id} value={ex.name}>
-                        {ex.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">重量 (kg)</label>
-                    <select
-                      required
-                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2"
-                      value={editForm.weight || ''}
-                      onChange={e => setEditForm({ ...editForm, weight: parseFloat(e.target.value) })}
-                    >
-                      <option value="">選択してください</option>
-                      {WEIGHT_OPTIONS_KG.map(n => (
-                        <option key={n} value={n}>
-                          {n}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">回数</label>
-                    <input
-                      type="number"
-                      required
-                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2"
-                      value={editForm.reps || ''}
-                      onChange={e => setEditForm({ ...editForm, reps: parseInt(e.target.value) })}
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">セット数</label>
-                  <input
-                    type="number"
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2"
-                    value={editForm.set_number || ''}
-                    onChange={e => setEditForm({ ...editForm, set_number: parseInt(e.target.value) })}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">ステータス</label>
-                  <select
-                    required
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2"
-                    value={editForm.status || ''}
-                    onChange={e => setEditForm({ ...editForm, status: e.target.value })}
-                  >
-                    <option value="">選択してください</option>
-                    {statuses.map(st => (
-                      <option key={st} value={st}>
-                        {st}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">備考</label>
-                  <textarea
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2"
-                    value={editForm.note || ''}
-                    onChange={e => setEditForm({ ...editForm, note: e.target.value })}
-                  />
-                </div>
-                <div className="flex justify-end gap-3 mt-6">
-                  <button
-                    type="button"
-                    onClick={() => setIsEditModalOpen(false)}
-                    className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
-                  >
-                    キャンセル
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700"
-                  >
-                    更新
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* 編集モーダル */}
+      <HistoryEditModal
+        isOpen={isEditModalOpen}
+        form={editForm}
+        exercises={exercises}
+        statuses={statuses}
+        onFormChange={setEditForm}
+        onClose={() => setIsEditModalOpen(false)}
+        onSubmit={handleEditSubmit}
+      />
     </main>
   )
 }
