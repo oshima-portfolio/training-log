@@ -4,11 +4,13 @@ import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { useIsGuest } from '@/components/AuthGuard';
 import { supabase } from '@/lib/supabase';
 
 export default function Chat() {
   const [input, setInput] = useState('');
-  const [isGuest, setIsGuest] = useState(false);
+  // ゲスト判定は他画面と同じくAuthContext（useIsGuest）に一本化する
+  const isGuest = useIsGuest();
   const { messages, sendMessage, status, error } = useChat({
     transport: new DefaultChatTransport({
       api: '/api/chat',
@@ -25,12 +27,6 @@ export default function Chat() {
       },
     }),
   });
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setIsGuest(data.session?.user.app_metadata?.role === 'guest');
-    });
-  }, []);
 
   const isLoading = status === 'submitted' || status === 'streaming';
   const messagesEndRef = useRef<HTMLDivElement>(null);

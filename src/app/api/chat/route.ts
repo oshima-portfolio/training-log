@@ -3,6 +3,7 @@ import { createGroq } from '@ai-sdk/groq'; // GoogleからGroqに変更
 import { createClient } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/lib/database.types';
+import { isGuestUser } from '@/lib/passwordReset';
 
 // Groqの初期化
 const groq = createGroq({
@@ -29,7 +30,7 @@ export async function POST(req: Request) {
         headers: { 'Content-Type': 'application/json' },
       });
     }
-    if (userData.user.app_metadata?.role === 'guest') {
+    if (isGuestUser(userData.user.app_metadata)) {
       return new Response(JSON.stringify({ error: 'ゲストはAIコーチングを利用できません' }), {
         status: 403,
         headers: { 'Content-Type': 'application/json' },
@@ -62,7 +63,7 @@ export async function POST(req: Request) {
     let context = '最近のトレーニング記録はありません。';
     const { data: setsData, error: dbError } = await userClient
       .from('sets')
-      .select('*')
+      .select('date, exercise, weight, reps, status')
       .order('date', { ascending: false })
       .limit(30);
 
@@ -92,11 +93,14 @@ ${context}
     // streamText の戻り値をレスポンスとして返却
     return result.toUIMessageStreamResponse();
   } catch (error: unknown) { // anyからunknownに変更（デプロイエラー対策）
+    // 内部エラーの詳細はサーバーログだけに残し、クライアントへは返さない
     console.error('Error generating AI response:', error);
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    return new Response(JSON.stringify({ error: errorMessage }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return new Response(
+      JSON.stringify({ error: 'AI応答の生成に失敗しました。時間をおいて再度お試しください。' }),
+      {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
+      }
+    );
   }
 }
