@@ -1,67 +1,25 @@
 'use client'
-import VolumeChart, { CHART_TYPE_CONFIG, formatChartValue } from '@/components/VolumeChart'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { useChartData } from './hooks/useChartData'
-import ChartFilter from './components/ChartFilter'
-import { PageSkeleton } from '@/components/Skeleton'
 import { useGraphSummary } from './hooks/useGraphSummary'
 import ActivityCard from './components/ActivityCard'
 import WeightCard from './components/WeightCard'
 import ExerciseCards from './components/ExerciseCards'
+import DetailedAnalysis from './components/DetailedAnalysis'
 
 /**
- * 表示モードに応じた日本語名を取得
+ * グラフ画面（2026-12-19 目的から設計し直した修正版）
+ *
+ * 何をしているか: 事実だけを淡々と並べる。
+ * ①実施日数 ②体重 ③種目ごとの記録 を開いた瞬間に見せ、
+ * 従来の分析（総負荷量など）は最下部「詳しく見る」に畳む。
+ * 「詳しく見る」は開いた時だけ描画・取得する。
+ * 励まし・評価の文言は入れない。
  */
-const getModeName = (mode: string): string => {
-  switch (mode) {
-    case 'daily':
-      return '日別'
-    case 'weekly':
-      return '週別'
-    case 'monthly':
-      return '月別'
-    default:
-      return ''
-  }
-}
-
 export default function ChartPage() {
   const router = useRouter()
-  const {
-    exercises,
-    categories,
-    targetType,
-    setTargetType,
-    exercise,
-    setExercise,
-    bodyPart,
-    setBodyPart,
-    mode,
-    setMode,
-    chartType,
-    setChartType,
-    period,
-    setPeriod,
-    chartData,
-    loading,
-    error
-  } = useChartData()
   const summary = useGraphSummary()
-
-  if (loading && chartData.length === 0) {
-    return <PageSkeleton />
-  }
-
-  if (error) {
-    return <div className="p-6 text-red-400">{error}</div>
-  }
-
-  // グラフタイトルと最新値（案1：最新値を大きく表示する）
-  const displayTarget = targetType === 'exercise' ? exercise : bodyPart
-  const chartTitle = `${displayTarget}の${getModeName(mode)}${CHART_TYPE_CONFIG[chartType].label}`
-  const latest = chartData[chartData.length - 1]
-  const previous = chartData[chartData.length - 2]
-  const diff = latest && previous ? latest.value - previous.value : null
+  const [showDetails, setShowDetails] = useState(false)
 
   return (
     <main className="min-h-screen bg-night text-foreground p-4 md:p-6 space-y-4 md:space-y-6">
@@ -83,52 +41,24 @@ export default function ChartPage() {
         </>
       )}
 
-      <ChartFilter
-        exercises={exercises}
-        categories={categories}
-        targetType={targetType}
-        setTargetType={setTargetType}
-        exercise={exercise}
-        setExercise={setExercise}
-        bodyPart={bodyPart}
-        setBodyPart={setBodyPart}
-        chartType={chartType}
-        setChartType={setChartType}
-        period={period}
-        setPeriod={setPeriod}
-        mode={mode}
-        setMode={setMode}
-      />
-
-      {chartData.length > 0 && latest ? (
-        <div className="bg-night-surface border border-night-border rounded-2xl shadow p-4 md:p-6">
-          <div className="flex flex-wrap items-end justify-between gap-2 mb-2">
-            <h2 className="text-base md:text-lg font-semibold text-night-muted">
-              {chartTitle}
-            </h2>
-            <p className="text-sm text-night-muted">{latest.label}</p>
+      <section
+        aria-label="詳しく見る"
+        className="bg-night-surface border border-night-border rounded-2xl shadow p-4 md:p-6"
+      >
+        <button
+          type="button"
+          aria-expanded={showDetails}
+          onClick={() => setShowDetails(prev => !prev)}
+          className="w-full text-left font-semibold text-night-muted"
+        >
+          詳しく見る（総負荷量・最大重量・推定1RM・セット数）{showDetails ? ' ▲' : ' ▼'}
+        </button>
+        {showDetails && (
+          <div className="mt-4">
+            <DetailedAnalysis />
           </div>
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4">
-            <p className="text-4xl md:text-5xl font-extrabold tracking-tight">
-              {formatChartValue(latest.value, chartType)}
-              <span className="ml-1 text-lg font-bold text-night-muted">
-                {CHART_TYPE_CONFIG[chartType].unit}
-              </span>
-            </p>
-            {diff !== null && (
-              <p className={`text-sm font-bold ${diff > 0 ? 'text-amber-gym' : 'text-night-muted'}`}>
-                前回比 {diff > 0 ? '+' : ''}
-                {formatChartValue(diff, chartType)} {CHART_TYPE_CONFIG[chartType].unit}
-              </p>
-            )}
-          </div>
-          <VolumeChart data={chartData} chartType={chartType} />
-        </div>
-      ) : (
-        <div className="bg-night-surface border border-night-border rounded-2xl shadow p-6 text-center">
-          <p className="text-night-muted">選択した条件に該当する記録がまだありません</p>
-        </div>
-      )}
+        )}
+      </section>
 
       <button
         onClick={() => router.back()}
