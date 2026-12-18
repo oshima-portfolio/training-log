@@ -1,22 +1,41 @@
 @import "tailwindcss";
 
+/*
+ * UI刷新 案A「ダーク・スポーティ（夜のジム）」のテーマ基盤（第1段階）。
+ *
+ * 何をしているか:
+ * - 濃紺黒の背景＋オレンジレッドのアクセント＋アンバーの補助色を
+ *   CSS変数として定義し、Tailwindのカラートークン（bg-night 等）として使えるようにする
+ * - 夜の家トレで眩しくないよう、背景は純黒ではなく濃紺寄りの黒にする
+ *
+ * 各画面のダーク化は段階導入する（トップ・記録・残り画面の順）。
+ * 新しい画面・部品はここのトークンを使い、色を直接書かないこと。
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0b0f1a; /* 濃紺黒（画面背景） */
+  --foreground: #f3f4f6; /* 基本文字色 */
+  --night-surface: #141b2d; /* カード等の面 */
+  --night-surface-raised: #1c2740; /* 浮いた面（モーダル・選択中） */
+  --night-border: #2a3654; /* 境界線 */
+  --night-muted: #9aa7c2; /* 補助文字 */
+  --accent: #ff4d2e; /* オレンジレッド（主アクション） */
+  --accent-strong: #ff6a4d; /* アクセントの明るい側（hover・数値強調） */
+  --amber: #ffb02e; /* アンバー（補助・達成表示） */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-night: var(--background);
+  --color-night-surface: var(--night-surface);
+  --color-night-raised: var(--night-surface-raised);
+  --color-night-border: var(--night-border);
+  --color-night-muted: var(--night-muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-amber-gym: var(--amber);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {

@@ -4,6 +4,7 @@ import "./globals.css";
 import { ToastProvider } from "@/components/Toast";
 import { AuthGuard } from "@/components/AuthGuard";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
+import { BottomNav } from "@/components/BottomNav";
 import { PWA_THEME_COLOR } from "@/lib/pwa";
 
 const geistSans = Geist({
@@ -67,7 +68,11 @@ export default function RootLayout({
       >
         <ServiceWorkerRegistration />
         <ToastProvider>
-          <AuthGuard>{children}</AuthGuard>
+          {/* 下部ナビ（固定表示）と内容が重ならないよう下余白を確保する */}
+          <div className="pb-20">
+            <AuthGuard>{children}</AuthGuard>
+          </div>
+          <BottomNav />
         </ToastProvider>
       </body>
     </html>
