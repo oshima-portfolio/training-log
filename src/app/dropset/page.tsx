@@ -27,8 +27,9 @@ export default function DropsetPage() {
     }
   }, [routineNames, selectedRoutineName])
 
-  const handleSaveSet = async (routine: DropsetRoutine, reps: number, note: string): Promise<{ success: boolean; message: string | null; error?: string }> => {
-    const result = await saveSet(routine, reps, note)
+  const handleSaveSet = async (routine: DropsetRoutine, reps: number, note: string, clientRequestId: string): Promise<{ success: boolean; message: string | null; error?: string }> => {
+    // 冪等キーを RPC まで渡す。再送されても同じキーなら二重記録にならない
+    const result = await saveSet(routine, reps, note, clientRequestId)
     return {
       success: result.success,
       message: result.message ?? null,

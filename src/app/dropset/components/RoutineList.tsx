@@ -4,7 +4,8 @@ import { ExerciseItem } from './ExerciseItem'
 
 interface RoutineListProps {
   routines: DropsetRoutine[]
-  onSave: (routine: DropsetRoutine, reps: number, note: string) => Promise<{ success: boolean; message: string | null; error?: string }>
+  // clientRequestId は冪等キー。ExerciseItem が生成し、RPC までそのまま渡す（捨てると再送で二重記録になる）
+  onSave: (routine: DropsetRoutine, reps: number, note: string, clientRequestId: string) => Promise<{ success: boolean; message: string | null; error?: string }>
 }
 
 export const RoutineList: React.FC<RoutineListProps> = ({ routines, onSave }) => {
