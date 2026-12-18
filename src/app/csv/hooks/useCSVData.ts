@@ -22,23 +22,29 @@ export const useCSVData = () => {
      */
     useEffect(() => {
         const fetchData = async () => {
-            // トレーニングセットデータを取得（新しい順）
-            const { data: setsData, error: setsError } = await fetchAllSets<WorkoutSet>((from, to) => supabase
-                .from('sets')
-                .select('*')
-                .order('date', { ascending: false })
-                .order('exercise_order', { ascending: true })
-                .order('id', { ascending: true })
-                .range(from, to))
-
-            // 体重データを取得（CSV出力は全期間分が前提。1000件上限で
-            // 古い記録が切れないようページング取得する）
-            const { data: weightsData, error: weightsError } = await fetchAllRows<{ date: string; weight: number }>((from, to) => supabase
-                .from('weights')
-                .select('date, weight')
-                .order('date', { ascending: true })
-                .order('id', { ascending: true })
-                .range(from, to))
+            // 2件とも互いに依存しないため並行に取得する（待ち時間を合計から最長1件分へ）。
+            // 失敗時のトーストは従来どおり下で1回だけ出す。
+            const [
+                { data: setsData, error: setsError },
+                { data: weightsData, error: weightsError },
+            ] = await Promise.all([
+                // トレーニングセットデータを取得（新しい順）
+                fetchAllSets<WorkoutSet>((from, to) => supabase
+                    .from('sets')
+                    .select('*')
+                    .order('date', { ascending: false })
+                    .order('exercise_order', { ascending: true })
+                    .order('id', { ascending: true })
+                    .range(from, to)),
+                // 体重データを取得（CSV出力は全期間分が前提。1000件上限で
+                // 古い記録が切れないようページング取得する）
+                fetchAllRows<{ date: string; weight: number }>((from, to) => supabase
+                    .from('weights')
+                    .select('date, weight')
+                    .order('date', { ascending: true })
+                    .order('id', { ascending: true })
+                    .range(from, to)),
+            ])
 
             if (setsError || weightsError) {
                 console.error('データ取得失敗:', setsError?.message ?? weightsError?.message)

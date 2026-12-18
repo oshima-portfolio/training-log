@@ -54,32 +54,37 @@ export const useHistoryData = () => {
      */
     useEffect(() => {
         const fetchData = async () => {
-            // トレーニングセットデータを取得（新しい順）
-            const { data: setsData, error: setsError } = await fetchAllSets<WorkoutSet>((from, to) => supabase
-                .from('sets')
-                .select('*')
-                .order('date', { ascending: false })
-                .order('exercise_order', { ascending: true })
-                .order('set_number', { ascending: true })
-                .order('id', { ascending: true })
-                .range(from, to))
-
-
-            // 体重データを取得（履歴の日付に紐付けるため全期間分が必要。
-            // 使うのはdateとweightだけなので列を絞り、1000件上限で
-            // 古い記録が切れないようページング取得する）
-            const { data: weightsData, error: weightsError } = await fetchAllRows<{ date: string; weight: number }>((from, to) => supabase
-                .from('weights')
-                .select('date, weight')
-                .order('date', { ascending: true })
-                .order('id', { ascending: true })
-                .range(from, to))
-
-            // 種目マスタを取得
-            const { data: exData, error: exError } = await fetchExercises()
-
-            // ステータスマスタを取得（名前だけ使うが、並び順は他画面と揃える）
-            const { data: stData, error: stError } = await fetchStatuses()
+            // 4件とも互いに依存しないため並行に取得する（待ち時間を合計から最長1件分へ）。
+            // 失敗時のトーストは従来どおり下で1回だけ出す。
+            const [
+                { data: setsData, error: setsError },
+                { data: weightsData, error: weightsError },
+                { data: exData, error: exError },
+                { data: stData, error: stError },
+            ] = await Promise.all([
+                // トレーニングセットデータを取得（新しい順）
+                fetchAllSets<WorkoutSet>((from, to) => supabase
+                    .from('sets')
+                    .select('*')
+                    .order('date', { ascending: false })
+                    .order('exercise_order', { ascending: true })
+                    .order('set_number', { ascending: true })
+                    .order('id', { ascending: true })
+                    .range(from, to)),
+                // 体重データを取得（履歴の日付に紐付けるため全期間分が必要。
+                // 使うのはdateとweightだけなので列を絞り、1000件上限で
+                // 古い記録が切れないようページング取得する）
+                fetchAllRows<{ date: string; weight: number }>((from, to) => supabase
+                    .from('weights')
+                    .select('date, weight')
+                    .order('date', { ascending: true })
+                    .order('id', { ascending: true })
+                    .range(from, to)),
+                // 種目マスタを取得
+                fetchExercises(),
+                // ステータスマスタを取得（名前だけ使うが、並び順は他画面と揃える）
+                fetchStatuses(),
+            ])
 
             if (setsError || weightsError || exError || stError) {
                 console.error('データ取得失敗:', setsError?.message ?? weightsError?.message ?? exError?.message ?? stError?.message)

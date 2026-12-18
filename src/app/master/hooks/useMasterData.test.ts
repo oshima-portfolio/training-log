@@ -79,6 +79,24 @@ describe('useMasterData（マスタ管理）', () => {
     expect(result.current.showInactiveExercises).toBe(false)
   })
 
+  it('種目・ステータスの取得を並行に開始する（片方の完了を待たない）', async () => {
+    // 種目取得を未完了のまま止めても、ステータス取得が既に始まっていること
+    let resolveExercises!: (value: { data: typeof EXERCISES; error: null }) => void
+    mockFetchExercises.mockReturnValue(
+      new Promise((resolve) => { resolveExercises = resolve }) as never
+    )
+    const hook = renderHook(() => useMasterData())
+    expect(mockFetchExercises).toHaveBeenCalledTimes(1)
+    expect(mockFetchStatuses).toHaveBeenCalledTimes(1)
+    await act(async () => {
+      resolveExercises({ data: EXERCISES, error: null })
+    })
+    await waitFor(() => {
+      expect(hook.result.current.exercises).toHaveLength(2)
+      expect(hook.result.current.statuses).toHaveLength(2)
+    })
+  })
+
   it('ゲストは保存・表示切替・削除を実行できない（確認ダイアログも出さない）', async () => {
     mockBlockGuest.mockReturnValue(true)
     const confirmMock = vi.fn(() => true)

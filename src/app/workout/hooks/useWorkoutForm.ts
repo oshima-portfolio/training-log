@@ -60,11 +60,14 @@ export const useWorkoutForm = () => {
      */
     useEffect(() => {
         const fetchMasters = async () => {
-            // 種目マスタを取得
-            const { data: ex, error: exError } = await fetchActiveExercises()
-
-            // ステータスマスタを取得
-            const { data: st, error: stError } = await fetchStatuses()
+            // 種目・ステータスの両マスタは互いに依存しないため並行に取得する
+            const [
+                { data: ex, error: exError },
+                { data: st, error: stError },
+            ] = await Promise.all([
+                fetchActiveExercises(),
+                fetchStatuses(),
+            ])
 
             if (exError || stError) {
                 console.error('マスタデータ取得失敗:', exError?.message ?? stError?.message)
@@ -111,14 +114,24 @@ export const useWorkoutForm = () => {
             // メインセット以外、または種目が未選択の場合はスキップ
             if (status !== 'メイン' || !exercise) return
 
-            // 前回の重量を取得（同じ種目のメインセットから）
-            const { data: previousData } = await supabase
-                .from('sets')
-                .select('date, weight')
-                .eq('exercise', exercise)
-                .eq('status', 'メイン')
-                .order('date', { ascending: false })
-                .limit(1)
+            // 前回の重量と記録日のセット数は互いに依存しないため並行に取得する
+            const [{ data: previousData }, { data: todayData }] = await Promise.all([
+                // 前回の重量を取得（同じ種目のメインセットから）
+                supabase
+                    .from('sets')
+                    .select('date, weight')
+                    .eq('exercise', exercise)
+                    .eq('status', 'メイン')
+                    .order('date', { ascending: false })
+                    .limit(1),
+                // 記録日の同じ種目・メインセットの数を取得してセット番号を設定
+                supabase
+                    .from('sets')
+                    .select('set_number')
+                    .eq('date', recordDate)
+                    .eq('exercise', exercise)
+                    .eq('status', 'メイン'),
+            ])
 
             // データ取得が行えなかった場合はundefinedになる
             const previous = previousData?.[0]
@@ -129,14 +142,6 @@ export const useWorkoutForm = () => {
             } else {
                 setWeight('')
             }
-
-            // 記録日の同じ種目・メインセットの数を取得してセット番号を設定
-            const { data: todayData } = await supabase
-                .from('sets')
-                .select('set_number')
-                .eq('date', recordDate)
-                .eq('exercise', exercise)
-                .eq('status', 'メイン')
 
             // データ取得が行えなかった場合はundefinedになる
             const count = todayData?.length ?? 0

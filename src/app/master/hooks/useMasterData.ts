@@ -59,8 +59,14 @@ export function useMasterData() {
   // showToastは安定した参照（ToastProviderでuseCallback済み）なので、
   // useCallbackで固定しても初回取得はマウント時の1回だけになる。
   const fetchMasters = useCallback(async () => {
-    const { data: ex, error: exError } = await fetchExercises()
-    const { data: st, error: stError } = await fetchStatuses()
+    // 種目・ステータスの両マスタは互いに依存しないため並行に取得する
+    const [
+      { data: ex, error: exError },
+      { data: st, error: stError },
+    ] = await Promise.all([
+      fetchExercises(),
+      fetchStatuses(),
+    ])
     if (exError) console.error('exercises取得失敗:', exError.message)
     if (stError) console.error('statuses取得失敗:', stError.message)
     if (exError || stError) showToast('マスタデータの取得に失敗しました', 'error')

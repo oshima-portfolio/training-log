@@ -51,17 +51,22 @@ export function useTopPageData() {
      * 今日までの経過日数を計算して画面を更新する
      */
     const fetchPartDaysAgo = async () => {
-      // 種目マスタを取得
-      const { data: exercisesData, error: exercisesError } = await fetchActiveExerciseCategories()
-      // トレーニングデータを取得
+      // 種目マスタとトレーニングデータは互いに依存しないため並行に取得する。
+      // （今日の記録は下の別effectで取得しており、そちらとも並行に走る）
       // 部位ごとの最終日特定には種目と日付しか使わないため列を絞る。
       // 長期間やっていない部位も表示するため期間では絞らない
-      const { data: setsData, error: setsError } = await fetchAllSets<LatestSet>((from, to) => supabase
-        .from('sets')
-        .select('exercise, date')
-        .order('date', { ascending: false })
-        .order('id', { ascending: true })
-        .range(from, to))
+      const [
+        { data: exercisesData, error: exercisesError },
+        { data: setsData, error: setsError },
+      ] = await Promise.all([
+        fetchActiveExerciseCategories(),
+        fetchAllSets<LatestSet>((from, to) => supabase
+          .from('sets')
+          .select('exercise, date')
+          .order('date', { ascending: false })
+          .order('id', { ascending: true })
+          .range(from, to)),
+      ])
 
       if (exercisesError || setsError) {
         console.error('データ取得失敗:', exercisesError?.message ?? setsError?.message)
