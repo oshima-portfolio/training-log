@@ -4,7 +4,7 @@ import type { Status } from '@/types/types'
  * ステータス一覧セクションの表示部品。
  *
  * なぜ分離するか: page.tsx を画面全体の組み立てだけにし、
- * 一覧テーブルの見た目の変更をこのファイルだけで読めるようにする。
+ * 一覧の見た目の変更をこのファイルだけで読めるようにする。
  * 何をしているか: ステータスの一覧表示と、追加・編集・削除ボタンの配置まで。
  * データ取得や削除の実行は useMasterData 側が持ち、
  * ここは props のコールバックを呼ぶだけ。
@@ -28,49 +28,41 @@ export function StatusSection({
   onDeleteStatus,
 }: StatusSectionProps) {
   return (
-    <section className="bg-white rounded-lg shadow p-6">
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-semibold text-gray-700">📌 ステータス一覧</h2>
+    <section className="rounded-2xl border border-night-border bg-night-surface p-5">
+      <div className="mb-4 flex items-center gap-3">
+        <h2 className="text-lg font-semibold">ステータス</h2>
         <button
           onClick={onAddStatus}
-          className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition flex items-center gap-2"
+          className="ml-auto rounded-xl bg-accent px-4 py-2 font-semibold text-white transition hover:bg-accent-strong"
         >
-          <span>+</span> 追加
+          ＋ 追加
         </button>
       </div>
-      <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ステータス名</th>
-              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
-            {statuses.map(st => (
-              <tr key={st.id} className="hover:bg-gray-50">
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{st.statuses_id}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{st.name}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                  <button
-                    onClick={() => onEditStatus(st)}
-                    className="text-indigo-600 hover:text-indigo-900 mr-4"
-                  >
-                    編集
-                  </button>
-                  <button
-                    onClick={() => onDeleteStatus(st.id)}
-                    className="text-red-600 hover:text-red-900"
-                  >
-                    削除
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ul className="overflow-hidden rounded-xl border border-night-border">
+        {statuses.map((st, index) => (
+          <li
+            key={st.id}
+            className={`flex items-center gap-3 px-4 py-3 ${index % 2 === 1 ? 'bg-night-raised' : ''}`}
+          >
+            <span className="w-8 shrink-0 text-center text-lg font-bold tabular-nums text-night-muted">
+              {st.statuses_id}
+            </span>
+            <span className="min-w-0 flex-1 truncate font-semibold">{st.name}</span>
+            <button
+              onClick={() => onEditStatus(st)}
+              className="shrink-0 rounded-full border border-night-border px-3 py-1 text-xs font-medium transition hover:border-accent"
+            >
+              編集
+            </button>
+            <button
+              onClick={() => onDeleteStatus(st.id)}
+              className="shrink-0 rounded-full border border-night-border px-3 py-1 text-xs font-medium text-accent-strong transition hover:border-accent"
+            >
+              削除
+            </button>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }

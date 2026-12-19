@@ -42,21 +42,21 @@ export function StatusModal({
     >
       <form onSubmit={onSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700">ステータスID (statuses_id)</label>
+          <label className="block text-sm text-night-muted">ステータスID (statuses_id)</label>
           <input
             type="number"
             required
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2"
+            className="mt-1 block w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
             value={form.statuses_id}
             onChange={e => onFormChange({ ...form, statuses_id: e.target.value })}
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">ステータス名</label>
+          <label className="block text-sm text-night-muted">ステータス名</label>
           <input
             type="text"
             required
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2"
+            className="mt-1 block w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
             value={form.name}
             onChange={e => onFormChange({ ...form, name: e.target.value })}
           />
@@ -65,13 +65,13 @@ export function StatusModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
+            className="rounded-xl border border-night-border bg-night-raised px-4 py-2 text-sm font-medium transition hover:border-accent"
           >
             キャンセル
           </button>
           <button
             type="submit"
-            className="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-md hover:bg-green-700"
+            className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-strong"
           >
             {isEditing ? '更新' : '追加'}
           </button>

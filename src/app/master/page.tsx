@@ -48,9 +48,9 @@ export default function MasterPage() {
   if (isLoading) return <PageSkeleton />
 
   return (
-    <main className="max-w-4xl mx-auto p-6 space-y-8 bg-white min-h-screen">
+    <main className="mx-auto w-full max-w-3xl space-y-6 p-6">
       <BackButton />
-      <h1 className="text-3xl font-bold text-gray-800">🛠️ マスタ管理</h1>
+      <h1 className="text-2xl font-bold">マスタ</h1>
 
       {isGuest && <GuestNotice />}
 

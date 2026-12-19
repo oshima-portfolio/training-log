@@ -4,7 +4,7 @@ import type { Exercise } from '@/types/types'
  * 種目一覧セクションの表示部品。
  *
  * なぜ分離するか: page.tsx を画面全体の組み立てだけにし、
- * 一覧テーブルの見た目の変更をこのファイルだけで読めるようにする。
+ * 一覧の見た目の変更をこのファイルだけで読めるようにする。
  * 何をしているか: 種目の一覧表示、非表示種目の表示切替チェック、
  * 追加・編集・表示切替ボタンの配置まで。データ取得や保存の実行は
  * useMasterData 側が持ち、ここは props のコールバックを呼ぶだけ。
@@ -33,60 +33,59 @@ export function ExerciseSection({
   onEditExercise,
   onToggleExerciseActive,
 }: ExerciseSectionProps) {
+  const visibleExercises = exercises.filter(ex => showInactiveExercises || ex.is_active)
+
   return (
-    <section className="bg-white rounded-lg shadow p-6">
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-semibold text-gray-700">🏋️‍♂️ 種目一覧</h2>
-        <label className="flex items-center gap-2 text-sm text-gray-600">
+    <section className="rounded-2xl border border-night-border bg-night-surface p-5">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <h2 className="text-lg font-semibold">種目（表示順）</h2>
+        <label className="ml-auto flex items-center gap-2 text-sm text-night-muted">
           <input
             type="checkbox"
             checked={showInactiveExercises}
             onChange={e => onShowInactiveExercisesChange(e.target.checked)}
+            className="h-4 w-4 accent-[#ff4d2e]"
           />
           非表示種目も表示
         </label>
         <button
           onClick={onAddExercise}
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition flex items-center gap-2"
+          className="rounded-xl bg-accent px-4 py-2 font-semibold text-white transition hover:bg-accent-strong"
         >
-          <span>+</span> 追加
+          ＋ 追加
         </button>
       </div>
-      <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">種目名</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">カテゴリ</th>
-              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
-            {exercises.filter(ex => showInactiveExercises || ex.is_active).map(ex => (
-              <tr key={ex.exercises_id} className={ex.is_active ? 'hover:bg-gray-50' : 'bg-gray-100 opacity-60'}>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{ex.exercises_id}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{ex.name}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{ex.category}</td>
-                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                  <button
-                    onClick={() => onEditExercise(ex)}
-                    className="text-indigo-600 hover:text-indigo-900 mr-4"
-                  >
-                    編集
-                  </button>
-                  <button
-                    onClick={() => onToggleExerciseActive(ex)}
-                    className={ex.is_active ? 'text-red-600 hover:text-red-900' : 'text-green-600 hover:text-green-900'}
-                  >
-                    {ex.is_active ? '非表示' : '再表示'}
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ul className="overflow-hidden rounded-xl border border-night-border">
+        {visibleExercises.map((ex, index) => (
+          <li
+            key={ex.exercises_id}
+            className={`flex items-center gap-3 px-4 py-3 ${index % 2 === 1 ? 'bg-night-raised' : ''} ${ex.is_active ? '' : 'opacity-50'}`}
+          >
+            <span className="w-8 shrink-0 text-center text-lg font-bold tabular-nums text-night-muted">
+              {ex.exercises_id}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-semibold">{ex.name}</span>
+              <span className="block text-xs text-night-muted">
+                {ex.category}
+                {!ex.is_active && '・非表示中'}
+              </span>
+            </span>
+            <button
+              onClick={() => onEditExercise(ex)}
+              className="shrink-0 rounded-full border border-night-border px-3 py-1 text-xs font-medium transition hover:border-accent"
+            >
+              編集
+            </button>
+            <button
+              onClick={() => onToggleExerciseActive(ex)}
+              className={`shrink-0 rounded-full border border-night-border px-3 py-1 text-xs font-medium transition hover:border-accent ${ex.is_active ? 'text-accent-strong' : 'text-amber-gym'}`}
+            >
+              {ex.is_active ? '非表示' : '再表示'}
+            </button>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
