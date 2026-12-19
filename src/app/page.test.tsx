@@ -150,9 +150,7 @@ describe('トップページ（Home）の結合テスト', () => {
       expect(workoutLink).toBeInTheDocument()
       expect(workoutLink.closest('a')).toHaveAttribute('href', '/workout')
 
-      const dropsetLink = screen.getByText('🔥 短時間用筋トレ記録')
-      expect(dropsetLink).toBeInTheDocument()
-      expect(dropsetLink.closest('a')).toHaveAttribute('href', '/dropset')
+      expect(screen.queryByText('🔥 短時間用筋トレ記録')).not.toBeInTheDocument()
 
       const weightLink = screen.getByText('⚖️ 体重記録')
       expect(weightLink).toBeInTheDocument()

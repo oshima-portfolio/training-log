@@ -15,7 +15,6 @@ type MenuItem = { href: string; label: string }
 // 主要メニュー（表示順）。毎日使う記録系を先に置く
 const PRIMARY_ITEMS: MenuItem[] = [
   { href: '/workout', label: '💪 筋トレ記録' },
-  { href: '/dropset', label: '🔥 短時間用筋トレ記録' },
   { href: '/weight', label: '⚖️ 体重記録' },
   { href: '/chart', label: '📊 グラフ表示' },
 ]
