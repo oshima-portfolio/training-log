@@ -12,6 +12,7 @@ const baseSet: WorkoutSet = {
   status: 'メイン',
   note: '',
   exercise_order: 1,
+  recorded_time: '20:56:23',
 }
 
 describe('generateTrainingCSV（CSV生成）', () => {
@@ -20,8 +21,8 @@ describe('generateTrainingCSV（CSV生成）', () => {
 
     expect(csv).toBe(
       [
-        '"date","body_weight","exercise","set_number","weight","reps","status","note","exercise_order"',
-        '"2026-12-17","58.5","ワンハンドロウ","1","22.5","8","メイン","","1"',
+        '"date","recorded_time","body_weight","exercise","set_number","weight","reps","status","note","exercise_order"',
+        '"2026-12-17","20:56","58.5","ワンハンドロウ","1","22.5","8","メイン","","1"',
       ].join('\n')
     )
   })
@@ -29,7 +30,7 @@ describe('generateTrainingCSV（CSV生成）', () => {
   it('体重記録が無い日は body_weight が "-" になること', () => {
     const csv = generateTrainingCSV([baseSet], {})
 
-    expect(csv.split('\n')[1]).toContain('"2026-12-17","-"')
+    expect(csv.split('\n')[1]).toContain('"2026-12-17","20:56","-"')
   })
 
   it('備考のダブルクォート・カンマ・改行がCSVとして壊れないようエスケープされること', () => {
@@ -45,12 +46,13 @@ describe('generateTrainingCSV（CSV生成）', () => {
       set_number: null,
       note: null,
       exercise_order: null,
+      recorded_time: null,
       status: 'ウォームアップ',
     }
     const csv = generateTrainingCSV([set], { '2026-12-17': 58.5 })
 
     expect(csv.split('\n')[1]).toBe(
-      '"2026-12-17","58.5","ワンハンドロウ","","22.5","8","ウォームアップ","",""'
+      '"2026-12-17","","58.5","ワンハンドロウ","","22.5","8","ウォームアップ","",""'
     )
   })
 
@@ -58,7 +60,7 @@ describe('generateTrainingCSV（CSV生成）', () => {
     const csv = generateTrainingCSV([], {})
 
     expect(csv).toBe(
-      '"date","body_weight","exercise","set_number","weight","reps","status","note","exercise_order"'
+      '"date","recorded_time","body_weight","exercise","set_number","weight","reps","status","note","exercise_order"'
     )
   })
 })

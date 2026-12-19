@@ -1,5 +1,5 @@
 import type { WorkoutSet } from '@/types/types'
-import { toJSTString } from '@/utils/date'
+import { toJSTString, formatRecordedTime } from '@/utils/date'
 import { useGuestGuard } from '@/components/AuthGuard'
 
 /**
@@ -36,6 +36,7 @@ export default function HistoryTable({ sets, weights, onDelete, onEdit }: Histor
                 <thead className="bg-gray-100 sticky top-0 z-10">
                     <tr>
                         <th className="border px-3 py-2 whitespace-nowrap">日付</th>
+                        <th className="border px-3 py-2 whitespace-nowrap">時刻</th>
                         <th className="border px-3 py-2 whitespace-nowrap">順序</th>
                         <th className="border px-3 py-2 whitespace-nowrap">体重</th>
                         <th className="border px-3 py-2 whitespace-nowrap">種目</th>
@@ -50,7 +51,7 @@ export default function HistoryTable({ sets, weights, onDelete, onEdit }: Histor
                 <tbody>
                     {sets.length === 0 ? (
                         <tr>
-                            <td colSpan={10} className="text-center py-4 text-gray-500">
+                            <td colSpan={11} className="text-center py-4 text-gray-500">
                                 条件に一致するデータがありません
                             </td>
                         </tr>
@@ -61,6 +62,7 @@ export default function HistoryTable({ sets, weights, onDelete, onEdit }: Histor
                             return (
                                 <tr key={set.id} className="hover:bg-gray-50">
                                     <td className="border px-3 py-2">{date}</td>
+                                    <td className="border px-3 py-2 text-center">{formatRecordedTime(set.recorded_time)}</td>
                                     <td className="border px-3 py-2 text-center">{set.exercise_order}</td>
                                     <td className="border px-3 py-2 text-center">{weight ?? '-'}</td>
                                     <td className="border px-3 py-2">{set.exercise}</td>

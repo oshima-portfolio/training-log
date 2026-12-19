@@ -1,4 +1,5 @@
 import type { WorkoutSet } from '@/types/types'
+import { formatRecordedTime } from '@/utils/date'
 
 /**
  * 選択種目の履歴テーブルコンポーネント
@@ -29,6 +30,7 @@ export default function ExerciseHistoryTable({
                     <thead className="bg-gray-100">
                         <tr>
                             <th className="border px-3 py-2 text-left">日付</th>
+                            <th className="border px-3 py-2 text-right">時刻</th>
                             <th className="border px-3 py-2 text-right">ステータス</th>
                             <th className="border px-3 py-2 text-right">セット数</th>
                             <th className="border px-3 py-2 text-right">重量</th>
@@ -39,6 +41,7 @@ export default function ExerciseHistoryTable({
                         {history.map((set, idx) => (
                             <tr key={idx} className="hover:bg-gray-50">
                                 <td className="border px-3 py-2">{set.date}</td>
+                                <td className="border px-3 py-2 text-right">{formatRecordedTime(set.recorded_time)}</td>
                                 <td className="border px-3 py-2 text-right">{set.status}</td>
                                 <td className="border px-3 py-2 text-right">{set.set_number}</td>
                                 <td className="border px-3 py-2 text-right">{set.weight}</td>

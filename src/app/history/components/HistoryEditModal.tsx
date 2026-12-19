@@ -55,6 +55,15 @@ export default function HistoryEditModal({
           />
         </div>
         <div>
+          <label className="block text-sm font-medium text-gray-700">時刻（空欄で時刻なし）</label>
+          <input
+            type="time"
+            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2"
+            value={form.recorded_time ? form.recorded_time.slice(0, 5) : ''}
+            onChange={e => onFormChange({ ...form, recorded_time: e.target.value || null })}
+          />
+        </div>
+        <div>
           <label className="block text-sm font-medium text-gray-700">種目</label>
           <select
             required

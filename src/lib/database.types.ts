@@ -113,6 +113,8 @@ export type Database = {
           exercise_order: number | null
           /** 二重記録防止用の冪等キー（ドロップセット保存で使う） */
           client_request_id: string | null
+          /** 記録時刻（HH:mm:ss、JST）。過去日付の後入れ・旧記録はnull */
+          recorded_time: string | null
           user_id: string
         }
         Insert: {
@@ -126,6 +128,7 @@ export type Database = {
           note?: string | null
           exercise_order?: number | null
           client_request_id?: string | null
+          recorded_time?: string | null
           user_id?: string
         }
         Update: {
@@ -139,6 +142,7 @@ export type Database = {
           note?: string | null
           exercise_order?: number | null
           client_request_id?: string | null
+          recorded_time?: string | null
           user_id?: string
         }
         Relationships: []

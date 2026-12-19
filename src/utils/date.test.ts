@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { getTodayJST, toJSTString, addDaysToDateString, addMonthsToDateString } from './date';
+import { getTodayJST, toJSTString, addDaysToDateString, addMonthsToDateString, resolveRecordedTime, formatRecordedTime, normalizeRecordedTimeInput } from './date';
 
 describe('date utils', () => {
   describe('getTodayJST', () => {
@@ -81,6 +81,34 @@ describe('date utils', () => {
     it('うるう年は2月29日に丸める', () => {
       expect(addMonthsToDateString('2024-01-31', 1)).toBe('2024-02-29');
       expect(addMonthsToDateString('2024-02-29', 12)).toBe('2025-02-28');
+    });
+  });
+  describe('resolveRecordedTime（記録時刻の自動保存）', () => {
+    // 2026-12-19T11:56:23Z = 2026-12-19 20:56:23 JST
+    const now = new Date('2026-12-19T11:56:23Z');
+
+    it('記録日が今日（JST）なら現在時刻を HH:mm:ss で返す', () => {
+      expect(resolveRecordedTime('2026-12-19', now)).toBe('20:56:23');
+    });
+
+    it('過去日付の後入れ登録は時刻なし（null）になる', () => {
+      expect(resolveRecordedTime('2026-12-18', now)).toBeNull();
+    });
+
+    it('未来日付も時刻なし（null）になる', () => {
+      expect(resolveRecordedTime('2026-12-20', now)).toBeNull();
+    });
+  });
+
+  describe('formatRecordedTime / normalizeRecordedTimeInput', () => {
+    it('表示は HH:mm、時刻なしは - になる', () => {
+      expect(formatRecordedTime('20:56:23')).toBe('20:56');
+      expect(formatRecordedTime(null)).toBe('-');
+    });
+
+    it('履歴編集の時刻入力は HH:mm:ss に整え、空欄は null になる', () => {
+      expect(normalizeRecordedTimeInput('20:56')).toBe('20:56:00');
+      expect(normalizeRecordedTimeInput('')).toBeNull();
     });
   });
 });

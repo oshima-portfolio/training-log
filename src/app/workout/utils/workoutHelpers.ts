@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { resolveRecordedTime } from '@/utils/date'
 
 /**
  * ワークアウトフォームのバリデーション
@@ -69,7 +70,10 @@ export const submitWorkoutData = async (
             reps: Number(reps),
             note,
             set_number: status === 'メイン' ? Number(setNumber) : null,
-            exercise_order: Number(exerciseOrder)
+            exercise_order: Number(exerciseOrder),
+            // 記録日が今日のときだけ現在時刻（JST）を残す。過去日付の
+            // 後入れ登録は時刻なし（null）で、レストの読み取りを誤らせない
+            recorded_time: resolveRecordedTime(today)
         }
     ])
 

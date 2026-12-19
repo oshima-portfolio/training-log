@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { supabase } from '@/lib/supabase'
 import { validateWorkoutForm, submitWorkoutData } from './workoutHelpers'
 
@@ -44,6 +44,10 @@ describe('submitWorkoutData（記録のDB登録）', () => {
     vi.clearAllMocks()
   })
 
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('メインセットは数値に変換して sets へ insert し、成功を返すこと', async () => {
     const insert = vi.fn().mockResolvedValue({ error: null })
     vi.mocked(supabase.from).mockReturnValue({ insert } as never)
@@ -70,6 +74,8 @@ describe('submitWorkoutData（記録のDB登録）', () => {
         note: 'メモ',
         set_number: 2,
         exercise_order: 1,
+        // 記録日が今日でない（後入れ）ため時刻なし
+        recorded_time: null,
       },
     ])
     expect(result).toEqual({ success: true })
@@ -111,5 +117,25 @@ describe('submitWorkoutData（記録のDB登録）', () => {
     )
 
     expect(result).toEqual({ success: false, error: 'insert failed' })
+  })
+  it('記録日が今日なら現在時刻（JST）が recorded_time に入ること', async () => {
+    // 2026-12-19T11:56:23Z = 2026-12-19 20:56:23 JST
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-19T11:56:23Z'))
+    const insert = vi.fn().mockResolvedValue({ error: null })
+    vi.mocked(supabase.from).mockReturnValue({ insert } as never)
+
+    await submitWorkoutData(
+      '2026-12-19',
+      'ダンベルプレス',
+      'メイン',
+      '17.5',
+      '10',
+      '',
+      '1',
+      '1'
+    )
+
+    expect(insert.mock.calls[0][0][0].recorded_time).toBe('20:56:23')
   })
 })

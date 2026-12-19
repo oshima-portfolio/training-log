@@ -60,6 +60,8 @@ export type WorkoutSet = {
   /** 種目順序（その日の何番目の種目か） */
   /** DB上はnull許容（実データは全件入っている） */
   exercise_order: number | null
+  /** 記録時刻（HH:mm:ss、JST）。過去日付の後入れ・旧記録はnull */
+  recorded_time: string | null
 }
 
 /**

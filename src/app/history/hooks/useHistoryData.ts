@@ -3,7 +3,7 @@ import { supabase } from '@/lib/supabase'
 import { fetchAllSets, fetchAllRows } from '@/lib/fetchAllSets'
 import { fetchExercises, fetchStatuses } from '@/lib/queries'
 import type { WorkoutSet, Exercise } from '@/types/types'
-import { toJSTString } from '@/utils/date'
+import { toJSTString, normalizeRecordedTimeInput } from '@/utils/date'
 import { useToast } from '@/components/Toast'
 import { useGuestGuard } from '@/components/AuthGuard'
 
@@ -200,7 +200,9 @@ export const useHistoryData = () => {
             set_number: set.set_number,
             status: set.status,
             note: set.note || '',
-            exercise_order: set.exercise_order
+            exercise_order: set.exercise_order,
+            // 時刻入力欄（HH:mm）に合わせて分までを写す。時刻なしはnull
+            recorded_time: set.recorded_time ? set.recorded_time.slice(0, 5) : null
         })
         setIsEditModalOpen(true)
     }
@@ -213,7 +215,11 @@ export const useHistoryData = () => {
         if (!editingSet) return
 
         try {
-            await updateSet(editingSet.id, editForm)
+            // 時刻は空欄なら時刻なし（null）、入力があれば HH:mm:ss に整える
+            await updateSet(editingSet.id, {
+                ...editForm,
+                recorded_time: normalizeRecordedTimeInput(editForm.recorded_time ?? ''),
+            })
             setIsEditModalOpen(false)
             setEditingSet(null)
         } catch {

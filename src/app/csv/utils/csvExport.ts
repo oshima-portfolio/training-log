@@ -32,6 +32,7 @@ export const generateTrainingCSV = (
     // CSVヘッダー
     const header = [
         'date',
+        'recorded_time',
         'body_weight',
         'exercise',
         'set_number',
@@ -49,6 +50,7 @@ export const generateTrainingCSV = (
 
         return [
             dateKey,
+            set.recorded_time ? set.recorded_time.slice(0, 5) : '',
             bodyWeight,
             set.exercise,
             set.set_number ?? '',

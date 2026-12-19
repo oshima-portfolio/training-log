@@ -17,6 +17,38 @@ export function toJSTString(date: Date | string | number): string {
 }
 
 /**
+ * 記録時刻（HH:mm:ss、JST）を決めます。
+ *
+ * 記録日が今日（JST）のときだけ現在時刻を返し、過去日付で
+ * 登録した記録（登録忘れの後入れ等）は時刻なし（null）にします。
+ * セット間のレストを後から読めるようにするための時刻で、
+ * 後入れ記録に登録操作の時刻が入って実態とずれるのを防ぎます。
+ */
+export function resolveRecordedTime(
+  recordDate: string,
+  now: Date = new Date()
+): string | null {
+  if (recordDate !== formatInTimeZone(now, JST_TIMEZONE, 'yyyy-MM-dd')) {
+    return null;
+  }
+  return formatInTimeZone(now, JST_TIMEZONE, 'HH:mm:ss');
+}
+
+/**
+ * 記録時刻の表示用文字列（HH:mm）を返します。時刻なしは '-'。
+ */
+export function formatRecordedTime(recordedTime: string | null): string {
+  return recordedTime ? recordedTime.slice(0, 5) : '-';
+}
+
+/**
+ * 履歴編集の時刻入力（HH:mm）を保存値に整えます。空欄は時刻なし（null）。
+ */
+export function normalizeRecordedTimeInput(value: string): string | null {
+  return value ? `${value.slice(0, 5)}:00` : null;
+}
+
+/**
  * 日付文字列（YYYY-MM-DD）に日数を加算します。
  * UTC基準で演算するため、端末のタイムゾーンに影響されません。
  */
