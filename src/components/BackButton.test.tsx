@@ -4,25 +4,25 @@ import '@testing-library/jest-dom'
 import { BackButton } from './BackButton'
 
 /**
- * 共通戻るボタン（候補11）の回帰テスト。
- * 文言「← 戻る」と戻り先（トップ固定）を全画面共通の仕様として固定する。
+ * 共通戻るボタン（候補11／UI刷新第2弾 案A）の回帰テスト。
+ * シェブロンの丸ボタン（40px）と戻り先（トップ固定）、
+ * aria-label「戻る」を全画面共通の仕様として固定する。
  */
 describe('BackButton', () => {
-  it('「← 戻る」を表示し、トップへリンクする', () => {
+  it('aria-label「戻る」でトップへリンクする', () => {
     render(<BackButton />)
-    expect(screen.getByRole('link', { name: '← 戻る' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: '戻る' })).toHaveAttribute('href', '/')
   })
 
-  it('タイトルが長い画面でも折り返さず1行に固定する', () => {
+  it('40pxの丸ボタンで、文字はシェブロンだけ', () => {
     render(<BackButton />)
-    expect(screen.getByRole('link', { name: '← 戻る' })).toHaveClass(
-      'shrink-0',
-      'whitespace-nowrap',
-    )
+    const link = screen.getByRole('link', { name: '戻る' })
+    expect(link).toHaveClass('h-10', 'w-10', 'rounded-full', 'shrink-0')
+    expect(link.textContent).toBe('‹')
   })
 
   it('配置用の className を追加できる', () => {
     render(<BackButton className="mt-2" />)
-    expect(screen.getByRole('link', { name: '← 戻る' })).toHaveClass('mt-2')
+    expect(screen.getByRole('link', { name: '戻る' })).toHaveClass('mt-2')
   })
 })
