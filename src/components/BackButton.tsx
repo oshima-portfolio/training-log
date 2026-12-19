@@ -13,12 +13,14 @@ import Link from 'next/link'
  * どの画面からでも「戻る＝トップ」という予測可能な挙動にするため。
  * 下部ナビのある画面（記録・グラフ・履歴）には置かない
  * （ホームへ1タップで戻れるため重複する）。
+ * shrink-0／whitespace-nowrap は、タイトルが長い画面（短時間用）で
+ * flex に押し縮められて「←戻／る」と折り返すのを防ぐため。
  */
 export function BackButton({ className = '' }: { className?: string }) {
   return (
     <Link
       href="/"
-      className={`inline-flex items-center bg-night-raised border border-night-border text-foreground px-4 py-2 rounded-full hover:border-accent transition font-medium ${className}`}
+      className={`inline-flex shrink-0 items-center whitespace-nowrap bg-night-raised border border-night-border text-foreground px-4 py-2 rounded-full hover:border-accent transition font-medium ${className}`}
     >
       ← 戻る
     </Link>
