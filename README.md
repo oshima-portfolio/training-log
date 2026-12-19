@@ -18,16 +18,16 @@
 | 体重記録 | 体重の入力と、前週比・先月比・月別平均の確認。過去日の付け忘れも後から入力可能 |
 | グラフ表示 | 総負荷量・最大重量・推定1RM・セット数の推移を可視化 |
 | 履歴表示 | 過去の全記録の一覧、フィルタリング、編集・削除 |
-| AIコーチング | 直近のトレーニング記録をコンテキストに、AIトレーナーへ相談できるチャット |
 | CSV出力 | 記録データをCSV形式でエクスポート |
 | マスタ管理 | トレーニング種目・ステータスの追加・編集・削除 |
+
+※ 以前あったAIコーチング（チャット）と実験用ページは、2026-12-20に削除しました。記録の相談・分析は外部のAIアシスタント（Muse）側で行うため、アプリ内には置きません。
 
 ## 技術構成
 
 - **フロントエンド**: Next.js 15（App Router）/ React 19 / TypeScript 5 / Tailwind CSS 4
 - **グラフ**: Chart.js（react-chartjs-2）
 - **バックエンド / DB**: Supabase（PostgreSQL、Auth、Row Level Security）
-- **AI**: Groq API（Vercel AI SDK 経由）
 - **ホスティング**: Vercel
 - **テスト**: Vitest / Testing Library
 
@@ -41,7 +41,6 @@ Supabase Auth によるログインを必須とし、全テーブルに Row Leve
 - 本人アカウント: 自分のデータに対して全操作（作成・更新・削除）が可能
 - ゲストアカウント: 全画面・記録・重量表示を確認できるが、作成・更新・削除（CUD）は実行できない
 - CUDの遮断は、RLSポリシー（DB側）とフロントエンドのガード（実行時にトーストで通知）の**二重防御**
-- AIコーチングはログイン必須で、ゲストは利用不可（記録の漏洩とAPI枠の消費を防止）
 - 新規サインアップは無効化し、アカウントは管理側でのみ作成
 - 全テーブルに `user_id` を持たせており、将来ユーザーを増やす場合もそのまま拡張できる設計
 
@@ -92,9 +91,6 @@ npm install
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 
-# Groq API接続情報（AIコーチング用）
-GROQ_API_KEY=your_groq_api_key
-
 # 閲覧用ゲスト（任意。設定するとログイン画面に「ゲストで見る」ボタンが表示されます）
 NEXT_PUBLIC_GUEST_EMAIL=guest@example.com
 NEXT_PUBLIC_GUEST_PASSWORD=your_guest_password
@@ -118,12 +114,9 @@ npm test
 
 ```text
 src/
-├── app/                  # App Routerによるページ定義とAPIルート
-│   ├── api/chat/         # AIチャット用API（認証必須）
+├── app/                  # App Routerによるページ定義
 │   ├── chart/            # グラフ表示・データ分析
-│   ├── chat/             # AIコーチング
 │   ├── csv/              # CSVエクスポート
-│   ├── develop/          # 技術実験用ページ
 │   ├── dropset/          # 短時間用筋トレ記録
 │   ├── history/          # 履歴表示・編集
 │   ├── login/            # ログイン画面

@@ -15,7 +15,6 @@
 - チャート: Chart.js 4 / react-chartjs-2 5
 - 日付処理: date-fns / date-fns-tz（「今日」はJST基準、`src/utils/date.ts` の `getTodayJST`）
 - CSV: PapaParse、file-saver
-- AI: Vercel AI SDK（`ai`、`@ai-sdk/react`、`@ai-sdk/groq`）。モデルは Groq `llama-3.3-70b-versatile`（`src/app/api/chat/route.ts`）。`@ai-sdk/google` は依存にあるがコードでは未使用
 - バックエンド/DB: Supabase（PostgreSQL）。ブラウザから `@supabase/supabase-js` で直接アクセスする。クライアントは `src/lib/supabase.ts` で `NEXT_PUBLIC_SUPABASE_URL` と `NEXT_PUBLIC_SUPABASE_ANON_KEY`（anon key）を使って生成する
 - ホスティング: Vercel（GitHubのmainへのpushで自動デプロイ）
 - テスト: Vitest + Testing Library（`npm test`）
@@ -24,7 +23,7 @@
 
 ## 3. ディレクトリ構成（`src/`）
 
-- `app/`: ページルーティング（下記画面一覧）と `api/chat/route.ts`（AIチャット用Route Handler）
+- `app/`: ページルーティング（下記画面一覧）
 - `components/`: 再利用可能なReactコンポーネント（チャート等）
 - `lib/`: Supabaseクライアント
 - `types/`: 共通型定義（`types.ts`）
@@ -42,14 +41,12 @@
 | 体重記録 | `/weight` | 体重の入力・保存（同日分があれば更新）。履歴に前週比・先月比、月別平均を表示 |
 | グラフ表示 | `/chart` | 種目ごとの総負荷量・最大重量・推定1RM（Epley式）・セット数を、日/週/月単位・期間フィルター付きで表示。非表示種目も選択可能 |
 | 履歴表示 | `/history` | 過去記録の一覧・絞り込み・編集。非表示種目も選択可能 |
-| AIコーチング | `/chat` | 直近30件のセット記録を文脈としてGroqのモデルに渡し、アドバイスをストリーミング表示する（`/api/chat`） |
 | CSV出力 | `/csv` | セット記録と体重データのCSVエクスポート |
 | マスタ管理 | `/master` | 種目・ステータスの追加・編集。種目の削除は物理削除を廃止し、非表示/再表示（`is_active` の切替）に変更済み。「非表示種目も表示」トグルあり |
-| 実験用ページ | `/develop` | 技術実験用（バイブレーション＋音声再生のテスト、メインセットの一覧表示） |
 
 ## 5. データの流れ
 
-- 画面はすべてクライアントコンポーネントで、ブラウザからSupabaseへ直接クエリする。サーバー側の処理はAIチャットのRoute Handlerのみ。
+- 画面はすべてクライアントコンポーネントで、ブラウザからSupabaseへ直接クエリする。サーバー側の処理は無い（AIコーチングと実験用ページは2026-12-20に削除）。
 - 記録の中心は `sets` テーブルで、1行が1セット。種目・ステータスはIDではなく名前（text）で保持する。
 - 種目マスタ（`exercises`）の取得は5箇所（トップ、workout、history、chart、master）。このうちトップとworkoutは `is_active = true` で絞り込み、history・chart・masterは全件取得する。
 
@@ -73,7 +70,6 @@
 ## 7. 既知の注意点
 
 - `sets` の全件取得は `src/lib/fetchAllSets.ts` でページング取得（1000件ずつ `range()`）しており、Supabase/PostgRESTのデフォルト上限1000行を超えても古い記録が欠落しない（2026-12-11に解消。同日時点で `sets` は2,359件）。
-- `/api/chat` は認証が無く、URLを知られれば第三者がGroq APIキーを消費しうる。
 - 型定義 `src/types/types.ts` の `WorkoutSet.exercise_order` のコメントは「その日の何番目の種目か」となっており、実態（セット通し番号）とずれている。
 
 ## 8. 関連ドキュメント

@@ -9,8 +9,6 @@ import type { NextConfig } from "next";
  * 確認してから Content-Security-Policy へ切り替える。
  * 何をしているか: 自オリジン中心に許可し、接続先は
  * Supabase（https / wss）だけを追加で許可する。
- * AIチャットは自オリジンの /api/chat 経由で、Groq への
- * 接続はサーバー側のためブラウザ側の許可は要らない。
  * フォントは next/font が自オリジン配信するため 'self' で足りる。
  */
 const contentSecurityPolicyReportOnly = [
@@ -21,7 +19,7 @@ const contentSecurityPolicyReportOnly = [
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
   "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
-  // インターバルタイマーの音声（/sound/ 配下）用
+  // 音声・動画等のメディアは自オリジンのみ許可する
   "media-src 'self'",
   // Service Worker（PWA）用
   "worker-src 'self'",

@@ -15,9 +15,7 @@
    - [設定ページ (Settings)](#設定ページ-settings)
    - [データエクスポートページ (Export)](#データエクスポートページ-export)
    - [データインポートページ (Import)](#データインポートページ-import)
-   - [チャットページ (Chat)](#チャットページ-chat)
    - [CSV 出力ページ (CSV Export)](#csv-出力ページ-csv-export)
-   - [実験ページ (Develop)](#実験ページ-develop)
    - [ドロップセットページ (Dropset)](#ドロップセットページ-dropset)
    - [履歴ページ (History)](#履歴ページ-history)
    - [マスタ管理ページ (Master)](#マスタ管理ページ-master)
@@ -36,9 +34,7 @@
 | **設定ページ (Settings)** | `/settings` | Supabase 接続情報、テーマ切替、データ削除 | ユーザー設定はローカルストレージに永続化 |
 | **データエクスポートページ (Export)** | `/export` | CSV/JSON エクスポート、バックアップ取得 | エクスポートはサーバーサイド API で生成 |
 | **データインポートページ (Import)** | `/import` | CSV/JSON インポート、過去データ復元 | バリデーションは `src/app/api/import/` に実装 |
-| **チャットページ (Chat)** | `/chat` | AI コーチングチャットインターフェイス |
 | **CSV 出力ページ (CSV Export)** | `/csv` | CSV/JSON エクスポート、バックアップ取得 |
-| **実験ページ (Develop)** | `/develop` | 開発中の実験機能やプロトタイプ |
 | **ドロップセットページ (Dropset)** | `/dropset` | 短時間筋トレ記録、ドロップセットロジック実装 |
 | **履歴ページ (History)** | `/history` | 過去のトレーニング記録一覧 |
 | **マスタ管理ページ (Master)** | `/master` | 種目やカテゴリのマスタ管理 |
@@ -54,9 +50,7 @@ flowchart TD
     Home -->|「設定」| Settings[設定]
     Settings -->|「エクスポート」| Export[データエクスポート]
     Settings -->|「インポート」| Import[データインポート]
-    Home -->|「チャット」| Chat[チャット]
     Home -->|「CSV 出力」| CSV[CSV Export]
-    Home -->|「実験」| Develop[実験]
     Home -->|「ドロップセット」| Dropset[ドロップセット]
     Home -->|「履歴」| History[履歴]
     Home -->|「マスタ管理」| Master[マスタ管理]
@@ -65,7 +59,6 @@ flowchart TD
     Weight -->|「保存」| Home
     Chart -->|「期間変更」| Chart
     Export -->|「ダウンロード」| Home
-    Develop -->|「戻る」| Home
     History -->|「戻る」| Home
     Master -->|「戻る」| Home
 ```
@@ -86,7 +79,6 @@ flowchart TD
   - ボタン `体重を記録` → `/weight`
   - ボタン `グラフを見る` → `/chart`
   - ボタン `設定` → `/settings`
-  - ボタン `チャット` → `/chat`
   - ボタン `CSV 出力` → `/csv`
 - **UI**: ダークモード対応、カードレイアウトで情報を区切る。マテリアルデザイン風シャドウとグラデーションでプレミアム感を演出。
 
@@ -163,11 +155,6 @@ flowchart TD
 
 ---
 
-### チャットページ (Chat)
-- **URL**: `/chat`
-- **コンポーネント**: `src/app/chat/page.tsx`
-- **機能**: AI コーチングチャットインターフェイス。ユーザーの質問に対し、トレーニングアドバイスやデータ分析結果を提供。
-
 ---
 
 ### CSV 出力ページ (CSV Export)
@@ -176,11 +163,6 @@ flowchart TD
 - **機能**: CSV/JSON エクスポート、トレーニングデータのバックアップ取得。ファイルは `training-log_YYYYMMDD.zip` としてダウンロード。
 
 ---
-
-### 実験ページ (Develop)
-- **URL**: `/develop`
-- **コンポーネント**: `src/app/develop/page.tsx`
-- **目的**: 開発中の実験的機能や UI プロトタイプを置く領域。
 
 ---
 

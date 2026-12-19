@@ -31,6 +31,7 @@ type MockQuery = {
   eq: () => MockQuery
   in: () => MockQuery
   range: () => MockQuery
+  limit: () => MockQuery
   then: (onfulfilled: (result: MockQueryResult) => unknown) => unknown
 }
 
@@ -52,6 +53,8 @@ describe('トップページ（Home）の結合テスト', () => {
         in: vi.fn().mockImplementation(() => mockQuery),
         // fetchAllSets（ページング取得）が最後に呼ぶ range() のモック
         range: vi.fn().mockImplementation(() => mockQuery),
+        // 候補5で部位ごとの最新1件取得が呼ぶ limit() のモック
+        limit: vi.fn().mockImplementation(() => mockQuery),
         // 最終的にデータを返す部分
         then: (onfulfilled) => {
           if (table === 'exercises') {
@@ -117,6 +120,8 @@ describe('トップページ（Home）の結合テスト', () => {
         in: vi.fn().mockImplementation(() => mockQuery),
         // fetchAllSets（ページング取得）が最後に呼ぶ range() のモック
         range: vi.fn().mockImplementation(() => mockQuery),
+        // 候補5で部位ごとの最新1件取得が呼ぶ limit() のモック
+        limit: vi.fn().mockImplementation(() => mockQuery),
         then: (onfulfilled) => {
           return onfulfilled({
             data: [],
@@ -161,9 +166,9 @@ describe('トップページ（Home）の結合テスト', () => {
       expect(historyLink).toBeInTheDocument()
       expect(historyLink.closest('a')).toHaveAttribute('href', '/history')
 
-      const chatLink = screen.getByText('🤖 AIコーチング')
-      expect(chatLink).toBeInTheDocument()
-      expect(chatLink.closest('a')).toHaveAttribute('href', '/chat')
+      // AIコーチング・実験用ページは2026-12-20に削除済み（導線が無いこと）
+      expect(screen.queryByText('🤖 AIコーチング')).not.toBeInTheDocument()
+      expect(screen.queryByText('🧪 実験用ページ')).not.toBeInTheDocument()
 
       const csvLink = screen.getByText('🗂️ CSV出力')
       expect(csvLink).toBeInTheDocument()
@@ -173,9 +178,6 @@ describe('トップページ（Home）の結合テスト', () => {
       expect(masterLink).toBeInTheDocument()
       expect(masterLink.closest('a')).toHaveAttribute('href', '/master')
 
-      const developLink = screen.getByText('🧪 実験用ページ')
-      expect(developLink).toBeInTheDocument()
-      expect(developLink.closest('a')).toHaveAttribute('href', '/develop')
     })
   })
 })

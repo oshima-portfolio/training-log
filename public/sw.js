@@ -5,7 +5,7 @@
  *   JS/CSS/フォントと、アイコン類）。
  * - ページ遷移（HTML）はキャッシュせず常にネットワークへ。古いHTMLや
  *   認証状態に依存する画面をキャッシュから返さないため。
- * - /api/（AIチャット等）と、Supabase API などの別オリジン通信、
+ * - /api/ と、Supabase API などの別オリジン通信、
  *   GET以外、Authorizationヘッダ付きリクエストは一切触らない。
  *   認証レスポンスや記録データをキャッシュに残さないため。
  * - オフライン時は静的アセットだけキャッシュから返り、画面自体は
@@ -67,7 +67,7 @@ self.addEventListener("fetch", (event) => {
   // ページ遷移は常にネットワーク（認証・ゲスト表示を古いHTMLで壊さない）
   if (request.mode === "navigate") return;
 
-  // APIは触らない（AIチャット等の認証付きレスポンスを残さない）
+  // APIは触らない（認証付きレスポンスを残さない）
   if (url.pathname.startsWith("/api/")) return;
 
   // 認証ヘッダ付きリクエストは触らない

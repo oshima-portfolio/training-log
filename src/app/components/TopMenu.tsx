@@ -23,10 +23,8 @@ const PRIMARY_ITEMS: MenuItem[] = [
 // その他メニュー（「その他」を開くと表示）
 const OTHER_ITEMS: MenuItem[] = [
   { href: '/history', label: '📝 履歴表示' },
-  { href: '/chat', label: '🤖 AIコーチング' },
   { href: '/csv', label: '🗂️ CSV出力' },
   { href: '/master', label: '🛠️ マスタ管理' },
-  { href: '/develop', label: '🧪 実験用ページ' },
 ]
 
 function MenuLink({ item }: { item: MenuItem }) {
