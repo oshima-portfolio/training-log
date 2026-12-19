@@ -11,14 +11,14 @@ import {
   type ScriptableContext,
 } from 'chart.js'
 import type { WeightSummary } from '../hooks/graphSummary'
-import { WEIGHT_GOAL_KG, weightGoalProgressPercent } from '@/app/components/WeightGoalProgress'
+import { WEIGHT_GOAL_KG } from '@/app/components/WeightGoalProgress'
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip)
 
 /**
  * 体重カード（グラフ画面 第1段階）
  *
- * 何をしているか: 最新体重・目標60kgまでの残り・進捗バーと、
+ * 何をしているか: 最新体重・目標60kgまでの残りと、
  * 週平均の推移線（目標の破線付き）を事実だけ表示する。
  * 日々の上下ではなく週平均で推移を見る。
  */
@@ -38,7 +38,6 @@ const createFillGradient = (context: ScriptableContext<'line'>) => {
 
 export default function WeightCard({ summary }: Props) {
   const { latest, latestDate, remainingToGoal, weeklyAverages } = summary
-  const percent = latest !== null ? weightGoalProgressPercent(latest) : 0
 
   const values = weeklyAverages.map(p => p.average)
   const yMin = values.length > 0 ? Math.floor(Math.min(...values) - 1) : 55
@@ -139,16 +138,6 @@ export default function WeightCard({ summary }: Props) {
               目標 {WEIGHT_GOAL_KG}kg
               {remainingToGoal !== null && remainingToGoal > 0 && ` まであと ${remainingToGoal.toFixed(1)}kg`}
             </p>
-          </div>
-          <div
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={percent}
-            aria-label={`目標まで${percent}%`}
-            className="mt-3 h-3 overflow-hidden rounded-full bg-night-raised"
-          >
-            <div className="h-full rounded-full bg-accent" style={{ width: `${percent}%` }} />
           </div>
           {weeklyAverages.length > 0 && (
             <div className="mt-4 w-full" style={{ height: '200px' }}>
