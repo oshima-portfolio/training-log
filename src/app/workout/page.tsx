@@ -7,6 +7,7 @@ import { validateWorkoutForm, submitWorkoutData } from './utils/workoutHelpers'
 import { useToast } from '@/components/Toast'
 import { GuestNotice, useGuestGuard, useIsGuest } from '@/components/AuthGuard'
 import { PageSkeleton } from '@/components/Skeleton'
+import { BackButton } from '@/components/BackButton'
 
 /**
  * ワークアウト記録ページ（UI刷新 案A 第3段階）
@@ -117,6 +118,7 @@ export default function WorkoutForm() {
 
   return (
     <main className="mx-auto max-w-md space-y-5 p-4 pb-44">
+      <BackButton />
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-extrabold text-foreground">💪 筋トレ記録</h1>
         <div className="flex items-center gap-2">

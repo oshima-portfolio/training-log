@@ -117,6 +117,7 @@ export default function WeightForm() {
 
   return (
     <main className="max-w-md mx-auto p-6 space-y-6 bg-white rounded shadow">
+      <BackButton />
       <h1 className="text-xl font-bold">⚖️ 体重記録</h1>
       {isGuest && <GuestNotice />}
       <div className="space-y-6">
@@ -165,8 +166,6 @@ export default function WeightForm() {
         </button>
       </div>
       </div>
-
-      <BackButton />
 
       {/* 月別平均体重 */}
       <section className="space-y-2">

@@ -49,10 +49,8 @@ export default function MasterPage() {
 
   return (
     <main className="max-w-4xl mx-auto p-6 space-y-8 bg-white min-h-screen">
-      <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold text-gray-800">🛠️ マスタ管理</h1>
-        <BackButton />
-      </div>
+      <BackButton />
+      <h1 className="text-3xl font-bold text-gray-800">🛠️ マスタ管理</h1>
 
       {isGuest && <GuestNotice />}
 

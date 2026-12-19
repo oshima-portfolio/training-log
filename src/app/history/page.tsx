@@ -4,6 +4,7 @@ import HistoryFilter from './components/HistoryFilter'
 import HistoryTable from './components/HistoryTable'
 import HistoryEditModal from './components/HistoryEditModal'
 import { GuestNotice, useIsGuest } from '@/components/AuthGuard'
+import { BackButton } from '@/components/BackButton'
 
 /**
  * トレーニング履歴表示ページ。
@@ -48,6 +49,7 @@ export default function HistoryPage() {
 
   return (
     <main className="max-w-5xl mx-auto p-6 space-y-6 bg-white">
+      <BackButton />
       <h1 className="text-2xl font-bold text-gray-800">📝 履歴表示</h1>
       {isGuest && <GuestNotice />}
 

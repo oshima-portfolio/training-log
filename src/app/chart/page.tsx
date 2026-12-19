@@ -6,6 +6,7 @@ import WeightCard from './components/WeightCard'
 import ExerciseCards from './components/ExerciseCards'
 import DetailedAnalysis from './components/DetailedAnalysis'
 import { PageSkeleton } from '@/components/Skeleton'
+import { BackButton } from '@/components/BackButton'
 
 /**
  * グラフ画面（2026-12-19 目的から設計し直した修正版）
@@ -22,6 +23,7 @@ export default function ChartPage() {
 
   return (
     <main className="min-h-screen bg-night text-foreground p-4 md:p-6 space-y-4 md:space-y-6">
+      <BackButton />
       <h1 className="text-2xl md:text-3xl font-bold">📈 グラフ</h1>
 
       {summary.error ? (

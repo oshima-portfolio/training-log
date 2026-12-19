@@ -23,6 +23,7 @@ export default function CsvPage() {
 
   return (
     <main className="max-w-5xl mx-auto p-6 space-y-6 bg-white">
+      <BackButton />
       <h1 className="text-2xl font-bold text-gray-800">🗂️ CSV出力</h1>
 
       <div className="flex flex-col items-start space-y-2 mt-2">
@@ -38,7 +39,6 @@ export default function CsvPage() {
           <p className="text-sm text-red-400">データの取得に失敗したため、ダウンロードできません。再読み込みしてください。</p>
         )}
 
-        <BackButton className="mt-2 self-start" />
       </div>
     </main>
   )
