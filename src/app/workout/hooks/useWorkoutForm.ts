@@ -24,6 +24,8 @@ export const useWorkoutForm = () => {
     // const [箱, 変更箱] = 箱と変更箱を紐づける関数<入れる配列名[]>(空の配列からスタート)
     const [exercises, setExercises] = useState<Exercise[]>([])
     const [statuses, setStatuses] = useState<Status[]>([])
+    // マスタ初回取得中かどうか（読み込み表示用。候補6）
+    const [isLoading, setIsLoading] = useState(true)
 
     // 記録日（デフォルトは今日。付け忘れの後入れ用に変更可能）
     const [recordDate, setRecordDate] = useState(today)
@@ -77,6 +79,7 @@ export const useWorkoutForm = () => {
             //各ステートに対して、データがあれば入れる、無ければ空を入れる
             setExercises(ex ?? [])
             setStatuses(st ?? [])
+            setIsLoading(false)
         }
         fetchMasters()
     }, [showToast])
@@ -237,6 +240,7 @@ export const useWorkoutForm = () => {
         recordDate,
         setRecordDate,
         // マスタデータ
+        isLoading,
         exercises,
         statuses,
         // フォーム入力値

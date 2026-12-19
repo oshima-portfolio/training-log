@@ -29,6 +29,8 @@ export const useWeightData = (today: string) => {
     const [monthlyAverages, setMonthlyAverages] = useState<MonthlyAverage[]>([])
     // 前回の体重（今日以外で最新のもの）
     const [lastWeight, setLastWeight] = useState<number | null>(null)
+    // 初回取得中かどうか（読み込み表示用。候補6）
+    const [isLoading, setIsLoading] = useState(true)
 
     /**
      * 体重データを取得して各種計算を実行
@@ -47,10 +49,14 @@ export const useWeightData = (today: string) => {
         if (error) {
             console.error('取得失敗:', error.message)
             showToast('体重データの取得に失敗しました', 'error')
+            setIsLoading(false)
             return
         }
 
-        if (!data) return
+        if (!data) {
+            setIsLoading(false)
+            return
+        }
 
         // 前週比・先月比を計算して付与
         // 表示するのは直近1ヶ月分だけなので、計算対象も直近4ヶ月分に絞る
@@ -69,6 +75,7 @@ export const useWeightData = (today: string) => {
         // 月別平均を計算
         const averages = calculateMonthlyAverages(data)
         setMonthlyAverages(averages)
+        setIsLoading(false)
     }, [today, showToast])
 
     useEffect(() => {
@@ -79,6 +86,7 @@ export const useWeightData = (today: string) => {
         history,
         monthlyAverages,
         lastWeight,
+        isLoading,
         // 保存後に全画面リロードせず画面へ反映するための再取得
         refetch: fetchWeights
     }

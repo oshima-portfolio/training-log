@@ -9,6 +9,7 @@ import { getTodayJST } from '@/utils/date'
 import { BODY_WEIGHT_OPTIONS } from '@/utils/options'
 import { useToast } from '@/components/Toast'
 import { GuestNotice, useGuestGuard, useIsGuest } from '@/components/AuthGuard'
+import { PageSkeleton } from '@/components/Skeleton'
 
 /**
  * 体重記録ページ
@@ -35,7 +36,9 @@ export default function WeightForm() {
   const [weight, setWeight] = useState('')
 
   // 体重データ（履歴、月次平均、前回体重）
-  const { history, monthlyAverages, lastWeight, refetch } = useWeightData(today)
+  const { history, monthlyAverages, lastWeight, isLoading, refetch } = useWeightData(today)
+  // 送信中フラグ（二重登録防止。候補6）
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   // 入力欄に表示する体重（未入力なら前回体重を初期表示）
   const displayWeight = weight || (lastWeight?.toFixed(1) ?? '')
@@ -45,6 +48,7 @@ export default function WeightForm() {
    * 既に今日の記録がある場合は更新、ない場合は新規登録します
    */
   const handleSubmit = async () => {
+    if (isSubmitting) return
     // ゲストは閲覧専用（入力・表示は本人と同じで、送信だけ止める）
     if (blockGuest()) return
     // 日付が未入力・未来日の場合は強制終了（max属性でも制限しているが念のため）
@@ -66,6 +70,8 @@ export default function WeightForm() {
       return
     }
 
+    setIsSubmitting(true)
+    try {
     // 記録日の記録が既に存在するかチェック
     const { data: existing } = await supabase
       .from('weights')
@@ -102,7 +108,12 @@ export default function WeightForm() {
       // 全画面リロードせず、データだけ再取得して画面に反映
       await refetch()
     }
+    } finally {
+      setIsSubmitting(false)
+    }
   }
+
+  if (isLoading) return <PageSkeleton />
 
   return (
     <main className="max-w-md mx-auto p-6 space-y-6 bg-white rounded shadow">
@@ -147,9 +158,10 @@ export default function WeightForm() {
 
         <button
           onClick={handleSubmit}
-          className="bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition"
+          disabled={isSubmitting}
+          className="bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition disabled:opacity-50"
         >
-          記録する
+          {isSubmitting ? '記録中…' : '記録する'}
         </button>
       </div>
       </div>

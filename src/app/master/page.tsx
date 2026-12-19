@@ -6,6 +6,7 @@ import { ExerciseSection } from './components/ExerciseSection'
 import { StatusSection } from './components/StatusSection'
 import { ExerciseModal } from './components/ExerciseModal'
 import { StatusModal } from './components/StatusModal'
+import { PageSkeleton } from '@/components/Skeleton'
 
 /**
  * マスタ管理ページ（種目・ステータスの一覧と追加・編集・削除）。
@@ -19,6 +20,7 @@ import { StatusModal } from './components/StatusModal'
 export default function MasterPage() {
   const isGuest = useIsGuest()
   const {
+    isLoading,
     exercises,
     statuses,
     showInactiveExercises,
@@ -42,6 +44,8 @@ export default function MasterPage() {
     handleStatusSubmit,
     handleDeleteStatus,
   } = useMasterData()
+
+  if (isLoading) return <PageSkeleton />
 
   return (
     <main className="max-w-4xl mx-auto p-6 space-y-8 bg-white min-h-screen">

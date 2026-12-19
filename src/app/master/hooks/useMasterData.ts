@@ -41,6 +41,8 @@ export function useMasterData() {
   const [exercises, setExercises] = useState<Exercise[]>([])
   const [showInactiveExercises, setShowInactiveExercises] = useState(false)
   const [statuses, setStatuses] = useState<Status[]>([])
+  // 初回取得中かどうか（読み込み表示用。再取得では出さない。候補6）
+  const [isLoading, setIsLoading] = useState(true)
   const { showToast } = useToast()
   const blockGuest = useGuestGuard()
 
@@ -72,6 +74,7 @@ export function useMasterData() {
     if (exError || stError) showToast('マスタデータの取得に失敗しました', 'error')
     setExercises(ex ?? [])
     setStatuses(st ?? [])
+    setIsLoading(false)
   }, [showToast])
 
   useEffect(() => {
@@ -239,6 +242,7 @@ export function useMasterData() {
 
   return {
     // 一覧表示用データと、非表示種目の表示切替
+    isLoading,
     exercises,
     statuses,
     showInactiveExercises,

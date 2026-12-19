@@ -5,6 +5,7 @@ import ActivityCard from './components/ActivityCard'
 import WeightCard from './components/WeightCard'
 import ExerciseCards from './components/ExerciseCards'
 import DetailedAnalysis from './components/DetailedAnalysis'
+import { PageSkeleton } from '@/components/Skeleton'
 
 /**
  * グラフ画面（2026-12-19 目的から設計し直した修正版）
@@ -28,9 +29,7 @@ export default function ChartPage() {
           <p className="text-red-400">{summary.error}</p>
         </div>
       ) : summary.loading || !summary.activity || !summary.weight || !summary.exercises ? (
-        <div className="bg-night-surface border border-night-border rounded-2xl shadow p-6">
-          <p className="text-night-muted">読み込み中…</p>
-        </div>
+        <PageSkeleton />
       ) : (
         <>
           <ActivityCard summary={summary.activity} />

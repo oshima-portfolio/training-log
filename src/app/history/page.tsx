@@ -4,6 +4,7 @@ import HistoryFilter from './components/HistoryFilter'
 import HistoryTable from './components/HistoryTable'
 import HistoryEditModal from './components/HistoryEditModal'
 import { GuestNotice, useIsGuest } from '@/components/AuthGuard'
+import { PageSkeleton } from '@/components/Skeleton'
 
 /**
  * トレーニング履歴表示ページ。
@@ -21,6 +22,7 @@ export default function HistoryPage() {
 
   // 履歴データとフィルター・編集モーダルの状態を取得
   const {
+    isLoading,
     filteredSets,
     weights,
     exercises,
@@ -42,6 +44,8 @@ export default function HistoryPage() {
     openEditModal,
     handleEditSubmit
   } = useHistoryData()
+
+  if (isLoading) return <PageSkeleton />
 
   return (
     <main className="max-w-5xl mx-auto p-6 space-y-6 bg-white">

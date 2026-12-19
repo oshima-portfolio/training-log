@@ -3,6 +3,7 @@ import { useTopPageData } from './hooks/useTopPageData'
 import { TopMenu } from './components/TopMenu'
 import { PartDaysAgoTable } from './components/PartDaysAgoTable'
 import { TodaySetsTable } from './components/TodaySetsTable'
+import { PageSkeleton } from '@/components/Skeleton'
 
 /**
  * トップページ（メニュー、トレーニング頻度、今日の記録）。
@@ -14,7 +15,7 @@ import { TodaySetsTable } from './components/TodaySetsTable'
  * 変えるときは対象のコンポーネントを読むこと。
  */
 export default function Home() {
-  const { partDaysAgo, todaySets } = useTopPageData()
+  const { partDaysAgo, todaySets, isLoading } = useTopPageData()
 
   return (
     <main className="min-h-screen flex flex-col items-center justify-center bg-night p-6 space-y-8">
@@ -22,9 +23,15 @@ export default function Home() {
 
       <TopMenu />
 
-      <PartDaysAgoTable partDaysAgo={partDaysAgo} />
+      {isLoading ? (
+        <PageSkeleton />
+      ) : (
+        <>
+          <PartDaysAgoTable partDaysAgo={partDaysAgo} />
 
-      <TodaySetsTable todaySets={todaySets} />
+          <TodaySetsTable todaySets={todaySets} />
+        </>
+      )}
     </main>
   )
 }

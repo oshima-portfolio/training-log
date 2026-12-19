@@ -16,6 +16,9 @@ export const useCSVData = () => {
     const { showToast } = useToast()
     const [sets, setSets] = useState<WorkoutSet[]>([])
     const [weightsMap, setWeightsMap] = useState<Record<string, number>>({})
+    // 取得完了前にダウンロードして空CSVを出さないための状態（候補6）
+    const [isLoading, setIsLoading] = useState(true)
+    const [hasError, setHasError] = useState(false)
 
     /**
      * トレーニングセットと体重データを取得
@@ -49,6 +52,7 @@ export const useCSVData = () => {
             if (setsError || weightsError) {
                 console.error('データ取得失敗:', setsError?.message ?? weightsError?.message)
                 showToast('データの取得に失敗しました', 'error')
+                setHasError(true)
             }
 
             if (setsError) {
@@ -68,6 +72,7 @@ export const useCSVData = () => {
                 })
                 setWeightsMap(map)
             }
+            setIsLoading(false)
         }
 
         fetchData()
@@ -75,6 +80,8 @@ export const useCSVData = () => {
 
     return {
         sets,
-        weightsMap
+        weightsMap,
+        isLoading,
+        hasError
     }
 }

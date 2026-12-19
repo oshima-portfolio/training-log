@@ -10,7 +10,7 @@ import { generateTrainingCSV, downloadCSV } from './utils/csvExport'
  * 日付、体重、種目、セット数、重量、回数、ステータス、備考、順序を含みます。
  */
 export default function CsvPage() {
-  const { sets, weightsMap } = useCSVData()
+  const { sets, weightsMap, isLoading, hasError } = useCSVData()
 
   /**
    * CSVダウンロードハンドラ
@@ -29,10 +29,14 @@ export default function CsvPage() {
         {/* ダウンロードボタン */}
         <button
           onClick={handleDownload}
-          className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition"
+          disabled={isLoading || hasError}
+          className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition disabled:opacity-50"
         >
-          📥 ダウンロード
+          {isLoading ? '読み込み中…' : '📥 ダウンロード'}
         </button>
+        {hasError && (
+          <p className="text-sm text-red-400">データの取得に失敗したため、ダウンロードできません。再読み込みしてください。</p>
+        )}
 
         <BackButton className="mt-2 self-start" />
       </div>

@@ -6,6 +6,7 @@ import ExerciseHistoryTable from './components/ExerciseHistoryTable'
 import { validateWorkoutForm, submitWorkoutData } from './utils/workoutHelpers'
 import { useToast } from '@/components/Toast'
 import { GuestNotice, useGuestGuard, useIsGuest } from '@/components/AuthGuard'
+import { PageSkeleton } from '@/components/Skeleton'
 
 /**
  * ワークアウト記録ページ（UI刷新 案A 第3段階）
@@ -29,6 +30,7 @@ export default function WorkoutForm() {
 
   const {
     today,
+    isLoading,
     recordDate,
     setRecordDate,
     exercises,
@@ -110,6 +112,8 @@ export default function WorkoutForm() {
   const recordSubLabel = exercise
     ? `${isMain && setNumber ? `セット${setNumber} ・ ` : ''}${exercise}${weight ? ` ${weight}kg` : ''}${reps ? ` × ${reps}回` : ''}`
     : '種目を選んでください'
+
+  if (isLoading) return <PageSkeleton />
 
   return (
     <main className="mx-auto max-w-md space-y-5 p-4 pb-44">

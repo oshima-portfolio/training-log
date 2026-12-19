@@ -43,6 +43,9 @@ export function useTopPageData() {
   const [partDaysAgo, setPartDaysAgo] = useState<PartDaysAgo[]>([])
   // 今日のトレーニング実施内容（種目・重量・回数など）のリストを格納するステート
   const [todaySets, setTodaySets] = useState<TodaySet[]>([])
+  // 初回取得中かどうか（2つの取得が両方終わるまで読み込み表示。候補6）
+  const [partDaysLoaded, setPartDaysLoaded] = useState(false)
+  const [todaySetsLoaded, setTodaySetsLoaded] = useState(false)
 
   // 部位ごとの最終トレーニング日からの経過日数を取得
   useEffect(() => {
@@ -74,7 +77,10 @@ export function useTopPageData() {
       }
 
       // 種目マスタかトレーニング記録のどちらか一方が取得できない場合は強制終了
-      if (!exercisesData || !setsData) return
+      if (!exercisesData || !setsData) {
+        setPartDaysLoaded(true)
+        return
+      }
 
       // 今日の日付文字列（YYYY-MM-DD形式）を取得
       const todayStr = getTodayJST()
@@ -84,6 +90,7 @@ export function useTopPageData() {
 
       // 計算結果をステートに入れて画面を再描画
       setPartDaysAgo(records)
+      setPartDaysLoaded(true)
     }
 
     fetchPartDaysAgo()
@@ -116,10 +123,11 @@ export function useTopPageData() {
         const sortedSets = [...setsData].sort((a, b) => (a.exercise_order ?? 0) - (b.exercise_order ?? 0))
         setTodaySets(sortedSets)
       }
+      setTodaySetsLoaded(true)
     }
 
     fetchTodaySets()
   }, [showToast])
 
-  return { partDaysAgo, todaySets }
+  return { partDaysAgo, todaySets, isLoading: !(partDaysLoaded && todaySetsLoaded) }
 }

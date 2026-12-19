@@ -37,6 +37,8 @@ export const useHistoryData = () => {
     const [weights, setWeights] = useState<Record<string, number>>({})
     const [exercises, setExercises] = useState<Exercise[]>([])
     const [statuses, setStatuses] = useState<string[]>([])
+    // 初回取得中かどうか（読み込み表示用。候補6）
+    const [isLoading, setIsLoading] = useState(true)
 
     // フィルター状態
     const [filterExercise, setFilterExercise] = useState('')
@@ -103,6 +105,7 @@ export const useHistoryData = () => {
             setWeights(weightMap)
             setExercises(exData ?? [])
             setStatuses(stData?.map(s => s.name) ?? [])
+            setIsLoading(false)
         }
 
         fetchData()
@@ -229,6 +232,7 @@ export const useHistoryData = () => {
 
     return {
         // データ
+        isLoading,
         filteredSets,
         weights,
         exercises,
