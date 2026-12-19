@@ -28,7 +28,7 @@ export default function MonthlyAverageTable({ data }: MonthlyAverageTableProps) 
                 </thead>
                 <tbody>
                     {data.map((entry, index) => (
-                        <tr key={index} className="even:bg-gray-50">
+                        <tr key={index} className="even:bg-night-raised">
                             <td className="border px-4 py-2">{entry.month}</td>
                             <td className="border px-4 py-2">{entry.average}</td>
                         </tr>
