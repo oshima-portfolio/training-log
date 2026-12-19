@@ -8,7 +8,7 @@ import { formatSession, type ExerciseSummary } from '../hooks/graphSummary'
  *
  * 何をしているか:
  * - いまの種目をカードで縦に並べ、最新記録と4週前の記録を数値で併記する
- * - カードをタップした時だけ、その種目の推移グラフ（最大重量）を開く
+ * - カードをタップした時だけ、その種目の推移グラフ（ボリューム）を開く
  * - 過去の種目は畳んで残す（履歴は消えない）
  * 評価・励ましの文言は入れない。
  */
@@ -61,8 +61,8 @@ export default function ExerciseCards({ summary }: Props) {
             </button>
             {isOpen && card.trend.length > 0 && (
               <div className="px-4 pb-4 md:px-5">
-                <VolumeChart data={card.trend} chartType="maxWeight" />
-                <p className="mt-1 text-xs text-night-muted">直近12週・日ごとの最大重量（kg）</p>
+                <VolumeChart data={card.trend} chartType="volume" />
+                <p className="mt-1 text-xs text-night-muted">直近12週・日ごとのボリューム（重量×回数の合計、kg）</p>
               </div>
             )}
           </div>

@@ -141,7 +141,7 @@ export type ExerciseCardData = {
   latest: ExerciseSession
   /** 最新記録の4週前以前で最も新しい記録。なければ null */
   fourWeeksAgo: ExerciseSession | null
-  /** 直近12週の推移（日ごとの最大重量、古い順） */
+  /** 直近12週の推移（日ごとのボリューム＝重量×回数の合計、古い順） */
   trend: { label: string; value: number }[]
 }
 
@@ -212,7 +212,10 @@ export const summarizeExercises = (
           .filter(s => s.date >= trendStart)
           .map(s => ({
             label: s.date.slice(5).replace('-', '/'),
-            value: Math.max(...s.sets.map(set => set.weight)),
+            // 重量は長く固定されるため、推移は回数の伸びも見える
+            // ボリューム（メインセットの重量×回数の合計）で出す
+            value:
+              Math.round(s.sets.reduce((sum, set) => sum + set.weight * set.reps, 0) * 10) / 10,
           })),
       })
     } else {

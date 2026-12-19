@@ -33,7 +33,10 @@ export default function ActivityCard({ summary }: Props) {
       <div className="mt-4 flex h-24 items-end gap-1.5" role="img" aria-label={`直近12週の週ごとの実施日数、今週は${summary.thisWeekDays}日`}>
         {summary.weeks.map((week, index) => {
           const isThisWeek = index === summary.weeks.length - 1
-          const heightPercent = week.days === 0 ? 6 : Math.max(14, (week.days / maxDays) * 100)
+          // バーの高さはpxで指定する。%指定だと親（高さautoの縦flex）の
+          // 高さが確定しておらず、バーが潰れて何も見えなくなるため。
+          const barHeightPx =
+            week.days === 0 ? 4 : Math.round(16 + (week.days / maxDays) * 56)
           return (
             <div key={week.weekStart} className="flex flex-1 flex-col items-center gap-1">
               <span className={`text-xs ${week.days === 0 ? 'text-night-muted/60' : 'text-night-muted'}`}>
@@ -48,7 +51,7 @@ export default function ActivityCard({ summary }: Props) {
                       ? 'bg-accent'
                       : 'bg-amber-gym/80'
                 }`}
-                style={{ height: `${heightPercent}%` }}
+                style={{ height: `${barHeightPx}px` }}
               />
             </div>
           )

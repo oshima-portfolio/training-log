@@ -35,13 +35,13 @@ type Props = {
 
 /** グラフタイプごとの表示名・単位・線の色（案Aのアクセント系に統一） */
 export const CHART_TYPE_CONFIG: Record<ChartType, { label: string; unit: string; color: string }> = {
-  volume: { label: '総負荷量', unit: 'kg', color: '#ff4d2e' },
+  volume: { label: 'ボリューム', unit: 'kg', color: '#ff4d2e' },
   maxWeight: { label: '最大重量', unit: 'kg', color: '#ffb02e' },
   estimatedMax: { label: '推定1RM', unit: 'kg', color: '#ff6a4d' },
   setCount: { label: 'セット数', unit: 'セット', color: '#ffb02e' },
 }
 
-/** 数値の表示形式（総負荷量は整数＋桁区切り、重量系は小数1桁、セット数は整数） */
+/** 数値の表示形式（ボリュームは整数＋桁区切り、重量系は小数1桁、セット数は整数） */
 export const formatChartValue = (value: number, chartType: ChartType): string => {
   if (chartType === 'volume') return Math.round(value).toLocaleString('ja-JP')
   if (chartType === 'setCount') return String(Math.round(value))

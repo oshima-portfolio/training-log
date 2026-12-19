@@ -130,7 +130,7 @@ export default function ChartFilter({
             <PillGroup
                 label="📊 グラフタイプ"
                 options={[
-                    { value: 'volume', label: '総負荷量' },
+                    { value: 'volume', label: 'ボリューム' },
                     { value: 'maxWeight', label: '最大重量' },
                     { value: 'estimatedMax', label: '推定1RM' },
                     { value: 'setCount', label: 'セット数' },

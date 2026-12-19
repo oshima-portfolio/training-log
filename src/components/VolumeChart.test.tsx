@@ -71,7 +71,7 @@ describe('VolumeChart（グラフ改善案1）', () => {
   })
 
   it('指標ごとの色・単位と数値表示形式が案Aに揃っている', () => {
-    expect(CHART_TYPE_CONFIG.volume).toEqual({ label: '総負荷量', unit: 'kg', color: '#ff4d2e' })
+    expect(CHART_TYPE_CONFIG.volume).toEqual({ label: 'ボリューム', unit: 'kg', color: '#ff4d2e' })
     expect(CHART_TYPE_CONFIG.setCount.unit).toBe('セット')
     expect(formatChartValue(1234.6, 'volume')).toBe('1,235')
     expect(formatChartValue(17.5, 'maxWeight')).toBe('17.5')

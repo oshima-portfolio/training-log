@@ -12,7 +12,7 @@ import DetailedAnalysis from './components/DetailedAnalysis'
  *
  * 何をしているか: 事実だけを淡々と並べる。
  * ①実施日数 ②体重 ③種目ごとの記録 を開いた瞬間に見せ、
- * 従来の分析（総負荷量など）は最下部「詳しく見る」に畳む。
+ * 従来の分析（ボリュームなど）は最下部「詳しく見る」に畳む。
  * 「詳しく見る」は開いた時だけ描画・取得する。
  * 励まし・評価の文言は入れない。
  */
@@ -51,7 +51,7 @@ export default function ChartPage() {
           onClick={() => setShowDetails(prev => !prev)}
           className="w-full text-left font-semibold text-night-muted"
         >
-          詳しく見る（総負荷量・最大重量・推定1RM・セット数）{showDetails ? ' ▲' : ' ▼'}
+          詳しく見る（ボリューム・最大重量・推定1RM・セット数）{showDetails ? ' ▲' : ' ▼'}
         </button>
         {showDetails && (
           <div className="mt-4">

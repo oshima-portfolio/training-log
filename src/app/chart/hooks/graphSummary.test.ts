@@ -89,9 +89,11 @@ describe('summarizeExercises', () => {
     // set_numberなし（メイン以外）は含めない
     expect(card.latest.sets).toHaveLength(2)
     expect(card.fourWeeksAgo?.date).toBe('2026-11-20')
+    // 推移はボリューム（メインセットの重量×回数の合計）。
+    // set_numberなしの 10kg×15 は含めない
     expect(card.trend).toEqual([
-      { label: '11/20', value: 15 },
-      { label: '12/18', value: 17.5 },
+      { label: '11/20', value: 285 },
+      { label: '12/18', value: 332.5 },
     ])
   })
 
