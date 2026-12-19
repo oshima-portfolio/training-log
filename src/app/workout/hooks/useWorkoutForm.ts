@@ -156,10 +156,12 @@ export const useWorkoutForm = () => {
 
     /**
      * 回数の初期表示（2026-12-19 ヨタロウ決定）
-     * 種目＋ステータスで前回の記録を引き、その1セット目の回数を
-     * 初期表示します。ステータスを切り替えたときも、そのステータスの
-     * 前回1セット目に上書きします。該当記録がなければ未入力に戻します。
-     * 記録日の1セット目は「前回」ではないので除きます。
+     * 同じ種目＋同じステータスの前回の記録の中で、セット数
+     * （set_number、無ければ種目順）が一番少ない回の回数を
+     * 初期表示します（1セット目が無く2セット目からでもその回数）。
+     * ステータスを切り替えたときも、そのステータスの前回に上書きします。
+     * 該当記録がなければ未入力に戻します。
+     * 記録日の記録は「前回」ではないので除きます。
      * セット記録後の次のセットは回数を空にする現行挙動のまま
      * （このeffectは種目・ステータス・記録日の変更時だけ走る）。
      */
@@ -167,17 +169,27 @@ export const useWorkoutForm = () => {
         const fetchPreviousReps = async () => {
             if (!exercise || !status) return
 
+            // 前回（記録日より前の直近日）の同種目・同ステータスを引く
             const { data } = await supabase
                 .from('sets')
-                .select('date, reps')
+                .select('date, reps, set_number, exercise_order')
                 .eq('exercise', exercise)
                 .eq('status', status)
-                .eq('set_number', 1)
                 .lt('date', recordDate)
                 .order('date', { ascending: false })
-                .limit(1)
+                .order('set_number', { ascending: true })
+                .limit(20)
 
-            const previousReps = data?.[0]
+            // 直近日の記録の中で、セット数（無ければ種目順）が
+            // 一番少ない回の回数を初期表示にする
+            const latestDate = data?.[0]?.date
+            const previousReps = (data ?? [])
+                .filter(row => row.date === latestDate)
+                .sort(
+                    (a, b) =>
+                        (a.set_number ?? a.exercise_order ?? Number.MAX_SAFE_INTEGER) -
+                        (b.set_number ?? b.exercise_order ?? Number.MAX_SAFE_INTEGER)
+                )[0]
             if (previousReps) {
                 setReps(String(previousReps.reps))
             } else {

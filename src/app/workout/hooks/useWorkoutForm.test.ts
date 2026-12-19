@@ -109,7 +109,7 @@ describe('useWorkoutForm（記録フォームの自動値設定）', () => {
     mockSetsQueries({
       id: { data: [], error: null },
       'date, weight': { data: [{ date: '2026-12-09', weight: 17.5 }], error: null },
-      'date, reps': { data: [{ date: '2026-12-09', reps: 10 }], error: null },
+      'date, reps, set_number, exercise_order': { data: [{ date: '2026-12-09', reps: 10, set_number: 1, exercise_order: 1 }], error: null },
       set_number: { data: [], error: null },
     })
     const { result } = renderHook(() => useWorkoutForm())
@@ -126,9 +126,9 @@ describe('useWorkoutForm（記録フォームの自動値設定）', () => {
     mockSetsQueries({
       id: { data: [], error: null },
       'date, weight': { data: [{ date: '2026-12-09', weight: 17.5 }], error: null },
-      'date, reps:メイン': { data: [{ date: '2026-12-09', reps: 10 }], error: null },
-      'date, reps:ウォームアップ': {
-        data: [{ date: '2026-12-09', reps: 15 }],
+      'date, reps, set_number, exercise_order:メイン': { data: [{ date: '2026-12-09', reps: 10, set_number: 1, exercise_order: 1 }], error: null },
+      'date, reps, set_number, exercise_order:ウォームアップ': {
+        data: [{ date: '2026-12-09', reps: 15, set_number: 1, exercise_order: 1 }],
         error: null,
       },
       set_number: { data: [], error: null },
@@ -146,6 +146,30 @@ describe('useWorkoutForm（記録フォームの自動値設定）', () => {
     // 該当記録が無いステータスでは未入力に戻る
     act(() => result.current.setStatus('ドロップ'))
     await waitFor(() => expect(result.current.reps).toBe(''))
+  })
+
+  it('前回に1セット目が無ければ、一番少ないセット数の回の回数を初期表示すること', async () => {
+    mockSetsQueries({
+      id: { data: [], error: null },
+      'date, weight': { data: [{ date: '2026-12-09', weight: 17.5 }], error: null },
+      // 前回は2セット目（8回）・3セット目（6回）だけ。古い日の1セット目（12回）は使わない
+      'date, reps, set_number, exercise_order': {
+        data: [
+          { date: '2026-12-09', reps: 6, set_number: 3, exercise_order: 3 },
+          { date: '2026-12-09', reps: 8, set_number: 2, exercise_order: 2 },
+          { date: '2026-12-07', reps: 12, set_number: 1, exercise_order: 1 },
+        ],
+        error: null,
+      },
+      set_number: { data: [], error: null },
+    })
+    const { result } = renderHook(() => useWorkoutForm())
+    await waitFor(() => expect(result.current.exercises).toHaveLength(1))
+
+    act(() => result.current.setExercise('ダンベルプレス'))
+    act(() => result.current.setStatus('メイン'))
+
+    await waitFor(() => expect(result.current.reps).toBe('8'))
   })
 
   it('前回記録が無いメイン種目は重量が空になり、セット番号は1になること', async () => {
