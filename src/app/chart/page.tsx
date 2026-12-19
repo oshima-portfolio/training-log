@@ -22,7 +22,7 @@ export default function ChartPage() {
   const [showDetails, setShowDetails] = useState(false)
 
   return (
-    <main className="min-h-screen bg-night text-foreground p-4 md:p-6 space-y-4 md:space-y-6">
+    <main className="mx-auto w-full max-w-5xl min-h-screen bg-night text-foreground p-4 md:p-6 space-y-4 md:space-y-6">
       <BackButton />
       <h1 className="text-2xl md:text-3xl font-bold">📈 グラフ</h1>
 
