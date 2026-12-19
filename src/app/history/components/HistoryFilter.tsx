@@ -45,16 +45,17 @@ export default function HistoryFilter({
     onFilter
 }: HistoryFilterProps) {
     return (
-        <>
-            {/* 検索フォーム */}
+        <section className="rounded-2xl border border-night-border bg-night-surface p-5">
+            {/* 検索フォーム（種目・ステータスはプルダウンのまま。
+                ピル化すると種目数が多いときにタップ・スクロールが増えるため） */}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                 {/* 種目フィルター */}
                 <div>
-                    <label className="block text-sm font-medium">種目</label>
+                    <label className="mb-1 block text-sm text-night-muted">種目</label>
                     <select
                         value={filterExercise}
                         onChange={e => onExerciseChange(e.target.value)}
-                        className="w-full border p-2 rounded"
+                        className="w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
                     >
                         <option value="">すべて</option>
                         {exercises.map(ex => (
@@ -67,11 +68,11 @@ export default function HistoryFilter({
 
                 {/* ステータスフィルター */}
                 <div>
-                    <label className="block text-sm font-medium">ステータス</label>
+                    <label className="mb-1 block text-sm text-night-muted">ステータス</label>
                     <select
                         value={filterStatus}
                         onChange={e => onStatusChange(e.target.value)}
-                        className="w-full border p-2 rounded"
+                        className="w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
                     >
                         <option value="">すべて</option>
                         {statuses.map(name => (
@@ -84,23 +85,23 @@ export default function HistoryFilter({
 
                 {/* 開始日フィルター */}
                 <div>
-                    <label className="block text-sm font-medium">開始日</label>
+                    <label className="mb-1 block text-sm text-night-muted">開始日</label>
                     <input
                         type="date"
                         value={filterStartDate}
                         onChange={e => onStartDateChange(e.target.value)}
-                        className="w-full border p-2 rounded"
+                        className="w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
                     />
                 </div>
 
                 {/* 終了日フィルター */}
                 <div>
-                    <label className="block text-sm font-medium">終了日</label>
+                    <label className="mb-1 block text-sm text-night-muted">終了日</label>
                     <input
                         type="date"
                         value={filterEndDate}
                         onChange={e => onEndDateChange(e.target.value)}
-                        className="w-full border p-2 rounded"
+                        className="w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
                     />
                 </div>
             </div>
@@ -108,10 +109,11 @@ export default function HistoryFilter({
             {/* 絞り込みボタン */}
             <button
                 onClick={onFilter}
-                className="mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition"
+                className="mt-4 rounded-xl bg-accent px-6 py-2 font-semibold text-white transition hover:bg-accent-strong"
             >
                 絞り込む
             </button>
-        </>
+            <p className="mt-2 text-xs text-night-muted">直近100件を表示中・絞り込みは全期間</p>
+        </section>
     )
 }

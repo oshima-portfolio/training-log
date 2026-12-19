@@ -48,9 +48,9 @@ export default function HistoryPage() {
   } = useHistoryData()
 
   return (
-    <main className="max-w-5xl mx-auto p-6 space-y-6 bg-white">
+    <main className="mx-auto w-full max-w-3xl space-y-6 p-6">
       <BackButton />
-      <h1 className="text-2xl font-bold text-gray-800">📝 履歴表示</h1>
+      <h1 className="text-2xl font-bold">履歴</h1>
       {isGuest && <GuestNotice />}
 
       <div>
@@ -85,7 +85,7 @@ export default function HistoryPage() {
             type="button"
             onClick={loadMore}
             disabled={isLoadingMore}
-            className="rounded-full border border-gray-300 px-6 py-2 text-sm text-gray-700 disabled:opacity-50"
+            className="rounded-full border border-night-border bg-night-raised px-6 py-2 text-sm font-medium transition hover:border-accent disabled:opacity-50"
           >
             {isLoadingMore ? '読み込み中…' : 'もっと見る'}
           </button>

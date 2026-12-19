@@ -3,10 +3,14 @@ import { toJSTString, formatRecordedTime } from '@/utils/date'
 import { useGuestGuard } from '@/components/AuthGuard'
 
 /**
- * 履歴テーブルコンポーネント
- * 
- * トレーニングセットの履歴を一覧表示します。
- * 日付、体重、種目、ステータス、セット数、重量、回数、備考を表示します。
+ * 履歴一覧の表示部品（UI刷新第2弾）。
+ *
+ * 何をしているか: トレーニングセットの履歴を、横スクロールの表ではなく
+ * カード内の1記録1行で並べる。日付＋時刻（不明は「-」）・種目・
+ * ステータスを左に、重量×回数を右に大きく表示し、セット番号・順序・
+ * その日の体重・備考は補助行に添える。編集・削除ボタンは行末に置く。
+ * 互換レイヤー頼みの明色クラスは使わず、night トークンを直接使う。
+ * ゲストの削除遮断は従来どおり確認ダイアログの前に行う。
  */
 
 type HistoryTableProps = {
@@ -30,67 +34,69 @@ export default function HistoryTable({ sets, weights, onDelete, onEdit }: Histor
         }
     }
 
+    if (sets.length === 0) {
+        return (
+            <p className="rounded-2xl border border-night-border bg-night-surface px-5 py-8 text-center text-night-muted">
+                条件に一致するデータがありません
+            </p>
+        )
+    }
+
     return (
-        <div className="overflow-x-auto">
-            <table className="min-w-full table-auto border border-gray-300 text-sm mt-4">
-                <thead className="bg-gray-100 sticky top-0 z-10">
-                    <tr>
-                        <th className="border px-3 py-2 whitespace-nowrap">日付</th>
-                        <th className="border px-3 py-2 whitespace-nowrap">時刻</th>
-                        <th className="border px-3 py-2 whitespace-nowrap">順序</th>
-                        <th className="border px-3 py-2 whitespace-nowrap">体重</th>
-                        <th className="border px-3 py-2 whitespace-nowrap">種目</th>
-                        <th className="border px-3 py-2 whitespace-nowrap">ステータス</th>
-                        <th className="border px-3 py-2 whitespace-nowrap">セット</th>
-                        <th className="border px-3 py-2 whitespace-nowrap">重量</th>
-                        <th className="border px-3 py-2 whitespace-nowrap">回数</th>
-                        <th className="border px-3 py-2 whitespace-nowrap">備考</th>
-                        <th className="border px-3 py-2 whitespace-nowrap">操作</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {sets.length === 0 ? (
-                        <tr>
-                            <td colSpan={11} className="text-center py-4 text-gray-500">
-                                条件に一致するデータがありません
-                            </td>
-                        </tr>
-                    ) : (
-                        sets.map(set => {
-                            const date = toJSTString(set.date)
-                            const weight = weights[date]
-                            return (
-                                <tr key={set.id} className="hover:bg-gray-50">
-                                    <td className="border px-3 py-2">{date}</td>
-                                    <td className="border px-3 py-2 text-center">{formatRecordedTime(set.recorded_time)}</td>
-                                    <td className="border px-3 py-2 text-center">{set.exercise_order}</td>
-                                    <td className="border px-3 py-2 text-center">{weight ?? '-'}</td>
-                                    <td className="border px-3 py-2">{set.exercise}</td>
-                                    <td className="border px-3 py-2 text-center">{set.status}</td>
-                                    <td className="border px-3 py-2 text-center">{set.set_number ?? '-'}</td>
-                                    <td className="border px-3 py-2 text-center">{set.weight}</td>
-                                    <td className="border px-3 py-2 text-center">{set.reps}</td>
-                                    <td className="border px-3 py-2 max-w-xs break-words">{set.note || '-'}</td>
-                                    <td className="border px-3 py-2 text-center whitespace-nowrap">
+        <div className="overflow-hidden rounded-2xl border border-night-border bg-night-surface">
+            <ul>
+                {sets.map((set, index) => {
+                    const date = toJSTString(set.date)
+                    const bodyWeight = weights[date]
+                    return (
+                        <li
+                            key={set.id}
+                            className={`px-5 py-3 ${index % 2 === 1 ? 'bg-night-raised' : ''}`}
+                        >
+                            <div className="flex items-start justify-between gap-3">
+                                <div className="min-w-0">
+                                    <p className="text-xs tabular-nums text-night-muted">
+                                        {date} {formatRecordedTime(set.recorded_time)}
+                                    </p>
+                                    <p className="mt-0.5 truncate font-semibold">{set.exercise}</p>
+                                    <p className="text-xs text-night-muted">
+                                        {set.status}
+                                        {set.set_number !== null && `・セット${set.set_number}`}
+                                        {`・順序${set.exercise_order}`}
+                                        {bodyWeight !== undefined && `・体重${bodyWeight}kg`}
+                                    </p>
+                                    {set.note && (
+                                        <p className="mt-1 break-words text-xs text-night-muted">{set.note}</p>
+                                    )}
+                                </div>
+                                <div className="shrink-0 text-right">
+                                    <p className="text-xl font-bold tabular-nums">
+                                        {set.weight}
+                                        <span className="ml-0.5 text-xs font-medium text-night-muted">kg</span>
+                                        <span className="mx-1 text-night-muted">×</span>
+                                        {set.reps}
+                                        <span className="ml-0.5 text-xs font-medium text-night-muted">回</span>
+                                    </p>
+                                    <p className="mt-1 whitespace-nowrap">
                                         <button
                                             onClick={() => onEdit(set)}
-                                            className="text-indigo-600 hover:text-indigo-900 px-2 py-1 rounded hover:bg-indigo-50 transition mr-2"
+                                            className="rounded-full border border-night-border px-3 py-1 text-xs font-medium transition hover:border-accent"
                                         >
                                             編集
                                         </button>
                                         <button
                                             onClick={() => handleDelete(set.id)}
-                                            className="text-red-600 hover:text-red-900 px-2 py-1 rounded hover:bg-red-50 transition"
+                                            className="ml-2 rounded-full border border-night-border px-3 py-1 text-xs font-medium text-accent-strong transition hover:border-accent"
                                         >
                                             削除
                                         </button>
-                                    </td>
-                                </tr>
-                            )
-                        })
-                    )}
-                </tbody>
-            </table>
+                                    </p>
+                                </div>
+                            </div>
+                        </li>
+                    )
+                })}
+            </ul>
         </div>
     )
 }

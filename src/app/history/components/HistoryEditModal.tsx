@@ -45,29 +45,29 @@ export default function HistoryEditModal({
     <Modal isOpen={isOpen} onClose={onClose} title="記録を編集">
       <form onSubmit={onSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700">日付</label>
+          <label className="block text-sm text-night-muted">日付</label>
           <input
             type="date"
             required
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2"
+            className="mt-1 block w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
             value={form.date ? toJSTString(form.date) : ''}
             onChange={e => onFormChange({ ...form, date: e.target.value })}
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">時刻（空欄で時刻なし）</label>
+          <label className="block text-sm text-night-muted">時刻（空欄で時刻なし）</label>
           <input
             type="time"
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2"
+            className="mt-1 block w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
             value={form.recorded_time ? form.recorded_time.slice(0, 5) : ''}
             onChange={e => onFormChange({ ...form, recorded_time: e.target.value || null })}
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">種目</label>
+          <label className="block text-sm text-night-muted">種目</label>
           <select
             required
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2"
+            className="mt-1 block w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
             value={form.exercise || ''}
             onChange={e => onFormChange({ ...form, exercise: e.target.value })}
           >
@@ -81,10 +81,10 @@ export default function HistoryEditModal({
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700">重量 (kg)</label>
+            <label className="block text-sm text-night-muted">重量 (kg)</label>
             <select
               required
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2"
+              className="mt-1 block w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
               value={form.weight || ''}
               onChange={e => onFormChange({ ...form, weight: parseFloat(e.target.value) })}
             >
@@ -97,30 +97,30 @@ export default function HistoryEditModal({
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">回数</label>
+            <label className="block text-sm text-night-muted">回数</label>
             <input
               type="number"
               required
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2"
+              className="mt-1 block w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
               value={form.reps || ''}
               onChange={e => onFormChange({ ...form, reps: parseInt(e.target.value) })}
             />
           </div>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">セット数</label>
+          <label className="block text-sm text-night-muted">セット数</label>
           <input
             type="number"
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2"
+            className="mt-1 block w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
             value={form.set_number || ''}
             onChange={e => onFormChange({ ...form, set_number: parseInt(e.target.value) })}
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">ステータス</label>
+          <label className="block text-sm text-night-muted">ステータス</label>
           <select
             required
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2"
+            className="mt-1 block w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
             value={form.status || ''}
             onChange={e => onFormChange({ ...form, status: e.target.value })}
           >
@@ -133,9 +133,9 @@ export default function HistoryEditModal({
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">備考</label>
+          <label className="block text-sm text-night-muted">備考</label>
           <textarea
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2"
+            className="mt-1 block w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
             value={form.note || ''}
             onChange={e => onFormChange({ ...form, note: e.target.value })}
           />
@@ -144,13 +144,13 @@ export default function HistoryEditModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
+            className="rounded-xl border border-night-border bg-night-raised px-4 py-2 text-sm font-medium transition hover:border-accent"
           >
             キャンセル
           </button>
           <button
             type="submit"
-            className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700"
+            className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-strong"
           >
             更新
           </button>

@@ -32,8 +32,7 @@ describe('HistoryTable（履歴の時刻表示）', () => {
       />
     )
 
-    expect(screen.getByText('時刻')).toBeTruthy()
-    expect(screen.getByText('20:56')).toBeTruthy()
+    expect(screen.getByText(/20:56/)).toBeTruthy()
   })
 
   it('時刻がない記録（旧記録・後入れ）は - で表示される', () => {
@@ -46,7 +45,7 @@ describe('HistoryTable（履歴の時刻表示）', () => {
       />
     )
 
-    expect(screen.getAllByText('-').length).toBeGreaterThan(0)
-    expect(screen.queryByText('20:56')).toBeNull()
+    expect(screen.getByText(/2026-12-19 -/)).toBeTruthy()
+    expect(screen.queryByText(/20:56/)).toBeNull()
   })
 })
