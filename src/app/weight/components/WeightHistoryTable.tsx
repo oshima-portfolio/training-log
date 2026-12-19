@@ -1,13 +1,12 @@
 import type { WeightHistoryEntry } from '@/types/types'
 
 /**
- * 体重履歴テーブルコンポーネント
- * 
- * 直近1ヶ月の体重記録を一覧表示します。
- * 日付、体重、前週比、先月比を表示し、差分は色分けされます。
- * - 増加: 赤色
- * - 減少: 青色
- * - 変化なし: 灰色
+ * 体重履歴の表示部品（UI刷新第2弾）。
+ *
+ * 何をしているか: 直近1ヶ月の体重記録をカード内の行で並べる。
+ * 日付・体重を主役にし、前週比・先月比は補助文字で添える。
+ * 差分の色分けは従来どおり（増加: 赤系、減少: 青系、変化なし: 補助色）。
+ * 互換レイヤー頼みの明色クラスは使わず、night トークンを直接使う。
  */
 
 type WeightHistoryTableProps = {
@@ -15,22 +14,17 @@ type WeightHistoryTableProps = {
     data: WeightHistoryEntry[]
 }
 
-/**
- * 差分を色付きでフォーマット
- * 
- * @param diff - 差分値（文字列）
- * @returns {JSX.Element} フォーマットされた差分表示
- */
+/** 差分を色付きでフォーマット（null は「—」） */
 const formatDiff = (diff: string | null) => {
-    if (diff === null) return '—'
+    if (diff === null) return <span className="text-night-muted">—</span>
 
     const num = parseFloat(diff)
     const color =
         num > 0
-            ? 'text-red-600'   // 増加は赤
+            ? 'text-accent-strong' // 増加はオレンジレッド系
             : num < 0
-                ? 'text-blue-600' // 減少は青
-                : 'text-gray-600' // 変化なしは灰色
+                ? 'text-sky-300' // 減少は青系
+                : 'text-night-muted' // 変化なしは補助色
 
     return (
         <span className={color}>
@@ -42,35 +36,33 @@ const formatDiff = (diff: string | null) => {
 
 export default function WeightHistoryTable({ data }: WeightHistoryTableProps) {
     if (data.length === 0) {
-        return <p className="text-gray-500">まだ記録がありません</p>
+        return <p className="text-night-muted">まだ記録がありません</p>
     }
 
     return (
-        <div className="overflow-x-auto">
-            <table className="min-w-full border border-gray-300 text-sm text-left">
-                <thead className="bg-gray-100">
-                    <tr>
-                        <th className="border px-4 py-2">日付</th>
-                        <th className="border px-4 py-2">体重 (kg)</th>
-                        <th className="border px-4 py-2">前週比</th>
-                        <th className="border px-4 py-2">先月比</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {data.map((entry, index) => (
-                        <tr key={index} className="even:bg-night-raised">
-                            <td className="border px-4 py-2">{entry.date}</td>
-                            <td className="border px-4 py-2">{entry.weight}</td>
-                            <td className="border px-4 py-2">
-                                {formatDiff(entry.diffFromLastWeek)}
-                            </td>
-                            <td className="border px-4 py-2">
-                                {formatDiff(entry.diffFromLastMonth)}
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
+        <div className="overflow-hidden rounded-2xl border border-night-border bg-night-surface">
+            <ul>
+                {data.map((entry, index) => (
+                    <li
+                        key={entry.date}
+                        className={`px-5 py-3 ${index % 2 === 1 ? 'bg-night-raised' : ''}`}
+                    >
+                        <div className="flex items-baseline justify-between">
+                            <span className="text-sm text-night-muted">{entry.date}</span>
+                            <span className="text-xl font-semibold tabular-nums">
+                                {entry.weight.toFixed(1)}
+                                <span className="ml-1 text-xs font-medium text-night-muted">kg</span>
+                            </span>
+                        </div>
+                        <p className="mt-1 text-right text-xs tabular-nums">
+                            <span className="text-night-muted">前週比 </span>
+                            {formatDiff(entry.diffFromLastWeek)}
+                            <span className="ml-3 text-night-muted">先月比 </span>
+                            {formatDiff(entry.diffFromLastMonth)}
+                        </p>
+                    </li>
+                ))}
+            </ul>
         </div>
     )
 }
