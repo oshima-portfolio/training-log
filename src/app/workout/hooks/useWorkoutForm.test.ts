@@ -5,7 +5,7 @@ import { fetchActiveExercises, fetchStatuses } from '@/lib/queries'
 import { fetchAllSets } from '@/lib/fetchAllSets'
 import { useWorkoutForm } from './useWorkoutForm'
 
-// 取得系とToastはモックし、フックの自動値設定（前回重量・セット番号・種目順序）を検証する
+// 取得系とToastはモックし、フックの自動値設定（前回重量・前回1セット目の回数・セット番号・種目順序）を検証する
 vi.mock('@/lib/supabase', () => ({
   supabase: { from: vi.fn() },
 }))
@@ -27,17 +27,26 @@ type QueryResult = { data: unknown; error: { message: string } | null }
 const mockSetsQueries = (results: Record<string, QueryResult>) => {
   vi.mocked(supabase.from).mockImplementation(() => {
     let selectColumns = ''
+    let statusFilter = ''
     const query: Record<string, unknown> = {}
     query.select = vi.fn((columns: string) => {
       selectColumns = columns
       return query
     })
-    query.eq = vi.fn(() => query)
+    query.eq = vi.fn((column: string, value: unknown) => {
+      if (column === 'status') statusFilter = String(value)
+      return query
+    })
+    query.lt = vi.fn(() => query)
     query.order = vi.fn(() => query)
     query.limit = vi.fn(() => query)
     query.range = vi.fn(() => query)
     query.then = (onfulfilled: (value: QueryResult) => unknown) =>
-      onfulfilled(results[selectColumns] ?? { data: [], error: null })
+      onfulfilled(
+        results[`${selectColumns}:${statusFilter}`] ??
+          results[selectColumns] ??
+          { data: [], error: null }
+      )
     return query as never
   })
 }
@@ -96,6 +105,49 @@ describe('useWorkoutForm（記録フォームの自動値設定）', () => {
     expect(result.current.setNumber).toBe('3')
   })
 
+  it('メイン選択時は前回1セット目の回数を初期表示し、手入力を上書きすること', async () => {
+    mockSetsQueries({
+      id: { data: [], error: null },
+      'date, weight': { data: [{ date: '2026-12-09', weight: 17.5 }], error: null },
+      'date, reps': { data: [{ date: '2026-12-09', reps: 10 }], error: null },
+      set_number: { data: [], error: null },
+    })
+    const { result } = renderHook(() => useWorkoutForm())
+    await waitFor(() => expect(result.current.exercises).toHaveLength(1))
+
+    act(() => result.current.setReps('5'))
+    act(() => result.current.setExercise('ダンベルプレス'))
+    act(() => result.current.setStatus('メイン'))
+
+    await waitFor(() => expect(result.current.reps).toBe('10'))
+  })
+
+  it('ステータスを切り替えると、そのステータスの前回1セット目の回数に上書きすること', async () => {
+    mockSetsQueries({
+      id: { data: [], error: null },
+      'date, weight': { data: [{ date: '2026-12-09', weight: 17.5 }], error: null },
+      'date, reps:メイン': { data: [{ date: '2026-12-09', reps: 10 }], error: null },
+      'date, reps:ウォームアップ': {
+        data: [{ date: '2026-12-09', reps: 15 }],
+        error: null,
+      },
+      set_number: { data: [], error: null },
+    })
+    const { result } = renderHook(() => useWorkoutForm())
+    await waitFor(() => expect(result.current.exercises).toHaveLength(1))
+
+    act(() => result.current.setExercise('ダンベルプレス'))
+    act(() => result.current.setStatus('メイン'))
+    await waitFor(() => expect(result.current.reps).toBe('10'))
+
+    act(() => result.current.setStatus('ウォームアップ'))
+    await waitFor(() => expect(result.current.reps).toBe('15'))
+
+    // 該当記録が無いステータスでは未入力に戻る
+    act(() => result.current.setStatus('ドロップ'))
+    await waitFor(() => expect(result.current.reps).toBe(''))
+  })
+
   it('前回記録が無いメイン種目は重量が空になり、セット番号は1になること', async () => {
     mockSetsQueries({
       id: { data: [], error: null },
@@ -106,10 +158,13 @@ describe('useWorkoutForm（記録フォームの自動値設定）', () => {
     await waitFor(() => expect(result.current.exercises).toHaveLength(1))
 
     act(() => result.current.setWeight('20'))
+    act(() => result.current.setReps('8'))
     act(() => result.current.setExercise('ダンベルプレス'))
     act(() => result.current.setStatus('メイン'))
 
     await waitFor(() => expect(result.current.weight).toBe(''))
+    // 前回1セット目の回数が無ければ未入力（—回）に戻る
+    expect(result.current.reps).toBe('')
     expect(result.current.setNumber).toBe('1')
   })
 

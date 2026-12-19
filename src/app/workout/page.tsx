@@ -2,8 +2,6 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useWorkoutForm } from './hooks/useWorkoutForm'
-import { useIntervalTimer } from './hooks/useIntervalTimer'
-import IntervalTimer from './components/IntervalTimer'
 import WorkoutFormInputs from './components/WorkoutFormInputs'
 import ExerciseHistoryTable from './components/ExerciseHistoryTable'
 import { validateWorkoutForm, submitWorkoutData } from './utils/workoutHelpers'
@@ -15,14 +13,12 @@ import { GuestNotice, useGuestGuard, useIsGuest } from '@/components/AuthGuard'
  *
  * 何をしているか:
  * - 重量・回数は大きな±ステッパーで調整する（WorkoutFormInputs）
- * - 記録ボタンは下部ナビの上に固定した大きな1ボタン。
- *   メインセットでは「記録してタイマー開始」と明示し、
- *   1タップで保存→セット番号を進める→タイマー開始まで完結する
- * - 記録直後はタイマーを大きく表示し、「次のセットを入力する」で戻る
- * - メイン以外はタイマーを自動開始せず、ボタン文言も「記録する」のまま
+ * - 記録ボタンは下部ナビの上に固定した大きな1ボタン「記録する」
+ * - 記録後はそのまま入力画面で次のセット入力に移る（セット番号は自動で進む）
+ * - インターバルタイマーは2026-12-19にヨタロウの決定で削除した
  *
- * 前回重量の自動設定（上書き仕様）・セット番号・種目順序の自動設定、
- * ゲストのCUD遮断は既存仕組みのまま。
+ * 前回重量・前回1セット目の回数の自動設定（上書き仕様）・セット番号・
+ * 種目順序の自動設定、ゲストのCUD遮断は既存仕組みのまま。
  */
 export default function WorkoutForm() {
   const router = useRouter()
@@ -32,10 +28,6 @@ export default function WorkoutForm() {
 
   // 送信中フラグ（二重登録防止）
   const [isSubmitting, setIsSubmitting] = useState(false)
-  // 記録直後のタイマー大表示を出しているか
-  const [showTimerView, setShowTimerView] = useState(false)
-  // タイマー大表示に出す、直前に記録したセットの説明
-  const [lastRecordLabel, setLastRecordLabel] = useState('')
 
   const {
     today,
@@ -62,19 +54,12 @@ export default function WorkoutForm() {
     refreshHistory
   } = useWorkoutForm()
 
-  const {
-    remaining,
-    stopTimer,
-    resetTimer,
-    restartTimer,
-    setPreset
-  } = useIntervalTimer()
 
   const isMain = status === 'メイン'
 
   /**
    * フォーム送信ハンドラ
-   * バリデーション → データ保存 → 回数クリア →（メインのみ）タイマー開始＋大表示
+   * バリデーション → データ保存 → 回数クリア →（メインのみ）セット番号を進める
    */
   const handleSubmit = async () => {
     // ゲストは閲覧専用（入力・表示は本人と同じで、送信だけ止める）
@@ -112,19 +97,12 @@ export default function WorkoutForm() {
       showToast('✅ 記録しました！', 'success')
       refreshHistory()
 
-      // タイマー大表示用に、記録した内容を控えてから回数をクリアする
-      setLastRecordLabel(
-        isMain
-          ? `セット${setNumber} ・ ${exercise} ${weight}kg × ${reps}回`
-          : `${exercise} ${weight}kg × ${reps}回`
-      )
+      // 次のセットは回数を空にして入力し直す（現行挙動）
       setReps('')
 
-      // メインセットの場合、セット番号を増やしてタイマーを開始し、大表示に切り替える
+      // メインセットの場合、セット番号を増やしてそのまま次のセット入力へ
       if (isMain) {
         setSetNumber(prev => String(Number(prev) + 1))
-        restartTimer()
-        setShowTimerView(true)
       }
     } finally {
       setIsSubmitting(false)
@@ -153,55 +131,24 @@ export default function WorkoutForm() {
       </div>
       {isGuest && <GuestNotice />}
 
-      {showTimerView ? (
-        <>
-          <p className="text-center font-bold text-foreground">
-            ✅ {lastRecordLabel} を記録しました
-          </p>
-          <IntervalTimer
-            remaining={remaining}
-            variant="full"
-            onStop={stopTimer}
-            onReset={resetTimer}
-            onSetPreset={setPreset}
-          />
-          <button
-            type="button"
-            onClick={() => setShowTimerView(false)}
-            className="w-full rounded-2xl border border-night-border bg-night-surface py-4 text-lg font-bold text-foreground"
-          >
-            次のセットを入力する
-          </button>
-        </>
-      ) : (
-        <>
-          <IntervalTimer
-            remaining={remaining}
-            variant="strip"
-            onStop={stopTimer}
-            onReset={resetTimer}
-            onSetPreset={setPreset}
-          />
-          <WorkoutFormInputs
-            exercises={exercises}
-            statuses={statuses}
-            exercise={exercise}
-            onExerciseChange={setExercise}
-            status={status}
-            onStatusChange={setStatus}
-            weight={weight}
-            onWeightChange={setWeight}
-            reps={reps}
-            onRepsChange={setReps}
-            setNumber={setNumber}
-            onSetNumberChange={setSetNumber}
-            note={note}
-            onNoteChange={setNote}
-            exerciseOrder={exerciseOrder}
-            onSelectedExerciseChange={setSelectedExercise}
-          />
-        </>
-      )}
+      <WorkoutFormInputs
+        exercises={exercises}
+        statuses={statuses}
+        exercise={exercise}
+        onExerciseChange={setExercise}
+        status={status}
+        onStatusChange={setStatus}
+        weight={weight}
+        onWeightChange={setWeight}
+        reps={reps}
+        onRepsChange={setReps}
+        setNumber={setNumber}
+        onSetNumberChange={setSetNumber}
+        note={note}
+        onNoteChange={setNote}
+        exerciseOrder={exerciseOrder}
+        onSelectedExerciseChange={setSelectedExercise}
+      />
 
       <button
         type="button"
@@ -217,27 +164,21 @@ export default function WorkoutForm() {
       />
 
       {/* 下部固定の記録ボタン（下部ナビの上に置き、重ならないよう余白を確保） */}
-      {!showTimerView && (
-        <div className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 px-4">
-          <div className="mx-auto max-w-md">
-            <button
-              type="button"
-              onClick={handleSubmit}
-              disabled={isSubmitting}
-              className="w-full rounded-2xl bg-accent py-4 text-white shadow-lg transition disabled:opacity-50"
-            >
-              <span className="block text-lg font-extrabold">
-                {isSubmitting
-                  ? '記録中...'
-                  : isMain
-                    ? '記録してタイマー開始'
-                    : '記録する'}
-              </span>
-              <span className="block text-xs opacity-90">{recordSubLabel}</span>
-            </button>
-          </div>
+      <div className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 px-4">
+        <div className="mx-auto max-w-md">
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={isSubmitting}
+            className="w-full rounded-2xl bg-accent py-4 text-white shadow-lg transition disabled:opacity-50"
+          >
+            <span className="block text-lg font-extrabold">
+              {isSubmitting ? '記録中...' : '記録する'}
+            </span>
+            <span className="block text-xs opacity-90">{recordSubLabel}</span>
+          </button>
         </div>
-      )}
+      </div>
     </main>
   )
 }

@@ -11,7 +11,7 @@ import { useToast } from '@/components/Toast'
  * 
  * トレーニング記録フォームの状態管理とデータ取得を行うカスタムフック。
  * 種目・ステータスのマスタデータ取得、フォーム入力値の管理、
- * 自動値設定（前回重量、セット番号など）、選択種目の履歴取得を提供します。
+ * 自動値設定（前回重量、前回1セット目の回数、セット番号など）、選択種目の履歴取得を提供します。
  * 
  * @returns {Object} フォーム関連の状態とデータ
  */
@@ -107,7 +107,8 @@ export const useWorkoutForm = () => {
     /**
      * 画面にて、種目、ステータス、日付が変わった際に実行される処理
      * メインセットの自動値設定
-     * ステータスが「メイン」の場合、前回の重量とセット番号を自動設定します
+     * ステータスが「メイン」の場合、前回の重量とセット番号を
+     * 自動設定します（種目変更時に上書きする現行仕様）
      */
     useEffect(() => {
         const fetchAutoValues = async () => {
@@ -143,6 +144,7 @@ export const useWorkoutForm = () => {
                 setWeight('')
             }
 
+
             // データ取得が行えなかった場合はundefinedになる
             const count = todayData?.length ?? 0
             setSetNumber(String(count + 1))
@@ -151,6 +153,40 @@ export const useWorkoutForm = () => {
         fetchAutoValues()
     // ユーザーが画面で表示している内容が変わっていないか監視する
     }, [status, exercise, recordDate])
+
+    /**
+     * 回数の初期表示（2026-12-19 ヨタロウ決定）
+     * 種目＋ステータスで前回の記録を引き、その1セット目の回数を
+     * 初期表示します。ステータスを切り替えたときも、そのステータスの
+     * 前回1セット目に上書きします。該当記録がなければ未入力に戻します。
+     * 記録日の1セット目は「前回」ではないので除きます。
+     * セット記録後の次のセットは回数を空にする現行挙動のまま
+     * （このeffectは種目・ステータス・記録日の変更時だけ走る）。
+     */
+    useEffect(() => {
+        const fetchPreviousReps = async () => {
+            if (!exercise || !status) return
+
+            const { data } = await supabase
+                .from('sets')
+                .select('date, reps')
+                .eq('exercise', exercise)
+                .eq('status', status)
+                .eq('set_number', 1)
+                .lt('date', recordDate)
+                .order('date', { ascending: false })
+                .limit(1)
+
+            const previousReps = data?.[0]
+            if (previousReps) {
+                setReps(String(previousReps.reps))
+            } else {
+                setReps('')
+            }
+        }
+
+        fetchPreviousReps()
+    }, [exercise, status, recordDate])
 
     /**
      * 選択種目の履歴を取得
