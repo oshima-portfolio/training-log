@@ -1,5 +1,4 @@
 'use client'
-import { useRouter } from 'next/navigation'
 import { useHistoryData } from './hooks/useHistoryData'
 import HistoryFilter from './components/HistoryFilter'
 import HistoryTable from './components/HistoryTable'
@@ -18,7 +17,6 @@ import { GuestNotice, useIsGuest } from '@/components/AuthGuard'
  * 変えるときは対象のコンポーネントを読むこと。
  */
 export default function HistoryPage() {
-  const router = useRouter()
   const isGuest = useIsGuest()
 
   // 履歴データとフィルター・編集モーダルの状態を取得
@@ -66,14 +64,6 @@ export default function HistoryPage() {
           onFilter={handleFilter}
         />
       </div>
-
-      {/* 戻るボタン */}
-      <button
-        onClick={() => router.back()}
-        className="mt-2 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition"
-      >
-        戻る
-      </button>
 
       {/* 履歴テーブル */}
       <HistoryTable

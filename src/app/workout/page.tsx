@@ -1,6 +1,5 @@
 'use client'
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { useWorkoutForm } from './hooks/useWorkoutForm'
 import WorkoutFormInputs from './components/WorkoutFormInputs'
 import ExerciseHistoryTable from './components/ExerciseHistoryTable'
@@ -21,7 +20,6 @@ import { GuestNotice, useGuestGuard, useIsGuest } from '@/components/AuthGuard'
  * 種目順序の自動設定、ゲストのCUD遮断は既存仕組みのまま。
  */
 export default function WorkoutForm() {
-  const router = useRouter()
   const { showToast } = useToast()
   const isGuest = useIsGuest()
   const blockGuest = useGuestGuard()
@@ -149,14 +147,6 @@ export default function WorkoutForm() {
         exerciseOrder={exerciseOrder}
         onSelectedExerciseChange={setSelectedExercise}
       />
-
-      <button
-        type="button"
-        onClick={() => router.back()}
-        className="rounded-full border border-night-border px-4 py-2 font-bold text-night-muted"
-      >
-        戻る
-      </button>
 
       <ExerciseHistoryTable
         selectedExercise={selectedExercise}

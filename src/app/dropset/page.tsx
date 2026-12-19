@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { useRouter } from 'next/navigation'
+import { BackButton } from '@/components/BackButton'
 import { useDropsetWorkout } from './hooks/useDropsetWorkout'
 import { RoutineList } from './components/RoutineList'
 import { DropsetRoutine } from '@/types/types'
@@ -11,7 +11,6 @@ import { PageSkeleton } from '@/components/Skeleton'
 export default function DropsetPage() {
   const { routines, loading, error, saveSet } = useDropsetWorkout()
   const [selectedRoutineName, setSelectedRoutineName] = React.useState<string>('')
-  const router = useRouter()
   const isGuest = useIsGuest()
 
   // ユニークなルーチン名を取得
@@ -46,12 +45,7 @@ export default function DropsetPage() {
     <main className="max-w-4xl mx-auto p-6 space-y-6 bg-white min-h-screen">
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold text-gray-800">🔥 短時間用筋トレ記録</h1>
-        <button
-          onClick={() => router.back()}
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition"
-        >
-          戻る
-        </button>
+        <BackButton />
       </div>
 
       {isGuest && <GuestNotice />}

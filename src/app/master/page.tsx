@@ -1,5 +1,5 @@
 'use client'
-import { useRouter } from 'next/navigation'
+import { BackButton } from '@/components/BackButton'
 import { GuestNotice, useIsGuest } from '@/components/AuthGuard'
 import { useMasterData } from './hooks/useMasterData'
 import { ExerciseSection } from './components/ExerciseSection'
@@ -17,7 +17,6 @@ import { StatusModal } from './components/StatusModal'
  * 対象のコンポーネントを読むこと。
  */
 export default function MasterPage() {
-  const router = useRouter()
   const isGuest = useIsGuest()
   const {
     exercises,
@@ -48,12 +47,7 @@ export default function MasterPage() {
     <main className="max-w-4xl mx-auto p-6 space-y-8 bg-white min-h-screen">
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold text-gray-800">🛠️ マスタ管理</h1>
-        <button
-          onClick={() => router.back()}
-          className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 transition"
-        >
-          戻る
-        </button>
+        <BackButton />
       </div>
 
       {isGuest && <GuestNotice />}

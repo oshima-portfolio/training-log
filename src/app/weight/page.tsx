@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { BackButton } from '@/components/BackButton'
 import { supabase } from '@/lib/supabase'
 import { useWeightData } from './hooks/useWeightData'
 import MonthlyAverageTable from './components/MonthlyAverageTable'
@@ -22,7 +22,6 @@ import { GuestNotice, useGuestGuard, useIsGuest } from '@/components/AuthGuard'
  */
 export default function WeightForm() {
   // 画面の移動用の処理
-  const router = useRouter()
   const { showToast } = useToast()
   const isGuest = useIsGuest()
   const blockGuest = useGuestGuard()
@@ -155,13 +154,7 @@ export default function WeightForm() {
       </div>
       </div>
 
-      {/* 戻るボタン */}
-      <button
-        onClick={() => router.back()}
-        className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition"
-      >
-        戻る
-      </button>
+      <BackButton />
 
       {/* 月別平均体重 */}
       <section className="space-y-2">

@@ -1,0 +1,26 @@
+import Link from 'next/link'
+
+/**
+ * 共通の戻るボタン（候補11：戻る導線の統一、2026-12-19）。
+ *
+ * 何をしているか:
+ * - 下部ナビに無い画面（体重・短時間用・マスタ・CSV・AIチャット）から
+ *   トップへ戻る導線を、形・色・文言・戻り先まで全画面で揃える
+ * - 見た目は案Aダーク・スポーティのダークピル型（グラフ画面の旧戻るボタンが基準）
+ *
+ * 戻り先を router.back() ではなくトップ（/）に固定する理由:
+ * PWAや直接アクセスで履歴が無いときにアプリ外へ戻ってしまうのを防ぎ、
+ * どの画面からでも「戻る＝トップ」という予測可能な挙動にするため。
+ * 下部ナビのある画面（記録・グラフ・履歴）には置かない
+ * （ホームへ1タップで戻れるため重複する）。
+ */
+export function BackButton({ className = '' }: { className?: string }) {
+  return (
+    <Link
+      href="/"
+      className={`inline-flex items-center bg-night-raised border border-night-border text-foreground px-4 py-2 rounded-full hover:border-accent transition font-medium ${className}`}
+    >
+      ← 戻る
+    </Link>
+  )
+}

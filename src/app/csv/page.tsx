@@ -1,5 +1,5 @@
 'use client'
-import { useRouter } from 'next/navigation'
+import { BackButton } from '@/components/BackButton'
 import { useCSVData } from './hooks/useCSVData'
 import { generateTrainingCSV, downloadCSV } from './utils/csvExport'
 
@@ -10,7 +10,6 @@ import { generateTrainingCSV, downloadCSV } from './utils/csvExport'
  * 日付、体重、種目、セット数、重量、回数、ステータス、備考、順序を含みます。
  */
 export default function CsvPage() {
-  const router = useRouter()
   const { sets, weightsMap } = useCSVData()
 
   /**
@@ -35,13 +34,7 @@ export default function CsvPage() {
           📥 ダウンロード
         </button>
 
-        {/* 戻るボタン */}
-        <button
-          onClick={() => router.back()}
-          className="mt-2 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition"
-        >
-          戻る
-        </button>
+        <BackButton className="mt-2 self-start" />
       </div>
     </main>
   )

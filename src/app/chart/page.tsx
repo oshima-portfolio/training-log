@@ -1,6 +1,5 @@
 'use client'
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { useGraphSummary } from './hooks/useGraphSummary'
 import ActivityCard from './components/ActivityCard'
 import WeightCard from './components/WeightCard'
@@ -17,7 +16,6 @@ import DetailedAnalysis from './components/DetailedAnalysis'
  * 励まし・評価の文言は入れない。
  */
 export default function ChartPage() {
-  const router = useRouter()
   const summary = useGraphSummary()
   const [showDetails, setShowDetails] = useState(false)
 
@@ -60,12 +58,6 @@ export default function ChartPage() {
         )}
       </section>
 
-      <button
-        onClick={() => router.back()}
-        className="w-full md:w-auto bg-night-raised border border-night-border text-foreground px-6 py-3 rounded-full hover:border-accent transition font-medium"
-      >
-        ← 戻る
-      </button>
     </main>
   )
 }
