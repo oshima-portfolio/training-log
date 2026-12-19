@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderHook, act, waitFor } from '@testing-library/react'
 import { supabase } from '@/lib/supabase'
 import { fetchActiveExercises, fetchStatuses } from '@/lib/queries'
-import { fetchAllSets } from '@/lib/fetchAllSets'
 import { useWorkoutForm } from './useWorkoutForm'
 
 // 取得系とToastはモックし、フックの自動値設定（前回重量・前回1セット目の回数・セット番号・種目順序）を検証する
@@ -12,9 +11,6 @@ vi.mock('@/lib/supabase', () => ({
 vi.mock('@/lib/queries', () => ({
   fetchActiveExercises: vi.fn(),
   fetchStatuses: vi.fn(),
-}))
-vi.mock('@/lib/fetchAllSets', () => ({
-  fetchAllSets: vi.fn(),
 }))
 const showToast = vi.fn()
 vi.mock('@/components/Toast', () => ({
@@ -64,7 +60,6 @@ describe('useWorkoutForm（記録フォームの自動値設定）', () => {
       data: [{ id: 'status-1', name: 'メイン', statuses_id: 1 }],
       error: null,
     } as never)
-    vi.mocked(fetchAllSets).mockResolvedValue({ data: [], error: null } as never)
     mockSetsQueries({})
   })
 
@@ -234,18 +229,17 @@ describe('useWorkoutForm（記録フォームの自動値設定）', () => {
         exercise_order: 1,
       },
     ]
-    vi.mocked(fetchAllSets).mockResolvedValue({
-      data: history,
-      error: null,
-    } as never)
+    // 候補5：履歴は全件取得ではなく直近分（limit付き）で取得する
+    mockSetsQueries({
+      '*': { data: history, error: null },
+    })
     const { result } = renderHook(() => useWorkoutForm())
     await waitFor(() => expect(result.current.exercises).toHaveLength(1))
 
     act(() => result.current.setSelectedExercise('ダンベルプレス'))
     await waitFor(() => expect(result.current.exerciseHistory).toEqual(history))
-    expect(fetchAllSets).toHaveBeenCalledTimes(1)
 
     act(() => result.current.refreshHistory())
-    await waitFor(() => expect(fetchAllSets).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(result.current.exerciseHistory).toEqual(history))
   })
 })

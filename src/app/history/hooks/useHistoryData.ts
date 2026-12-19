@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
-import { fetchAllSets, fetchAllRows } from '@/lib/fetchAllSets'
 import { fetchExercises, fetchStatuses } from '@/lib/queries'
 import type { WorkoutSet, Exercise } from '@/types/types'
 import { toJSTString, normalizeRecordedTimeInput } from '@/utils/date'
@@ -14,14 +13,40 @@ import { useGuestGuard } from '@/components/AuthGuard'
  */
 export type HistoryEditForm = Partial<WorkoutSet>
 
+/** 履歴を1回に取得・表示する件数（直近分から「もっと見る」で追加。候補5） */
+export const HISTORY_PAGE_SIZE = 100
+
+/** 履歴の絞り込み条件（適用済みの条件で追加取得するために保持する） */
+export type HistoryFilters = {
+    exercise: string
+    status: string
+    startDate: string
+    endDate: string
+}
+
+export const EMPTY_HISTORY_FILTERS: HistoryFilters = {
+    exercise: '',
+    status: '',
+    startDate: '',
+    endDate: '',
+}
+
+/**
+ * 取得した1ページ分の件数から、続きがあるかを判定する。
+ * ページサイズちょうど返ってきたら続きがある可能性がある。
+ */
+export const hasMoreHistory = (pageLength: number): boolean =>
+    pageLength >= HISTORY_PAGE_SIZE
+
 /**
  * 履歴画面のデータ取得・フィルタリング・編集／削除ロジック。
  *
  * なぜ分離するか: page.tsx は画面全体の組み立てだけにし、状態と操作を
  * ここへ寄せることで、見た目の変更と保存・削除の挙動の変更を
  * 別々に読めるようにする。
- * 何をしているか: トレーニングセットの全履歴・体重データ・マスタデータの
- * 取得、フィルター状態、編集モーダルの開閉とフォーム状態、
+ * 何をしているか: トレーニングセットの履歴（直近分からページング取得。
+ * 絞り込みは全期間に対してサーバー側で効く）・表示中日付の体重データ・
+ * マスタデータの取得、フィルター状態、編集モーダルの開閉とフォーム状態、
  * 更新・削除の実行と失敗時のトースト表示までを持つ。
  *
  * ゲスト（閲覧専用）の遮断は useGuestGuard を更新・削除の実行前に呼ぶ
@@ -39,6 +64,11 @@ export const useHistoryData = () => {
     const [statuses, setStatuses] = useState<string[]>([])
     // 初回取得中かどうか（読み込み表示用。候補6）
     const [isLoading, setIsLoading] = useState(true)
+    // 「もっと見る」で追加取得中かどうか／続きがあるか（候補5）
+    const [isLoadingMore, setIsLoadingMore] = useState(false)
+    const [hasMore, setHasMore] = useState(false)
+    // 適用済みの絞り込み条件（追加取得はこの条件で続ける）
+    const [appliedFilters, setAppliedFilters] = useState<HistoryFilters>(EMPTY_HISTORY_FILTERS)
 
     // フィルター状態
     const [filterExercise, setFilterExercise] = useState('')
@@ -52,79 +82,138 @@ export const useHistoryData = () => {
     const [editForm, setEditForm] = useState<HistoryEditForm>({})
 
     /**
-     * 履歴データとマスタデータを取得
+     * 絞り込み条件で履歴を1ページ分取得する。
+     * 条件は全期間に対してサーバー側で効くため、直近分だけ表示しても
+     * 古い記録が絞り込みから漏れることはない（候補5）。
+     */
+    const fetchSetsPage = async (filters: HistoryFilters, from: number) => {
+        let query = supabase.from('sets').select('*')
+        if (filters.exercise) query = query.eq('exercise', filters.exercise)
+        if (filters.status) query = query.eq('status', filters.status)
+        if (filters.startDate) query = query.gte('date', filters.startDate)
+        if (filters.endDate) query = query.lte('date', filters.endDate)
+        return query
+            .order('date', { ascending: false })
+            .order('exercise_order', { ascending: true })
+            .order('set_number', { ascending: true })
+            .order('id', { ascending: true })
+            .range(from, from + HISTORY_PAGE_SIZE - 1)
+    }
+
+    /**
+     * 表示中の記録の日付に対応する体重だけを取得してマップへ足す。
+     * 体重の全期間取得はしない（候補5）。
+     */
+    const fetchWeightsFor = async (pageSets: WorkoutSet[]) => {
+        const dates = [...new Set(pageSets.map(set => toJSTString(set.date)))]
+        if (dates.length === 0) return { data: [], error: null }
+        return supabase
+            .from('weights')
+            .select('date, weight')
+            .in('date', dates)
+    }
+
+    const mergeWeights = (rows: { date: string; weight: number }[] | null) => {
+        if (!rows || rows.length === 0) return
+        setWeights(prev => {
+            const next = { ...prev }
+            rows.forEach(w => {
+                next[toJSTString(w.date)] = w.weight
+            })
+            return next
+        })
+    }
+
+    /**
+     * 履歴データとマスタデータを取得（履歴は直近1ページ分だけ）
      */
     useEffect(() => {
         const fetchData = async () => {
-            // 4件とも互いに依存しないため並行に取得する（待ち時間を合計から最長1件分へ）。
+            // 3件とも互いに依存しないため並行に取得する（待ち時間を合計から最長1件分へ）。
             // 失敗時のトーストは従来どおり下で1回だけ出す。
             const [
                 { data: setsData, error: setsError },
-                { data: weightsData, error: weightsError },
                 { data: exData, error: exError },
                 { data: stData, error: stError },
             ] = await Promise.all([
-                // トレーニングセットデータを取得（新しい順）
-                fetchAllSets<WorkoutSet>((from, to) => supabase
-                    .from('sets')
-                    .select('*')
-                    .order('date', { ascending: false })
-                    .order('exercise_order', { ascending: true })
-                    .order('set_number', { ascending: true })
-                    .order('id', { ascending: true })
-                    .range(from, to)),
-                // 体重データを取得（履歴の日付に紐付けるため全期間分が必要。
-                // 使うのはdateとweightだけなので列を絞り、1000件上限で
-                // 古い記録が切れないようページング取得する）
-                fetchAllRows<{ date: string; weight: number }>((from, to) => supabase
-                    .from('weights')
-                    .select('date, weight')
-                    .order('date', { ascending: true })
-                    .order('id', { ascending: true })
-                    .range(from, to)),
+                fetchSetsPage(EMPTY_HISTORY_FILTERS, 0),
                 // 種目マスタを取得
                 fetchExercises(),
                 // ステータスマスタを取得（名前だけ使うが、並び順は他画面と揃える）
                 fetchStatuses(),
             ])
 
+            // 体重は表示する日付分だけ後から取得する
+            const { data: weightsData, error: weightsError } =
+                await fetchWeightsFor(setsData ?? [])
+
             if (setsError || weightsError || exError || stError) {
                 console.error('データ取得失敗:', setsError?.message ?? weightsError?.message ?? exError?.message ?? stError?.message)
                 showToast('データの取得に失敗しました', 'error')
             }
 
-            // 体重データを日付キーのマップに変換
-            const weightMap: Record<string, number> = {}
-            weightsData?.forEach(w => {
-                const date = toJSTString(w.date)
-                weightMap[date] = w.weight
-            })
-
             setSets(setsData ?? [])
             setFilteredSets(setsData ?? [])
-            setWeights(weightMap)
+            setHasMore(hasMoreHistory(setsData?.length ?? 0))
+            mergeWeights(weightsData)
             setExercises(exData ?? [])
             setStatuses(stData?.map(s => s.name) ?? [])
             setIsLoading(false)
         }
 
         fetchData()
+    // 初回取得は1回だけ
     }, [showToast])
 
     /**
-     * フィルター条件に基づいてデータを絞り込む
+     * フィルター条件を適用して先頭ページから取得し直す。
+     * 絞り込みは全期間に効く（候補5の表示仕様）。
      */
-    const handleFilter = () => {
-        const filtered = sets.filter(set => {
-            const date = toJSTString(set.date)
-            return (
-                (!filterExercise || set.exercise === filterExercise) &&
-                (!filterStatus || set.status === filterStatus) &&
-                (!filterStartDate || date >= filterStartDate) &&
-                (!filterEndDate || date <= filterEndDate)
-            )
-        })
-        setFilteredSets(filtered)
+    const handleFilter = async () => {
+        const filters: HistoryFilters = {
+            exercise: filterExercise,
+            status: filterStatus,
+            startDate: filterStartDate,
+            endDate: filterEndDate,
+        }
+        setIsLoadingMore(true)
+        const { data: setsData, error: setsError } = await fetchSetsPage(filters, 0)
+        const { data: weightsData, error: weightsError } =
+            await fetchWeightsFor(setsData ?? [])
+        if (setsError || weightsError) {
+            console.error('データ取得失敗:', setsError?.message ?? weightsError?.message)
+            showToast('データの取得に失敗しました', 'error')
+        } else {
+            setAppliedFilters(filters)
+            setSets(setsData ?? [])
+            setFilteredSets(setsData ?? [])
+            setHasMore(hasMoreHistory(setsData?.length ?? 0))
+            mergeWeights(weightsData)
+        }
+        setIsLoadingMore(false)
+    }
+
+    /**
+     * 「もっと見る」：適用済みの絞り込み条件のまま次のページを追加する。
+     */
+    const loadMore = async () => {
+        if (isLoadingMore || !hasMore) return
+        setIsLoadingMore(true)
+        const { data: setsData, error: setsError } =
+            await fetchSetsPage(appliedFilters, sets.length)
+        const { data: weightsData, error: weightsError } =
+            await fetchWeightsFor(setsData ?? [])
+        if (setsError || weightsError) {
+            console.error('データ取得失敗:', setsError?.message ?? weightsError?.message)
+            showToast('データの取得に失敗しました', 'error')
+        } else {
+            const page = setsData ?? []
+            setSets(prev => [...prev, ...page])
+            setFilteredSets(prev => [...prev, ...page])
+            setHasMore(hasMoreHistory(page.length))
+            mergeWeights(weightsData)
+        }
+        setIsLoadingMore(false)
     }
 
     /**
@@ -255,6 +344,10 @@ export const useHistoryData = () => {
         handleEditSubmit,
         // 操作
         handleFilter,
-        handleDeleteSet
+        handleDeleteSet,
+        // ページング（候補5）
+        hasMore,
+        isLoadingMore,
+        loadMore
     }
 }

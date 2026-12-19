@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
-import { fetchAllSets } from '@/lib/fetchAllSets'
 import { fetchActiveExercises, fetchStatuses } from '@/lib/queries'
 import type { Exercise, Status, WorkoutSet } from '@/types/types'
 import { getTodayJST } from '@/utils/date'
@@ -15,6 +14,9 @@ import { useToast } from '@/components/Toast'
  * 
  * @returns {Object} フォーム関連の状態とデータ
  */
+/** 記録画面に表示する選択種目の履歴の上限（直近分） */
+export const EXERCISE_HISTORY_LIMIT = 100
+
 export const useWorkoutForm = () => {
     const { showToast } = useToast()
     // 今日の日付（YYYY-MM-DD形式）
@@ -205,7 +207,7 @@ export const useWorkoutForm = () => {
 
     /**
      * 選択種目の履歴を取得
-     * 種目を選択すると、その種目の全記録を新しい順で取得します
+     * 種目を選択すると、その種目の直近の記録を新しい順で取得します
      */
     useEffect(() => {
         const fetchExerciseHistory = async () => {
@@ -214,14 +216,16 @@ export const useWorkoutForm = () => {
                 return
             }
 
-            const { data, error } = await fetchAllSets<WorkoutSet>((from, to) => supabase
+            // 記録画面の下部表示用なので直近分だけ取得する（候補5）。
+            // 全期間の記録は履歴画面で絞り込んで見られる。
+            const { data, error } = await supabase
                 .from('sets')
                 .select('*')
                 .eq('exercise', selectedExercise)
                 .order('date', { ascending: false })
                 .order('set_number', { ascending: true })
                 .order('id', { ascending: true })
-                .range(from, to))
+                .limit(EXERCISE_HISTORY_LIMIT)
 
             if (error) {
                 console.error('sets取得失敗:', error.message)

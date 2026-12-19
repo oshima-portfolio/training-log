@@ -1,10 +1,9 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
-import { fetchAllSets } from '@/lib/fetchAllSets'
 import { fetchActiveExerciseCategories } from '@/lib/queries'
 import { getTodayJST } from '@/utils/date'
-import { calculatePartDaysAgo } from '@/app/topPageUtil'
+import { calculatePartDaysAgo, groupExerciseNamesByPart } from '@/app/topPageUtil'
 import { useToast } from '@/components/Toast'
 
 /** 部位ごとの最終トレーニング日からの経過日数（「胸：3日前」など） */
@@ -54,38 +53,42 @@ export function useTopPageData() {
      * 今日までの経過日数を計算して画面を更新する
      */
     const fetchPartDaysAgo = async () => {
-      // 種目マスタとトレーニングデータは互いに依存しないため並行に取得する。
+      // 部位ごとの最終日だけが必要なので、全履歴は取得しない（候補5）。
+      // 種目マスタから部位ごとの種目名をまとめ、部位ごとに最新1件だけを
+      // 並行に取得する。長期間やっていない部位も表示するため期間では絞らない。
       // （今日の記録は下の別effectで取得しており、そちらとも並行に走る）
-      // 部位ごとの最終日特定には種目と日付しか使わないため列を絞る。
-      // 長期間やっていない部位も表示するため期間では絞らない
-      const [
-        { data: exercisesData, error: exercisesError },
-        { data: setsData, error: setsError },
-      ] = await Promise.all([
-        fetchActiveExerciseCategories(),
-        fetchAllSets<LatestSet>((from, to) => supabase
-          .from('sets')
-          .select('exercise, date')
-          .order('date', { ascending: false })
-          .order('id', { ascending: true })
-          .range(from, to)),
-      ])
+      const { data: exercisesData, error: exercisesError } =
+        await fetchActiveExerciseCategories()
 
-      if (exercisesError || setsError) {
-        console.error('データ取得失敗:', exercisesError?.message ?? setsError?.message)
+      if (exercisesError || !exercisesData) {
+        console.error('データ取得失敗:', exercisesError?.message)
         showToast('データの取得に失敗しました', 'error')
-      }
-
-      // 種目マスタかトレーニング記録のどちらか一方が取得できない場合は強制終了
-      if (!exercisesData || !setsData) {
         setPartDaysLoaded(true)
         return
       }
 
+      const namesByPart = groupExerciseNamesByPart(exercisesData)
+      const latestResults = await Promise.all(
+        Object.values(namesByPart).map(names => supabase
+          .from('sets')
+          .select('exercise, date')
+          .in('exercise', names)
+          .order('date', { ascending: false })
+          .limit(1))
+      )
+      const setsError = latestResults.find(r => r.error)?.error
+      if (setsError) {
+        console.error('データ取得失敗:', setsError.message)
+        showToast('データの取得に失敗しました', 'error')
+        setPartDaysLoaded(true)
+        return
+      }
+      const setsData: LatestSet[] = latestResults.flatMap(r => r.data ?? [])
+
       // 今日の日付文字列（YYYY-MM-DD形式）を取得
       const todayStr = getTodayJST()
 
-      // 過去の全記録から各部位の最終トレーニング日を特定し、今日までの経過日数を計算してソートしたリストを返す
+      // 部位ごとの最新記録から経過日数を計算してソートしたリストを返す
       const records = calculatePartDaysAgo(exercisesData, setsData, todayStr)
 
       // 計算結果をステートに入れて画面を再描画

@@ -4,7 +4,6 @@ import HistoryFilter from './components/HistoryFilter'
 import HistoryTable from './components/HistoryTable'
 import HistoryEditModal from './components/HistoryEditModal'
 import { GuestNotice, useIsGuest } from '@/components/AuthGuard'
-import { PageSkeleton } from '@/components/Skeleton'
 
 /**
  * トレーニング履歴表示ページ。
@@ -22,7 +21,6 @@ export default function HistoryPage() {
 
   // 履歴データとフィルター・編集モーダルの状態を取得
   const {
-    isLoading,
     filteredSets,
     weights,
     exercises,
@@ -37,6 +35,9 @@ export default function HistoryPage() {
     setFilterEndDate,
     handleFilter,
     handleDeleteSet,
+    hasMore,
+    isLoadingMore,
+    loadMore,
     isEditModalOpen,
     setIsEditModalOpen,
     editForm,
@@ -44,8 +45,6 @@ export default function HistoryPage() {
     openEditModal,
     handleEditSubmit
   } = useHistoryData()
-
-  if (isLoading) return <PageSkeleton />
 
   return (
     <main className="max-w-5xl mx-auto p-6 space-y-6 bg-white">
@@ -76,6 +75,20 @@ export default function HistoryPage() {
         onDelete={handleDeleteSet}
         onEdit={openEditModal}
       />
+
+      {/* 直近分だけ表示し、続きはここから追加する（候補5） */}
+      {hasMore && (
+        <div className="text-center">
+          <button
+            type="button"
+            onClick={loadMore}
+            disabled={isLoadingMore}
+            className="rounded-full border border-gray-300 px-6 py-2 text-sm text-gray-700 disabled:opacity-50"
+          >
+            {isLoadingMore ? '読み込み中…' : 'もっと見る'}
+          </button>
+        </div>
+      )}
 
       {/* 編集モーダル */}
       <HistoryEditModal

@@ -15,6 +15,33 @@ export type RawSet = {
     [key: string]: unknown
 }
 
+// BIG3はマスタのカテゴリより優先して部位を決める（従来仕様）
+export const PART_OVERRIDES: Record<string, string> = {
+    'ベンチプレス': '胸',
+    'デッドリフト': '背中',
+    'スクワット': '脚',
+}
+
+/**
+ * 部位ごとに、その部位に属する種目名をまとめる。
+ * トップ画面が部位ごとの最新記録だけを取得するために使う
+ * （全履歴を取得せず、部位の数だけ最新1件を引く。候補5）。
+ * BIG3はマスタに無くても・非表示でも従来どおり部位判定の対象にする。
+ */
+export function groupExerciseNamesByPart(exercisesData: ExerciseMaster[]): Record<string, string[]> {
+    const byPart: Record<string, string[]> = {}
+    const add = (part: string, name: string) => {
+        byPart[part] = byPart[part] ?? []
+        if (!byPart[part].includes(name)) byPart[part].push(name)
+    }
+    exercisesData.forEach(ex => {
+        const part = PART_OVERRIDES[ex.name] || ex.category
+        if (part) add(part, ex.name)
+    })
+    Object.entries(PART_OVERRIDES).forEach(([name, part]) => add(part, name))
+    return byPart
+}
+
 /**
  * 過去の全記録から各部位の最終トレーニング日を特定し、
  * 今日までの経過日数を計算してソートしたリストを返す関数
@@ -30,12 +57,7 @@ export function calculatePartDaysAgo(
         if (ex.category) exerciseToCategory[ex.name] = ex.category
     })
 
-    // BIG3ルール
-    const overrides: Record<string, string> = {
-        'ベンチプレス': '胸',
-        'デッドリフト': '背中',
-        'スクワット': '脚',
-    }
+    const overrides = PART_OVERRIDES
 
     // 各部位毎の最新トレーニング日を記録する辞書
     const latestDatesByPart: Record<string, string> = {}
