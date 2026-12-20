@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderHook, act, waitFor } from '@testing-library/react'
 import { supabase } from '@/lib/supabase'
-import { fetchActiveExercises, fetchStatuses } from '@/lib/queries'
+import { fetchActiveExercises, fetchRecordStatuses } from '@/lib/queries'
 import { useWorkoutForm } from './useWorkoutForm'
 
 // 取得系とToastはモックし、フックの自動値設定（前回重量・前回1セット目の回数・セット番号・種目順序）を検証する
@@ -10,7 +10,7 @@ vi.mock('@/lib/supabase', () => ({
 }))
 vi.mock('@/lib/queries', () => ({
   fetchActiveExercises: vi.fn(),
-  fetchStatuses: vi.fn(),
+  fetchRecordStatuses: vi.fn(),
 }))
 const showToast = vi.fn()
 vi.mock('@/components/Toast', () => ({
@@ -56,7 +56,7 @@ describe('useWorkoutForm（記録フォームの自動値設定）', () => {
       ],
       error: null,
     } as never)
-    vi.mocked(fetchStatuses).mockResolvedValue({
+    vi.mocked(fetchRecordStatuses).mockResolvedValue({
       data: [{ id: 'status-1', name: 'メイン', statuses_id: 1 }],
       error: null,
     } as never)

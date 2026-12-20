@@ -60,12 +60,36 @@ export const fetchActiveExercises = async (): Promise<QueryResult<Exercise>> => 
 }
 
 /**
- * 全ステータスを表示順で取得する（記録・履歴・マスタ画面共通）
- * 履歴画面は名前だけ使うが、並び順を他画面と揃えるため同じ取得を使う。
+ * 全ステータスを表示順で取得する（履歴・マスタ画面用）
+ * 過去記録の表示・絞り込みとマスタ管理では、非表示にした
+ * ステータスも含めて全件が必要なため、ここでは絞らない。
  */
 export const fetchStatuses = async (): Promise<QueryResult<Status>> => {
     return supabase
         .from('statuses')
         .select('id, name, statuses_id')
         .order('statuses_id', { ascending: true })
+}
+
+/**
+ * 記録画面の選択肢から外すステータス名
+ * statusesテーブルに非表示フラグ（is_active）がないため、
+ * DBの行は削除せず、記録画面の選択肢だけコードで絞る
+ * （2026-12-20 ヨタロウ決定。過去記録はそのまま残る）。
+ */
+export const HIDDEN_RECORD_STATUS_NAMES = ['レストポーズ', 'フォーム確認'] as const
+
+/**
+ * 記録画面用のステータスを取得する
+ * 非表示ステータス（レストポーズ・フォーム確認）を除いて返す。
+ */
+export const fetchRecordStatuses = async (): Promise<QueryResult<Status>> => {
+    const { data, error } = await fetchStatuses()
+    if (!data) return { data, error }
+    return {
+        data: data.filter(
+            status => !(HIDDEN_RECORD_STATUS_NAMES as readonly string[]).includes(status.name)
+        ),
+        error,
+    }
 }

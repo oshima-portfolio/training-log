@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
-import { fetchActiveExercises, fetchStatuses } from '@/lib/queries'
+import { fetchActiveExercises, fetchRecordStatuses } from '@/lib/queries'
 import type { Exercise, Status, WorkoutSet } from '@/types/types'
 import { getTodayJST } from '@/utils/date'
 import { useToast } from '@/components/Toast'
@@ -70,7 +70,7 @@ export const useWorkoutForm = () => {
                 { data: st, error: stError },
             ] = await Promise.all([
                 fetchActiveExercises(),
-                fetchStatuses(),
+                fetchRecordStatuses(),
             ])
 
             if (exError || stError) {

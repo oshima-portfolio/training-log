@@ -5,6 +5,7 @@ import {
     fetchExercises,
     fetchActiveExercises,
     fetchStatuses,
+    fetchRecordStatuses,
 } from './queries'
 
 // Supabaseクライアントをモックし、クエリの組み立て（テーブル・列・絞り込み・並び順）を記録する
@@ -84,5 +85,21 @@ describe('lib/queries（マスタデータ取得の集約）', () => {
             { method: 'select', args: ['id, name, statuses_id'] },
             { method: 'order', args: ['statuses_id', { ascending: true }] },
         ])
+    })
+
+    it('fetchRecordStatuses はレストポーズ・フォーム確認を除いて返すこと', async () => {
+        const all = [
+            { id: 's1', name: 'ウォームアップ', statuses_id: 1 },
+            { id: 's2', name: 'メイン', statuses_id: 2 },
+            { id: 's3', name: 'レストポーズ', statuses_id: 3 },
+            { id: 's4', name: 'フォーム確認', statuses_id: 4 },
+        ]
+        const { query } = mockQuery({ data: all, error: null })
+        vi.mocked(supabase.from).mockReturnValue(query as never)
+
+        const { data, error } = await fetchRecordStatuses()
+
+        expect(data?.map(s => s.name)).toEqual(['ウォームアップ', 'メイン'])
+        expect(error).toBeNull()
     })
 })
