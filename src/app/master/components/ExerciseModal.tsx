@@ -42,8 +42,9 @@ export function ExerciseModal({
     >
       <form onSubmit={onSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm text-night-muted">種目ID (exercises_id)</label>
+          <label htmlFor="exercise-modal-id" className="block text-sm text-night-muted">種目ID (exercises_id)</label>
           <input
+            id="exercise-modal-id"
             type="number"
             required
             className="mt-1 block w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
@@ -52,8 +53,9 @@ export function ExerciseModal({
           />
         </div>
         <div>
-          <label className="block text-sm text-night-muted">種目名</label>
+          <label htmlFor="exercise-modal-name" className="block text-sm text-night-muted">種目名</label>
           <input
+            id="exercise-modal-name"
             type="text"
             required
             className="mt-1 block w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
@@ -62,8 +64,9 @@ export function ExerciseModal({
           />
         </div>
         <div>
-          <label className="block text-sm text-night-muted">カテゴリ</label>
+          <label htmlFor="exercise-modal-category" className="block text-sm text-night-muted">カテゴリ</label>
           <input
+            id="exercise-modal-category"
             type="text"
             required
             className="mt-1 block w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"

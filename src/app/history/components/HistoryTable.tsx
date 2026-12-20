@@ -80,12 +80,14 @@ export default function HistoryTable({ sets, weights, onDelete, onEdit }: Histor
                                     <p className="mt-1 whitespace-nowrap">
                                         <button
                                             onClick={() => onEdit(set)}
+                                            aria-label={`${date} ${set.exercise}の記録を編集`}
                                             className="rounded-full border border-night-border px-3 py-1 text-xs font-medium transition hover:border-accent"
                                         >
                                             編集
                                         </button>
                                         <button
                                             onClick={() => handleDelete(set.id)}
+                                            aria-label={`${date} ${set.exercise}の記録を削除`}
                                             className="ml-2 rounded-full border border-night-border px-3 py-1 text-xs font-medium text-accent-strong transition hover:border-accent"
                                         >
                                             削除

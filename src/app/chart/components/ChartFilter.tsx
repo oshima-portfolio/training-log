@@ -49,7 +49,7 @@ function PillGroup<T extends string>({
     return (
         <div>
             <p className="block text-base font-semibold mb-2">{label}</p>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
                 {options.map(option => (
                     <button
                         key={option.value}

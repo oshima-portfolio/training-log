@@ -51,8 +51,9 @@ export default function HistoryFilter({
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                 {/* 種目フィルター */}
                 <div>
-                    <label className="mb-1 block text-sm text-night-muted">種目</label>
+                    <label htmlFor="history-filter-exercise" className="mb-1 block text-sm text-night-muted">種目</label>
                     <select
+                        id="history-filter-exercise"
                         value={filterExercise}
                         onChange={e => onExerciseChange(e.target.value)}
                         className="w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
@@ -68,8 +69,9 @@ export default function HistoryFilter({
 
                 {/* ステータスフィルター */}
                 <div>
-                    <label className="mb-1 block text-sm text-night-muted">ステータス</label>
+                    <label htmlFor="history-filter-status" className="mb-1 block text-sm text-night-muted">ステータス</label>
                     <select
+                        id="history-filter-status"
                         value={filterStatus}
                         onChange={e => onStatusChange(e.target.value)}
                         className="w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
@@ -85,8 +87,9 @@ export default function HistoryFilter({
 
                 {/* 開始日フィルター */}
                 <div>
-                    <label className="mb-1 block text-sm text-night-muted">開始日</label>
+                    <label htmlFor="history-filter-start-date" className="mb-1 block text-sm text-night-muted">開始日</label>
                     <input
+                        id="history-filter-start-date"
                         type="date"
                         value={filterStartDate}
                         onChange={e => onStartDateChange(e.target.value)}
@@ -96,8 +99,9 @@ export default function HistoryFilter({
 
                 {/* 終了日フィルター */}
                 <div>
-                    <label className="mb-1 block text-sm text-night-muted">終了日</label>
+                    <label htmlFor="history-filter-end-date" className="mb-1 block text-sm text-night-muted">終了日</label>
                     <input
+                        id="history-filter-end-date"
                         type="date"
                         value={filterEndDate}
                         onChange={e => onEndDateChange(e.target.value)}

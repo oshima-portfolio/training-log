@@ -42,8 +42,9 @@ export function StatusModal({
     >
       <form onSubmit={onSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm text-night-muted">ステータスID (statuses_id)</label>
+          <label htmlFor="status-modal-id" className="block text-sm text-night-muted">ステータスID (statuses_id)</label>
           <input
+            id="status-modal-id"
             type="number"
             required
             className="mt-1 block w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
@@ -52,8 +53,9 @@ export function StatusModal({
           />
         </div>
         <div>
-          <label className="block text-sm text-night-muted">ステータス名</label>
+          <label htmlFor="status-modal-name" className="block text-sm text-night-muted">ステータス名</label>
           <input
+            id="status-modal-name"
             type="text"
             required
             className="mt-1 block w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"

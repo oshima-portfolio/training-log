@@ -49,9 +49,90 @@ describe('Modal Component', () => {
     //   ...
     // </button>
     // なので、テキストが "Close" である要素の親ボタンか、getByRole('button') を使う
-    const closeButton = screen.getByRole('button');
+    const closeButton = screen.getByRole('button', { name: '閉じる' });
     fireEvent.click(closeButton);
 
     expect(onCloseMock).toHaveBeenCalledTimes(1);
+  });
+
+  // 候補7（アクセシビリティ底上げ）の回帰テスト
+  it('dialog ロールとタイトルの関連付けを持つこと', () => {
+    render(
+      <Modal {...defaultProps}>
+        <div>モーダルのコンテンツ</div>
+      </Modal>
+    );
+    const dialog = screen.getByRole('dialog', { name: 'テストモーダル' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+  });
+
+  it('開いたらダイアログ本体へフォーカスが移ること', () => {
+    render(
+      <Modal {...defaultProps}>
+        <button type="button">中のボタン</button>
+      </Modal>
+    );
+    expect(screen.getByRole('dialog')).toHaveFocus();
+  });
+
+  it('Escape キーで onClose が呼び出されること', () => {
+    const onCloseMock = vi.fn();
+    render(
+      <Modal {...defaultProps} onClose={onCloseMock}>
+        <div>モーダルのコンテンツ</div>
+      </Modal>
+    );
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onCloseMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('Tab はモーダル内を循環し、背景へ抜けないこと', () => {
+    render(
+      <Modal {...defaultProps}>
+        <button type="button">最初のボタン</button>
+        <button type="button">最後のボタン</button>
+      </Modal>
+    );
+    const last = screen.getByRole('button', { name: '最後のボタン' });
+    last.focus();
+    fireEvent.keyDown(document, { key: 'Tab' });
+    // 先頭は閉じるボタン
+    expect(screen.getByRole('button', { name: '閉じる' })).toHaveFocus();
+
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+    expect(last).toHaveFocus();
+  });
+
+  it('閉じたら開く前にフォーカスがあった要素へ戻ること', () => {
+    const { rerender } = render(
+      <>
+        <button type="button">開くボタン</button>
+        <Modal {...defaultProps} isOpen={false}>
+          <div>モーダルのコンテンツ</div>
+        </Modal>
+      </>
+    );
+    const opener = screen.getByRole('button', { name: '開くボタン' });
+    opener.focus();
+
+    rerender(
+      <>
+        <button type="button">開くボタン</button>
+        <Modal {...defaultProps} isOpen>
+          <div>モーダルのコンテンツ</div>
+        </Modal>
+      </>
+    );
+    expect(screen.getByRole('dialog')).toHaveFocus();
+
+    rerender(
+      <>
+        <button type="button">開くボタン</button>
+        <Modal {...defaultProps} isOpen={false}>
+          <div>モーダルのコンテンツ</div>
+        </Modal>
+      </>
+    );
+    expect(opener).toHaveFocus();
   });
 });

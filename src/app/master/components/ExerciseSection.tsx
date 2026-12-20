@@ -50,6 +50,7 @@ export function ExerciseSection({
         </label>
         <button
           onClick={onAddExercise}
+          aria-label="種目を追加"
           className="rounded-xl bg-accent px-4 py-2 font-semibold text-white transition hover:bg-accent-strong"
         >
           ＋ 追加
@@ -73,12 +74,14 @@ export function ExerciseSection({
             </span>
             <button
               onClick={() => onEditExercise(ex)}
+              aria-label={`${ex.name}を編集`}
               className="shrink-0 rounded-full border border-night-border px-3 py-1 text-xs font-medium transition hover:border-accent"
             >
               編集
             </button>
             <button
               onClick={() => onToggleExerciseActive(ex)}
+              aria-label={`${ex.name}を${ex.is_active ? '非表示' : '再表示'}`}
               className={`shrink-0 rounded-full border border-night-border px-3 py-1 text-xs font-medium transition hover:border-accent ${ex.is_active ? 'text-accent-strong' : 'text-amber-gym'}`}
             >
               {ex.is_active ? '非表示' : '再表示'}

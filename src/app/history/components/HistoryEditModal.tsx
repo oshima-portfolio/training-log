@@ -45,8 +45,9 @@ export default function HistoryEditModal({
     <Modal isOpen={isOpen} onClose={onClose} title="記録を編集">
       <form onSubmit={onSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm text-night-muted">日付</label>
+          <label htmlFor="history-edit-date" className="block text-sm text-night-muted">日付</label>
           <input
+            id="history-edit-date"
             type="date"
             required
             className="mt-1 block w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
@@ -55,8 +56,9 @@ export default function HistoryEditModal({
           />
         </div>
         <div>
-          <label className="block text-sm text-night-muted">時刻（空欄で時刻なし）</label>
+          <label htmlFor="history-edit-time" className="block text-sm text-night-muted">時刻（空欄で時刻なし）</label>
           <input
+            id="history-edit-time"
             type="time"
             className="mt-1 block w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
             value={form.recorded_time ? form.recorded_time.slice(0, 5) : ''}
@@ -64,8 +66,9 @@ export default function HistoryEditModal({
           />
         </div>
         <div>
-          <label className="block text-sm text-night-muted">種目</label>
+          <label htmlFor="history-edit-exercise" className="block text-sm text-night-muted">種目</label>
           <select
+            id="history-edit-exercise"
             required
             className="mt-1 block w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
             value={form.exercise || ''}
@@ -81,8 +84,9 @@ export default function HistoryEditModal({
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm text-night-muted">重量 (kg)</label>
+            <label htmlFor="history-edit-weight" className="block text-sm text-night-muted">重量 (kg)</label>
             <select
+              id="history-edit-weight"
               required
               className="mt-1 block w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
               value={form.weight || ''}
@@ -97,8 +101,9 @@ export default function HistoryEditModal({
             </select>
           </div>
           <div>
-            <label className="block text-sm text-night-muted">回数</label>
+            <label htmlFor="history-edit-reps" className="block text-sm text-night-muted">回数</label>
             <input
+              id="history-edit-reps"
               type="number"
               required
               className="mt-1 block w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
@@ -108,8 +113,9 @@ export default function HistoryEditModal({
           </div>
         </div>
         <div>
-          <label className="block text-sm text-night-muted">セット数</label>
+          <label htmlFor="history-edit-set-number" className="block text-sm text-night-muted">セット数</label>
           <input
+            id="history-edit-set-number"
             type="number"
             className="mt-1 block w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
             value={form.set_number || ''}
@@ -117,8 +123,9 @@ export default function HistoryEditModal({
           />
         </div>
         <div>
-          <label className="block text-sm text-night-muted">ステータス</label>
+          <label htmlFor="history-edit-status" className="block text-sm text-night-muted">ステータス</label>
           <select
+            id="history-edit-status"
             required
             className="mt-1 block w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
             value={form.status || ''}
@@ -133,8 +140,9 @@ export default function HistoryEditModal({
           </select>
         </div>
         <div>
-          <label className="block text-sm text-night-muted">備考</label>
+          <label htmlFor="history-edit-note" className="block text-sm text-night-muted">備考</label>
           <textarea
+            id="history-edit-note"
             className="mt-1 block w-full rounded-xl border border-night-border bg-night-raised p-2 focus:outline-none focus:ring-2 focus:ring-accent"
             value={form.note || ''}
             onChange={e => onFormChange({ ...form, note: e.target.value })}

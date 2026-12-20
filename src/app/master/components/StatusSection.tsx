@@ -33,6 +33,7 @@ export function StatusSection({
         <h2 className="text-lg font-semibold">ステータス</h2>
         <button
           onClick={onAddStatus}
+          aria-label="ステータスを追加"
           className="ml-auto rounded-xl bg-accent px-4 py-2 font-semibold text-white transition hover:bg-accent-strong"
         >
           ＋ 追加
@@ -50,12 +51,14 @@ export function StatusSection({
             <span className="min-w-0 flex-1 truncate font-semibold">{st.name}</span>
             <button
               onClick={() => onEditStatus(st)}
+              aria-label={`${st.name}を編集`}
               className="shrink-0 rounded-full border border-night-border px-3 py-1 text-xs font-medium transition hover:border-accent"
             >
               編集
             </button>
             <button
               onClick={() => onDeleteStatus(st.id)}
+              aria-label={`${st.name}を削除`}
               className="shrink-0 rounded-full border border-night-border px-3 py-1 text-xs font-medium text-accent-strong transition hover:border-accent"
             >
               削除

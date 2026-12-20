@@ -154,7 +154,7 @@ className="w-full rounded-2xl border border-night-border p-3 text-base"
 </span>
 )}
 </span>
-<div className="flex flex-wrap gap-2">
+<div className="flex flex-wrap gap-2" role="group" aria-label="ステータス">
 {statuses.map(s => (
 <button
 key={s.id}
