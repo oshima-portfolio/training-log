@@ -17,12 +17,12 @@ describe('ErrorPage / NotFound', () => {
     expect(screen.queryByText(/secret detail/)).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'もう一度試す' }))
     expect(reset).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('link', { name: '← 戻る' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: '戻る' })).toHaveAttribute('href', '/')
   })
 
   it('404画面はトップへの導線を出す', () => {
     render(<NotFound />)
     expect(screen.getByText('ページが見つかりません')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '← 戻る' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: '戻る' })).toHaveAttribute('href', '/')
   })
 })
