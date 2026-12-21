@@ -77,4 +77,30 @@ describe("public/sw.js の安全条件", () => {
     // Supabase のホスト名をキャッシュ対象として書いていないこと
     expect(swSource).not.toContain("supabase.co");
   });
+
+  it("オフライン時は静的な案内画面だけを返す（記録キューは持たない）", () => {
+    // ページ遷移はネットワーク優先で、失敗時だけ /offline.html を返す
+    expect(swSource).toContain('const OFFLINE_URL = "/offline.html"');
+    expect(swSource).toContain("caches.match(OFFLINE_URL)");
+    // オフライン画面を先読みキャッシュに含める
+    expect(swSource).toContain("OFFLINE_URL];");
+  });
+});
+
+describe("public/offline.html", () => {
+  const offlineSource = readFileSync(
+    path.resolve(process.cwd(), "public/offline.html"),
+    "utf-8"
+  );
+
+  it("オフライン案内と再試行導線を持つ", () => {
+    expect(offlineSource).toContain("オフラインです");
+    expect(offlineSource).toContain("電波が戻ったら開き直してください");
+    expect(offlineSource).toContain("location.reload()");
+  });
+
+  it("外部通信や記録データを含まない静的画面である", () => {
+    expect(offlineSource).not.toContain("supabase");
+    expect(offlineSource).not.toContain("fetch(");
+  });
 });

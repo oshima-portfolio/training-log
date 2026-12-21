@@ -8,14 +8,16 @@
  * - /api/ と、Supabase API などの別オリジン通信、
  *   GET以外、Authorizationヘッダ付きリクエストは一切触らない。
  *   認証レスポンスや記録データをキャッシュに残さないため。
- * - オフライン時は静的アセットだけキャッシュから返り、画面自体は
- *   ブラウザ標準のオフライン表示になる（最小構成として許容）。
+ * - オフライン時は、ページ遷移の失敗時だけ静的な案内画面
+ *   （/offline.html）を返す。記録のオフライン保存・再送はしない
+ *   （2026-12-21 ヨタロウ決定：フォールバック画面のみ）。
  */
 
-const CACHE_NAME = "training-log-static-v1";
+const CACHE_NAME = "training-log-static-v2";
+const OFFLINE_URL = "/offline.html";
 
-// インストール時に先読みするアイコン類（認証不要の静的ファイルのみ）
-const PRECACHE_URLS = ["/icon.svg", "/pwa-icon/192", "/pwa-icon/512"];
+// インストール時に先読みする静的ファイル（認証不要のもののみ）
+const PRECACHE_URLS = ["/icon.svg", "/pwa-icon/192", "/pwa-icon/512", OFFLINE_URL];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -64,8 +66,24 @@ self.addEventListener("fetch", (event) => {
   // 別オリジン（Supabase API等）は触らない
   if (url.origin !== self.location.origin) return;
 
-  // ページ遷移は常にネットワーク（認証・ゲスト表示を古いHTMLで壊さない）
-  if (request.mode === "navigate") return;
+  // ページ遷移は常にネットワーク優先（認証・ゲスト表示を古いHTMLで壊さない）。
+  // ネットワークに届かないときだけ、静的なオフライン案内画面を返す。
+  // 案内画面には記録データも認証情報も含まれない。
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request).catch(() =>
+        caches.match(OFFLINE_URL).then(
+          (cached) =>
+            cached ??
+            new Response("オフラインです", {
+              status: 503,
+              headers: { "Content-Type": "text/plain; charset=utf-8" },
+            })
+        )
+      )
+    );
+    return;
+  }
 
   // APIは触らない（認証付きレスポンスを残さない）
   if (url.pathname.startsWith("/api/")) return;
