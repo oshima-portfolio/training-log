@@ -60,7 +60,8 @@ describe('submitWorkoutData（記録のDB登録）', () => {
       '8',
       'メモ',
       '2',
-      '1'
+      '1',
+      'req-0001'
     )
 
     expect(supabase.from).toHaveBeenCalledWith('sets')
@@ -76,9 +77,10 @@ describe('submitWorkoutData（記録のDB登録）', () => {
         exercise_order: 1,
         // 記録日が今日でない（後入れ）ため時刻なし
         recorded_time: null,
+        client_request_id: 'req-0001',
       },
     ])
-    expect(result).toEqual({ success: true })
+    expect(result).toEqual({ success: true, duplicate: false })
   })
 
   it('メイン以外は set_number を null にして insert すること', async () => {
@@ -93,7 +95,8 @@ describe('submitWorkoutData（記録のDB登録）', () => {
       '10',
       '',
       '3',
-      '1'
+      '1',
+      'req-0002'
     )
 
     expect(insert.mock.calls[0][0][0].set_number).toBeNull()
@@ -102,7 +105,7 @@ describe('submitWorkoutData（記録のDB登録）', () => {
   it('insert がエラーの場合は失敗とエラーメッセージを返すこと', async () => {
     const insert = vi
       .fn()
-      .mockResolvedValue({ error: { message: 'insert failed' } })
+      .mockResolvedValue({ error: { code: '42501', message: 'insert failed' } })
     vi.mocked(supabase.from).mockReturnValue({ insert } as never)
 
     const result = await submitWorkoutData(
@@ -113,7 +116,8 @@ describe('submitWorkoutData（記録のDB登録）', () => {
       '8',
       '',
       '1',
-      '1'
+      '1',
+      'req-0003'
     )
 
     expect(result).toEqual({ success: false, error: 'insert failed' })
@@ -133,9 +137,36 @@ describe('submitWorkoutData（記録のDB登録）', () => {
       '10',
       '',
       '1',
-      '1'
+      '1',
+      'req-0003'
     )
 
     expect(insert.mock.calls[0][0][0].recorded_time).toBe('20:56:23')
+  })
+
+  it('ユニーク違反（23505）は既に記録済みとして duplicate 付き成功を返すこと', async () => {
+    const insert = vi.fn().mockResolvedValue({
+      error: {
+        code: '23505',
+        message:
+          'duplicate key value violates unique constraint "sets_client_request_id_key"',
+      },
+    })
+    vi.mocked(supabase.from).mockReturnValue({ insert } as never)
+
+    const result = await submitWorkoutData(
+      '2026-12-17',
+      'ワンハンドロウ',
+      'メイン',
+      '22.5',
+      '8',
+      '',
+      '1',
+      '1',
+      'req-0001'
+    )
+
+    expect(insert.mock.calls[0][0][0].client_request_id).toBe('req-0001')
+    expect(result).toEqual({ success: true, duplicate: true })
   })
 })

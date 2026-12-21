@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useWorkoutForm } from './hooks/useWorkoutForm'
 import WorkoutFormInputs from './components/WorkoutFormInputs'
 import ExerciseHistoryTable from './components/ExerciseHistoryTable'
@@ -28,6 +28,11 @@ export default function WorkoutForm() {
 
   // 送信中フラグ（二重登録防止）
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  // 冪等キー（次期候補3）。通信失敗で同じ入力のまま再試行する間は
+  // 同じキーを使い回し、サーバー側のユニーク制約で二重登録を防ぐ。
+  // 入力が変わったら新しいキー、成功したら破棄して次セットは新規キー
+  const pendingRequestRef = useRef<{ key: string; fingerprint: string } | null>(null)
 
   const {
     today,
@@ -79,6 +84,16 @@ export default function WorkoutForm() {
       return
     }
 
+    // 入力内容の指紋。記録時刻は含めない（再試行で時刻が変わっても
+    // 同じ送信として扱うため）
+    const fingerprint = JSON.stringify([
+      recordDate, exercise, status, weight, reps, note, setNumber, exerciseOrder,
+    ])
+    if (pendingRequestRef.current?.fingerprint !== fingerprint) {
+      pendingRequestRef.current = { key: crypto.randomUUID(), fingerprint }
+    }
+    const clientRequestId = pendingRequestRef.current.key
+
     setIsSubmitting(true)
     try {
       const result = await submitWorkoutData(
@@ -89,15 +104,20 @@ export default function WorkoutForm() {
         reps,
         note,
         setNumber,
-        exerciseOrder
+        exerciseOrder,
+        clientRequestId
       )
 
       if (!result.success) {
+        // 失敗時はキーを保持し、同じ入力での再試行に使い回す
         showToast('登録失敗: ' + result.error, 'error')
         return
       }
 
-      showToast('✅ 記録しました！', 'success')
+      // 成功（既に記録済みの duplicate 含む）したらキーを破棄し、
+      // 次のセットは新しいキーで送る
+      pendingRequestRef.current = null
+      showToast(result.duplicate ? '✅ 記録済みです' : '✅ 記録しました！', 'success')
       refreshHistory()
 
       // 重量・回数はそのまま残し、2セット目以降は必要な分だけ直して記録できる
