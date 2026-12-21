@@ -84,30 +84,30 @@ export default function ResetPasswordPage() {
   const isGuest = session ? isGuestUser(session.user.app_metadata) : false
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-6 space-y-8">
-      <h1 className="text-2xl font-bold text-gray-800">🏋️ トレーニング記録</h1>
+    <main className="min-h-screen flex flex-col items-center justify-center bg-night p-6 space-y-8">
+      <h1 className="text-2xl font-bold text-foreground">🏋️ トレーニング記録</h1>
 
       {!session ? (
-        <div className="w-full max-w-sm space-y-4 rounded-lg border bg-white p-6 shadow">
-          <p className="text-sm text-gray-600">
+        <div className="w-full max-w-sm space-y-4 rounded-lg border border-night-border bg-night-surface p-6 shadow">
+          <p className="text-sm text-night-muted">
             リンクの有効期限が切れているか、無効なリンクです。
             ログイン画面からもう一度パスワード再設定用のメールを送信してください。
           </p>
           <Link
             href="/login"
-            className="block w-full rounded bg-blue-600 px-4 py-2 text-center font-bold text-white shadow hover:bg-blue-700 transition"
+            className="block w-full rounded bg-accent px-4 py-2 text-center font-bold text-white shadow hover:bg-accent-strong transition"
           >
             ログイン画面へ
           </Link>
         </div>
       ) : isGuest ? (
-        <div className="w-full max-w-sm space-y-4 rounded-lg border bg-white p-6 shadow">
-          <p className="text-sm text-gray-600">
+        <div className="w-full max-w-sm space-y-4 rounded-lg border border-night-border bg-night-surface p-6 shadow">
+          <p className="text-sm text-night-muted">
             👀 ゲストは閲覧専用です。パスワードの変更はできません。
           </p>
           <Link
             href="/"
-            className="block w-full rounded bg-blue-600 px-4 py-2 text-center font-bold text-white shadow hover:bg-blue-700 transition"
+            className="block w-full rounded bg-accent px-4 py-2 text-center font-bold text-white shadow hover:bg-accent-strong transition"
           >
             トップへ
           </Link>
@@ -115,11 +115,11 @@ export default function ResetPasswordPage() {
       ) : (
         <form
           onSubmit={handleSubmit}
-          className="w-full max-w-sm space-y-4 rounded-lg border bg-white p-6 shadow"
+          className="w-full max-w-sm space-y-4 rounded-lg border border-night-border bg-night-surface p-6 shadow"
         >
-          <p className="text-sm text-gray-600">新しいパスワードを設定してください。</p>
+          <p className="text-sm text-night-muted">新しいパスワードを設定してください。</p>
           <div className="space-y-1">
-            <label htmlFor="new-password" className="block text-sm text-gray-600">
+            <label htmlFor="new-password" className="block text-sm text-night-muted">
               新しいパスワード（8文字以上）
             </label>
             <input
@@ -128,11 +128,11 @@ export default function ResetPasswordPage() {
               autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded border px-3 py-2"
+              className="w-full rounded border border-night-border px-3 py-2"
             />
           </div>
           <div className="space-y-1">
-            <label htmlFor="new-password-confirm" className="block text-sm text-gray-600">
+            <label htmlFor="new-password-confirm" className="block text-sm text-night-muted">
               新しいパスワード（確認）
             </label>
             <input
@@ -141,13 +141,13 @@ export default function ResetPasswordPage() {
               autoComplete="new-password"
               value={passwordConfirm}
               onChange={(e) => setPasswordConfirm(e.target.value)}
-              className="w-full rounded border px-3 py-2"
+              className="w-full rounded border border-night-border px-3 py-2"
             />
           </div>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded bg-blue-600 px-4 py-2 font-bold text-white shadow hover:bg-blue-700 disabled:bg-blue-300 transition"
+            className="w-full rounded bg-accent px-4 py-2 font-bold text-white shadow hover:bg-accent-strong disabled:opacity-50 transition"
           >
             {isSubmitting ? '変更中...' : 'パスワードを変更する'}
           </button>

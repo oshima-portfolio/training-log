@@ -25,7 +25,7 @@ export function LogoutButton() {
       type="button"
       onClick={logout}
       disabled={isLoggingOut}
-      className="fixed top-1 right-3 z-50 text-[11px] leading-none text-gray-400 hover:text-gray-600 transition disabled:opacity-50"
+      className="fixed top-1 right-3 z-50 text-[11px] leading-none text-night-muted hover:text-foreground transition disabled:opacity-50"
     >
       ログアウト
     </button>
@@ -35,7 +35,7 @@ export function LogoutButton() {
 /** ゲストログイン中に表示する閲覧専用の案内 */
 export function GuestNotice() {
   return (
-    <p className="text-sm text-gray-500 bg-gray-100 rounded px-3 py-2">
+    <p className="text-sm text-night-muted bg-night-raised rounded px-3 py-2">
       👀 ゲスト（閲覧専用）です。画面や記録は確認できますが、追加・編集・削除はできません。
     </p>
   )

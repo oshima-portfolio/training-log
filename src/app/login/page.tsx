@@ -81,15 +81,15 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-6 space-y-8">
-      <h1 className="text-2xl font-bold text-gray-800">🏋️ トレーニング記録</h1>
+    <main className="min-h-screen flex flex-col items-center justify-center bg-night p-6 space-y-8">
+      <h1 className="text-2xl font-bold text-foreground">🏋️ トレーニング記録</h1>
 
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-sm space-y-4 rounded-lg border bg-white p-6 shadow"
+        className="w-full max-w-sm space-y-4 rounded-lg border border-night-border bg-night-surface p-6 shadow"
       >
         <div className="space-y-1">
-          <label htmlFor="email" className="block text-sm text-gray-600">
+          <label htmlFor="email" className="block text-sm text-night-muted">
             メールアドレス
           </label>
           <input
@@ -98,11 +98,11 @@ export default function LoginPage() {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded border px-3 py-2"
+            className="w-full rounded border border-night-border px-3 py-2"
           />
         </div>
         <div className="space-y-1">
-          <label htmlFor="password" className="block text-sm text-gray-600">
+          <label htmlFor="password" className="block text-sm text-night-muted">
             パスワード
           </label>
           <input
@@ -111,13 +111,13 @@ export default function LoginPage() {
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded border px-3 py-2"
+            className="w-full rounded border border-night-border px-3 py-2"
           />
         </div>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded bg-blue-600 px-4 py-2 font-bold text-white shadow hover:bg-blue-700 disabled:bg-blue-300 transition"
+          className="w-full rounded bg-accent px-4 py-2 font-bold text-white shadow hover:bg-accent-strong disabled:opacity-50 transition"
         >
           {isSubmitting ? 'ログイン中...' : 'ログイン'}
         </button>
@@ -125,7 +125,7 @@ export default function LoginPage() {
           type="button"
           disabled={isSendingReset}
           onClick={handlePasswordReset}
-          className="w-full text-center text-sm text-blue-600 hover:underline disabled:opacity-50 transition"
+          className="w-full text-center text-sm text-accent-strong hover:underline disabled:opacity-50 transition"
         >
           {isSendingReset ? '送信中...' : 'パスワードを忘れた方'}
         </button>
@@ -136,7 +136,7 @@ export default function LoginPage() {
           type="button"
           disabled={isSubmitting}
           onClick={() => signIn(guestEmail, guestPassword)}
-          className="w-full max-w-sm rounded-lg border bg-white p-4 text-center shadow hover:shadow-md hover:bg-blue-50 disabled:opacity-50 transition"
+          className="w-full max-w-sm rounded-lg border border-night-border bg-night-surface p-4 text-center shadow hover:shadow-md hover:bg-night-raised disabled:opacity-50 transition"
         >
           👀 ゲストで見る
         </button>
